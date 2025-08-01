@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import BatchCard from "@/components/batch-card";
-import { GraduationCap, LogOut } from "lucide-react";
+import { GraduationCap, LogOut, Settings } from "lucide-react";
 import type { Batch } from "@shared/schema";
 
 export default function Home() {
@@ -93,6 +93,14 @@ export default function Home() {
             </div>
             
             <div className="flex items-center space-x-4">
+              <Link href="/admin">
+                <a>
+                  <Button variant="outline" size="sm">
+                    <Settings className="h-4 w-4 mr-2" />
+                    Admin
+                  </Button>
+                </a>
+              </Link>
               <div className="flex items-center space-x-3">
                 <div className="text-sm text-gray-600">
                   <span>{(user as any)?.firstName} {(user as any)?.lastName}</span>
@@ -123,9 +131,7 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {batches.map((batch) => (
               <Link key={batch.id} href={`/batch/${batch.id}`}>
-                <a>
-                  <BatchCard batch={batch} />
-                </a>
+                <BatchCard batch={batch} />
               </Link>
             ))}
           </div>
