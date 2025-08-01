@@ -234,11 +234,20 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserProgressBySubject(userId: string, subjectId: string): Promise<UserProgress[]> {
-    return await db
-      .select()
+    const result = await db
+      .select({
+        id: userProgress.id,
+        userId: userProgress.userId,
+        videoId: userProgress.videoId,
+        completed: userProgress.completed,
+        watchTimeSeconds: userProgress.watchTimeSeconds,
+        lastWatchedAt: userProgress.lastWatchedAt,
+      })
       .from(userProgress)
       .innerJoin(videos, eq(userProgress.videoId, videos.id))
       .where(and(eq(userProgress.userId, userId), eq(videos.subjectId, subjectId)));
+    
+    return result;
   }
 
   // Ad settings operations

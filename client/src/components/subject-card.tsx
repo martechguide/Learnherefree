@@ -49,7 +49,7 @@ export default function SubjectCard({ subject }: SubjectCardProps) {
   const duration = Math.floor(Math.random() * 15) + 5;
 
   return (
-    <Link href={`/subject/${subject.id}/videos`}>
+    <Link href={`/batch/${subject.batchId}/subject/${subject.id}`}>
       <a>
         <Card className="shadow-sm hover:shadow-lg transition-all duration-200 overflow-hidden cursor-pointer border hover:border-primary hover:-translate-y-1">
           <CardContent className="p-6">

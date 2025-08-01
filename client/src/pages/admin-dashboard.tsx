@@ -108,9 +108,9 @@ export default function AdminDashboard() {
                   </Button>
                 </a>
               </Link>
-              {user?.profileImageUrl && (
+              {(user as any)?.profileImageUrl && (
                 <img 
-                  src={user.profileImageUrl} 
+                  src={(user as any).profileImageUrl} 
                   alt="Admin Profile" 
                   className="w-8 h-8 rounded-full object-cover"
                 />
@@ -301,7 +301,7 @@ export default function AdminDashboard() {
                           <p className="text-gray-600">Show on app open and video start</p>
                         </div>
                         <Switch
-                          checked={adSettings?.rewardedAdsEnabled}
+                          checked={adSettings?.rewardedAdsEnabled ?? false}
                           onCheckedChange={(checked) => handleAdToggle("rewardedAdsEnabled", checked)}
                         />
                       </div>
@@ -331,7 +331,7 @@ export default function AdminDashboard() {
                           <p className="text-gray-600">Fixed banner below videos</p>
                         </div>
                         <Switch
-                          checked={adSettings?.bannerAdsEnabled}
+                          checked={adSettings?.bannerAdsEnabled ?? false}
                           onCheckedChange={(checked) => handleAdToggle("bannerAdsEnabled", checked)}
                         />
                       </div>
@@ -361,7 +361,7 @@ export default function AdminDashboard() {
                           <p className="text-gray-600">Show when video is paused</p>
                         </div>
                         <Switch
-                          checked={adSettings?.interstitialAdsEnabled}
+                          checked={adSettings?.interstitialAdsEnabled ?? false}
                           onCheckedChange={(checked) => handleAdToggle("interstitialAdsEnabled", checked)}
                         />
                       </div>

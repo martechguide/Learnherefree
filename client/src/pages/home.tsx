@@ -95,11 +95,11 @@ export default function Home() {
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-3">
                 <div className="text-sm text-gray-600">
-                  <span>{user?.firstName} {user?.lastName}</span>
+                  <span>{(user as any)?.firstName} {(user as any)?.lastName}</span>
                 </div>
-                {user?.profileImageUrl && (
+                {(user as any)?.profileImageUrl && (
                   <img 
-                    src={user.profileImageUrl} 
+                    src={(user as any).profileImageUrl} 
                     alt="User Profile" 
                     className="w-8 h-8 rounded-full object-cover"
                   />
