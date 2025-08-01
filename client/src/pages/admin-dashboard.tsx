@@ -1,84 +1,90 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Link } from "wouter";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { isUnauthorizedError } from "@/lib/authUtils";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
-import { isUnauthorizedError } from "@/lib/authUtils";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2 } from "lucide-react";
-import type { Batch, AdSettings, InsertBatch } from "@shared/schema";
+import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft } from "lucide-react";
+import type { Batch, Subject, Video as VideoType, AdSettings, InsertBatch, InsertSubject, InsertVideo } from "@shared/schema";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("batches");
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [selectedBatch, setSelectedBatch] = useState<Batch | null>(null);
+  const [selectedSubject, setSelectedSubject] = useState<Subject | null>(null);
+  
+  // Dialog states
+  const [isCreateBatchDialogOpen, setIsCreateBatchDialogOpen] = useState(false);
+  const [isEditBatchDialogOpen, setIsEditBatchDialogOpen] = useState(false);
+  const [isCreateSubjectDialogOpen, setIsCreateSubjectDialogOpen] = useState(false);
+  const [isCreateVideoDialogOpen, setIsCreateVideoDialogOpen] = useState(false);
+  
+  // Form states
   const [editingBatch, setEditingBatch] = useState<Batch | null>(null);
   const [batchForm, setBatchForm] = useState({
     name: "",
     description: "",
     isActive: true
   });
+  const [subjectForm, setSubjectForm] = useState({
+    name: "",
+    description: "",
+    orderIndex: 0
+  });
+  const [videoForm, setVideoForm] = useState({
+    title: "",
+    description: "",
+    youtubeVideoId: "",
+    duration: 0,
+    orderIndex: 0
+  });
 
-  const { data: batches, isLoading: batchesLoading } = useQuery<Batch[]>({
+  // Queries
+  const { data: batches = [], isLoading: batchesLoading } = useQuery<Batch[]>({
     queryKey: ["/api/batches"],
-    retry: false,
+  });
+
+  const { data: subjects = [], isLoading: subjectsLoading } = useQuery<Subject[]>({
+    queryKey: ["/api/batches", selectedBatch?.id, "subjects"],
+    enabled: !!selectedBatch?.id,
+  });
+
+  const { data: videos = [], isLoading: videosLoading } = useQuery<VideoType[]>({
+    queryKey: ["/api/subjects", selectedSubject?.id, "videos"],
+    enabled: !!selectedSubject?.id,
   });
 
   const { data: adSettings, isLoading: adSettingsLoading } = useQuery<AdSettings>({
     queryKey: ["/api/admin/ads"],
-    retry: false,
   });
 
-  const updateAdSettingsMutation = useMutation({
-    mutationFn: async (settings: Partial<AdSettings>) => {
-      await apiRequest("PATCH", "/api/admin/ads", settings);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/ads"] });
-      toast({
-        title: "Success",
-        description: "Ad settings updated successfully",
-      });
-    },
-    onError: (error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-      } else {
-        toast({
-          title: "Error",
-          description: "Failed to update ad settings",
-          variant: "destructive",
-        });
-      }
-    },
-  });
-
+  // Batch mutations
   const createBatchMutation = useMutation({
     mutationFn: async (batchData: InsertBatch) => {
       await apiRequest("POST", "/api/batches", batchData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/batches"] });
-      setIsCreateDialogOpen(false);
+      setIsCreateBatchDialogOpen(false);
       setBatchForm({ name: "", description: "", isActive: true });
       toast({
         title: "Success",
@@ -111,7 +117,7 @@ export default function AdminDashboard() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/batches"] });
-      setIsEditDialogOpen(false);
+      setIsEditBatchDialogOpen(false);
       setEditingBatch(null);
       setBatchForm({ name: "", description: "", isActive: true });
       toast({
@@ -170,10 +176,107 @@ export default function AdminDashboard() {
     },
   });
 
-  const handleAdToggle = (setting: keyof AdSettings, enabled: boolean) => {
-    updateAdSettingsMutation.mutate({ [setting]: enabled });
-  };
+  // Subject mutations
+  const createSubjectMutation = useMutation({
+    mutationFn: async (subjectData: InsertSubject) => {
+      await apiRequest("POST", `/api/batches/${selectedBatch?.id}/subjects`, subjectData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/batches", selectedBatch?.id, "subjects"] });
+      setIsCreateSubjectDialogOpen(false);
+      setSubjectForm({ name: "", description: "", orderIndex: 0 });
+      toast({
+        title: "Success",
+        description: "Subject created successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to create subject",
+          variant: "destructive",
+        });
+      }
+    },
+  });
 
+  // Video mutations
+  const createVideoMutation = useMutation({
+    mutationFn: async (videoData: InsertVideo) => {
+      await apiRequest("POST", `/api/subjects/${selectedSubject?.id}/videos`, videoData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/subjects", selectedSubject?.id, "videos"] });
+      setIsCreateVideoDialogOpen(false);
+      setVideoForm({ title: "", description: "", youtubeVideoId: "", duration: 0, orderIndex: 0 });
+      toast({
+        title: "Success",
+        description: "Video created successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to create video",
+          variant: "destructive",
+        });
+      }
+    },
+  });
+
+  // Ad settings mutation
+  const updateAdSettingsMutation = useMutation({
+    mutationFn: async (settings: Partial<AdSettings>) => {
+      await apiRequest("PATCH", "/api/admin/ads", settings);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/ads"] });
+      toast({
+        title: "Success",
+        description: "Ad settings updated successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to update ad settings",
+          variant: "destructive",
+        });
+      }
+    },
+  });
+
+  // Handler functions
   const handleCreateBatch = () => {
     if (!batchForm.name.trim()) {
       toast({
@@ -198,7 +301,7 @@ export default function AdminDashboard() {
       description: batch.description || "",
       isActive: batch.isActive,
     });
-    setIsEditDialogOpen(true);
+    setIsEditBatchDialogOpen(true);
   };
 
   const handleUpdateBatch = () => {
@@ -227,6 +330,49 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleCreateSubject = () => {
+    if (!subjectForm.name.trim()) {
+      toast({
+        title: "Error",
+        description: "Please enter a subject name",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    createSubjectMutation.mutate({
+      name: subjectForm.name,
+      description: subjectForm.description || null,
+      batchId: selectedBatch!.id,
+      orderIndex: subjectForm.orderIndex,
+    });
+  };
+
+  const handleCreateVideo = () => {
+    if (!videoForm.title.trim() || !videoForm.youtubeVideoId.trim()) {
+      toast({
+        title: "Error",
+        description: "Please enter video title and YouTube video ID",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    createVideoMutation.mutate({
+      title: videoForm.title,
+      description: videoForm.description || null,
+      youtubeVideoId: videoForm.youtubeVideoId,
+      duration: videoForm.duration || null,
+      subjectId: selectedSubject!.id,
+      orderIndex: videoForm.orderIndex,
+      isActive: true,
+    });
+  };
+
+  const handleAdToggle = (setting: keyof AdSettings, enabled: boolean) => {
+    updateAdSettingsMutation.mutate({ [setting]: enabled });
+  };
+
   const disableAllAds = () => {
     updateAdSettingsMutation.mutate({
       rewardedAdsEnabled: false,
@@ -243,262 +389,582 @@ export default function AdminDashboard() {
     });
   };
 
-  // Mock stats for demonstration
-  const stats = {
-    totalUsers: 1234,
-    totalVideos: 456,
-    activeBatches: batches?.length || 0,
-    adRevenue: 2345,
-  };
+  if (!user) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white shadow-sm border-b">
+      <header className="bg-white shadow-sm border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
+          <div className="flex justify-between h-16">
             <div className="flex items-center">
-              <div className="h-8 w-8 bg-red-600 rounded-lg flex items-center justify-center mr-3">
-                <Crown className="text-white text-sm" size={16} />
+              <Crown className="h-8 w-8 text-blue-600 mr-3" />
+              <div>
+                <h1 className="text-xl font-semibold text-gray-900">Admin Dashboard</h1>
+                <p className="text-sm text-gray-600">Manage content and settings</p>
               </div>
-              <h1 className="text-xl font-semibold text-gray-900">Admin Dashboard</h1>
             </div>
-            
             <div className="flex items-center space-x-4">
-              <Link href="/">
-                <a>
-                  <Button variant="ghost" className="text-gray-600 hover:text-gray-800">
-                    Exit Admin
-                  </Button>
-                </a>
-              </Link>
-              {(user as any)?.profileImageUrl && (
-                <img 
-                  src={(user as any).profileImageUrl} 
-                  alt="Admin Profile" 
-                  className="w-8 h-8 rounded-full object-cover"
-                />
-              )}
+              <div className="flex items-center space-x-2">
+                <Badge variant="secondary">Admin</Badge>
+                <span className="text-sm text-gray-600">{user?.email || 'Admin User'}</span>
+              </div>
             </div>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Admin Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <Card className="shadow-sm">
-            <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="h-12 w-12 bg-primary bg-opacity-10 rounded-xl flex items-center justify-center">
-                  <Users className="text-primary text-xl" />
-                </div>
-                <div className="ml-4">
-                  <p className="text-sm text-gray-600">Total Users</p>
-                  <p className="text-2xl font-bold text-gray-900">{stats.totalUsers.toLocaleString()}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card className="shadow-sm">
-            <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="h-12 w-12 bg-secondary bg-opacity-10 rounded-xl flex items-center justify-center">
-                  <PlayCircle className="text-secondary text-xl" />
-                </div>
-                <div className="ml-4">
-                  <p className="text-sm text-gray-600">Total Videos</p>
-                  <p className="text-2xl font-bold text-gray-900">{stats.totalVideos}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card className="shadow-sm">
-            <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="h-12 w-12 bg-yellow-100 rounded-xl flex items-center justify-center">
-                  <Crown className="text-yellow-600 text-xl" />
-                </div>
-                <div className="ml-4">
-                  <p className="text-sm text-gray-600">Active Batches</p>
-                  <p className="text-2xl font-bold text-gray-900">{stats.activeBatches}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card className="shadow-sm">
-            <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="h-12 w-12 bg-purple-100 rounded-xl flex items-center justify-center">
-                  <DollarSign className="text-purple-600 text-xl" />
-                </div>
-                <div className="ml-4">
-                  <p className="text-sm text-gray-600">Ad Revenue</p>
-                  <p className="text-2xl font-bold text-gray-900">${stats.adRevenue.toLocaleString()}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Admin Tabs */}
-        <Card className="shadow-sm overflow-hidden">
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <div className="border-b border-gray-200">
-              <TabsList className="bg-transparent p-0 h-auto">
-                <div className="flex space-x-8 px-6">
+      <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+        <Card className="bg-white shadow">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <div className="border-b border-gray-200 px-6">
+              <TabsList className="h-auto p-0 bg-transparent">
+                <div className="flex space-x-8">
                   <TabsTrigger 
                     value="batches" 
-                    className="py-4 px-1 border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-primary font-medium text-sm whitespace-nowrap bg-transparent"
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
                   >
-                    Batch Management
+                    <Users className="h-4 w-4 mr-2" />
+                    Content Management
                   </TabsTrigger>
                   <TabsTrigger 
                     value="ads" 
-                    className="py-4 px-1 border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-primary font-medium text-sm whitespace-nowrap bg-transparent"
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
                   >
-                    Ad Controls
+                    <DollarSign className="h-4 w-4 mr-2" />
+                    Advertisement Settings
                   </TabsTrigger>
                 </div>
               </TabsList>
             </div>
 
             <TabsContent value="batches" className="p-6 mt-0">
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-lg font-semibold text-gray-900">Manage Batches</h3>
-                <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-                  <DialogTrigger asChild>
-                    <Button className="bg-primary hover:bg-blue-700">
-                      <Plus className="h-4 w-4 mr-2" />
-                      Create Batch
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="sm:max-w-[425px]">
-                    <DialogHeader>
-                      <DialogTitle>Create New Batch</DialogTitle>
-                      <DialogDescription>
-                        Create a new learning batch. You can add subjects and videos later.
-                      </DialogDescription>
-                    </DialogHeader>
-                    <div className="grid gap-4 py-4">
-                      <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="name" className="text-right">
-                          Name
-                        </Label>
-                        <Input
-                          id="name"
-                          value={batchForm.name}
-                          onChange={(e) => setBatchForm({ ...batchForm, name: e.target.value })}
-                          className="col-span-3"
-                          placeholder="e.g., Advanced Mathematics"
-                        />
-                      </div>
-                      <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="description" className="text-right">
-                          Description
-                        </Label>
-                        <Textarea
-                          id="description"
-                          value={batchForm.description}
-                          onChange={(e) => setBatchForm({ ...batchForm, description: e.target.value })}
-                          className="col-span-3"
-                          placeholder="Brief description of the batch..."
-                        />
-                      </div>
-                      <div className="grid grid-cols-4 items-center gap-4">
-                        <Label htmlFor="isActive" className="text-right">
-                          Active
-                        </Label>
-                        <Switch
-                          id="isActive"
-                          checked={batchForm.isActive}
-                          onCheckedChange={(checked) => setBatchForm({ ...batchForm, isActive: checked })}
-                        />
-                      </div>
-                    </div>
-                    <DialogFooter>
-                      <Button 
-                        type="submit" 
-                        onClick={handleCreateBatch}
-                        disabled={createBatchMutation.isPending}
-                      >
-                        {createBatchMutation.isPending ? "Creating..." : "Create Batch"}
-                      </Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
+              {/* Navigation Breadcrumbs */}
+              <div className="flex items-center gap-2 mb-6 text-sm text-gray-600">
+                <button 
+                  className={`hover:text-blue-600 ${!selectedBatch ? 'font-semibold text-gray-900' : ''}`}
+                  onClick={() => { setSelectedBatch(null); setSelectedSubject(null); }}
+                >
+                  Batches
+                </button>
+                {selectedBatch && (
+                  <>
+                    <span>/</span>
+                    <button 
+                      className={`hover:text-blue-600 ${!selectedSubject ? 'font-semibold text-gray-900' : ''}`}
+                      onClick={() => setSelectedSubject(null)}
+                    >
+                      {selectedBatch.name}
+                    </button>
+                  </>
+                )}
+                {selectedSubject && (
+                  <>
+                    <span>/</span>
+                    <span className="font-semibold text-gray-900">{selectedSubject.name}</span>
+                  </>
+                )}
               </div>
-              
-              {batchesLoading ? (
-                <div className="space-y-4">
-                  {[...Array(3)].map((_, i) => (
-                    <Card key={i} className="border border-gray-200">
-                      <CardContent className="p-4">
-                        <div className="flex justify-between items-start mb-4">
-                          <div className="flex-1">
-                            <Skeleton className="h-6 w-48 mb-2" />
-                            <Skeleton className="h-4 w-full mb-2" />
-                            <Skeleton className="h-4 w-64" />
+
+              {/* Content based on selection */}
+              {!selectedBatch ? (
+                // Batch list view
+                <div>
+                  <div className="flex justify-between items-center mb-6">
+                    <h3 className="text-lg font-semibold text-gray-900">Manage Batches</h3>
+                    <Dialog open={isCreateBatchDialogOpen} onOpenChange={setIsCreateBatchDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button className="bg-primary hover:bg-blue-700">
+                          <Plus className="h-4 w-4 mr-2" />
+                          Create Batch
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                          <DialogTitle>Create New Batch</DialogTitle>
+                          <DialogDescription>
+                            Create a new learning batch. You can add subjects and videos later.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="name" className="text-right">
+                              Name
+                            </Label>
+                            <Input
+                              id="name"
+                              value={batchForm.name}
+                              onChange={(e) => setBatchForm({ ...batchForm, name: e.target.value })}
+                              className="col-span-3"
+                              placeholder="e.g., Advanced Mathematics"
+                            />
                           </div>
-                          <div className="flex space-x-2">
-                            <Skeleton className="h-8 w-8" />
-                            <Skeleton className="h-8 w-8" />
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="description" className="text-right">
+                              Description
+                            </Label>
+                            <Textarea
+                              id="description"
+                              value={batchForm.description}
+                              onChange={(e) => setBatchForm({ ...batchForm, description: e.target.value })}
+                              className="col-span-3"
+                              placeholder="Brief description of the batch..."
+                            />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="isActive" className="text-right">
+                              Active
+                            </Label>
+                            <Switch
+                              id="isActive"
+                              checked={batchForm.isActive}
+                              onCheckedChange={(checked) => setBatchForm({ ...batchForm, isActive: checked })}
+                            />
                           </div>
                         </div>
-                      </CardContent>
-                    </Card>
-                  ))}
+                        <DialogFooter>
+                          <Button 
+                            type="submit" 
+                            onClick={handleCreateBatch}
+                            disabled={createBatchMutation.isPending}
+                          >
+                            {createBatchMutation.isPending ? "Creating..." : "Create Batch"}
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                  
+                  {batchesLoading ? (
+                    <div className="grid gap-4">
+                      {[...Array(3)].map((_, i) => (
+                        <Card key={i} className="border border-gray-200">
+                          <CardContent className="p-6">
+                            <div className="flex justify-between items-start">
+                              <div className="flex-1">
+                                <Skeleton className="h-6 w-48 mb-2" />
+                                <Skeleton className="h-4 w-64 mb-4" />
+                                <div className="flex items-center space-x-2">
+                                  <Skeleton className="h-6 w-16" />
+                                  <Skeleton className="h-4 w-32" />
+                                </div>
+                              </div>
+                              <div className="flex space-x-2">
+                                <Skeleton className="h-8 w-16" />
+                                <Skeleton className="h-8 w-16" />
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="grid gap-4">
+                      {batches.map((batch: Batch) => (
+                        <Card key={batch.id} className="border border-gray-200 hover:shadow-md transition-shadow cursor-pointer">
+                          <CardContent className="p-6">
+                            <div className="flex justify-between items-start">
+                              <div 
+                                className="flex-1"
+                                onClick={() => setSelectedBatch(batch)}
+                              >
+                                <div className="flex items-center space-x-2 mb-2">
+                                  <FolderOpen className="h-5 w-5 text-blue-600" />
+                                  <h4 className="text-lg font-medium text-gray-900">{batch.name}</h4>
+                                </div>
+                                {batch.description && (
+                                  <p className="text-gray-600 text-sm mb-3">{batch.description}</p>
+                                )}
+                                <div className="flex items-center space-x-2">
+                                  <Badge variant={batch.isActive ? "default" : "secondary"}>
+                                    {batch.isActive ? "Active" : "Inactive"}
+                                  </Badge>
+                                  <span className="text-sm text-gray-500">
+                                    Created {new Date(batch.createdAt!).toLocaleDateString()}
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="flex space-x-2">
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleEditBatch(batch);
+                                  }}
+                                >
+                                  <Edit2 className="h-4 w-4 mr-1" />
+                                  Edit
+                                </Button>
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm" 
+                                  className="text-red-600 hover:text-red-700"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteBatch(batch.id);
+                                  }}
+                                >
+                                  <Trash2 className="h-4 w-4 mr-1" />
+                                  Delete
+                                </Button>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : !selectedSubject ? (
+                // Subject list view
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center gap-3">
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => setSelectedBatch(null)}
+                      >
+                        <ArrowLeft className="h-4 w-4 mr-1" />
+                        Back
+                      </Button>
+                      <h3 className="text-lg font-semibold text-gray-900">
+                        Subjects in {selectedBatch.name}
+                      </h3>
+                    </div>
+                    <Dialog open={isCreateSubjectDialogOpen} onOpenChange={setIsCreateSubjectDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button className="bg-primary hover:bg-blue-700">
+                          <Plus className="h-4 w-4 mr-2" />
+                          Create Subject
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                          <DialogTitle>Create New Subject</DialogTitle>
+                          <DialogDescription>
+                            Create a new subject folder within {selectedBatch.name}.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="subject-name" className="text-right">
+                              Name
+                            </Label>
+                            <Input
+                              id="subject-name"
+                              value={subjectForm.name}
+                              onChange={(e) => setSubjectForm({ ...subjectForm, name: e.target.value })}
+                              className="col-span-3"
+                              placeholder="e.g., Calculus Basics"
+                            />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="subject-description" className="text-right">
+                              Description
+                            </Label>
+                            <Textarea
+                              id="subject-description"
+                              value={subjectForm.description}
+                              onChange={(e) => setSubjectForm({ ...subjectForm, description: e.target.value })}
+                              className="col-span-3"
+                              placeholder="Brief description of the subject..."
+                            />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="subject-order" className="text-right">
+                              Order
+                            </Label>
+                            <Input
+                              id="subject-order"
+                              type="number"
+                              value={subjectForm.orderIndex}
+                              onChange={(e) => setSubjectForm({ ...subjectForm, orderIndex: parseInt(e.target.value) || 0 })}
+                              className="col-span-3"
+                              placeholder="0"
+                            />
+                          </div>
+                        </div>
+                        <DialogFooter>
+                          <Button 
+                            type="submit" 
+                            onClick={handleCreateSubject}
+                            disabled={createSubjectMutation.isPending}
+                          >
+                            {createSubjectMutation.isPending ? "Creating..." : "Create Subject"}
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                  
+                  {subjectsLoading ? (
+                    <div className="grid gap-4">
+                      {[...Array(3)].map((_, i) => (
+                        <Card key={i} className="border border-gray-200">
+                          <CardContent className="p-6">
+                            <div className="flex justify-between items-start">
+                              <div className="flex-1">
+                                <Skeleton className="h-6 w-48 mb-2" />
+                                <Skeleton className="h-4 w-64 mb-4" />
+                              </div>
+                              <div className="flex space-x-2">
+                                <Skeleton className="h-8 w-16" />
+                                <Skeleton className="h-8 w-16" />
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="grid gap-4">
+                      {subjects.map((subject: Subject) => (
+                        <Card key={subject.id} className="border border-gray-200 hover:shadow-md transition-shadow cursor-pointer">
+                          <CardContent className="p-6">
+                            <div className="flex justify-between items-start">
+                              <div 
+                                className="flex-1"
+                                onClick={() => setSelectedSubject(subject)}
+                              >
+                                <div className="flex items-center space-x-2 mb-2">
+                                  <FolderOpen className="h-5 w-5 text-green-600" />
+                                  <h4 className="text-lg font-medium text-gray-900">{subject.name}</h4>
+                                </div>
+                                {subject.description && (
+                                  <p className="text-gray-600 text-sm mb-3">{subject.description}</p>
+                                )}
+                                <span className="text-sm text-gray-500">
+                                  Order: {subject.orderIndex}
+                                </span>
+                              </div>
+                              <div className="flex space-x-2">
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    // handleEditSubject(subject);
+                                  }}
+                                >
+                                  <Edit2 className="h-4 w-4 mr-1" />
+                                  Edit
+                                </Button>
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm" 
+                                  className="text-red-600 hover:text-red-700"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    // handleDeleteSubject(subject.id);
+                                  }}
+                                >
+                                  <Trash2 className="h-4 w-4 mr-1" />
+                                  Delete
+                                </Button>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                      {subjects.length === 0 && (
+                        <div className="text-center py-12">
+                          <FolderOpen className="h-12 w-12 text-gray-300 mx-auto mb-4" />
+                          <p className="text-gray-600">No subjects created yet. Create your first subject to get started.</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               ) : (
-                <div className="space-y-4">
-                  {batches?.map((batch) => (
-                    <Card key={batch.id} className="border border-gray-200">
-                      <CardContent className="p-4">
-                        <div className="flex justify-between items-start mb-4">
-                          <div>
-                            <h4 className="text-lg font-medium text-gray-900">{batch.name}</h4>
-                            {batch.description && (
-                              <p className="text-gray-600">{batch.description}</p>
-                            )}
-                            <div className="flex items-center space-x-2 mt-2">
-                              <Badge variant={batch.isActive ? "default" : "secondary"}>
-                                {batch.isActive ? "Active" : "Inactive"}
-                              </Badge>
-                              <span className="text-sm text-gray-500">
-                                Created {new Date(batch.createdAt!).toLocaleDateString()}
-                              </span>
-                            </div>
+                // Video list view
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center gap-3">
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => setSelectedSubject(null)}
+                      >
+                        <ArrowLeft className="h-4 w-4 mr-1" />
+                        Back
+                      </Button>
+                      <h3 className="text-lg font-semibold text-gray-900">
+                        Videos in {selectedSubject.name}
+                      </h3>
+                    </div>
+                    <Dialog open={isCreateVideoDialogOpen} onOpenChange={setIsCreateVideoDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button className="bg-primary hover:bg-blue-700">
+                          <Plus className="h-4 w-4 mr-2" />
+                          Add Video
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-[525px]">
+                        <DialogHeader>
+                          <DialogTitle>Add New Video</DialogTitle>
+                          <DialogDescription>
+                            Add an unlisted YouTube video to {selectedSubject.name}.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="video-title" className="text-right">
+                              Title
+                            </Label>
+                            <Input
+                              id="video-title"
+                              value={videoForm.title}
+                              onChange={(e) => setVideoForm({ ...videoForm, title: e.target.value })}
+                              className="col-span-3"
+                              placeholder="e.g., Introduction to Functions"
+                            />
                           </div>
-                          <div className="flex space-x-2">
-                            <Button 
-                              variant="ghost" 
-                              size="sm"
-                              onClick={() => handleEditBatch(batch)}
-                            >
-                              <Edit2 className="h-4 w-4 mr-1" />
-                              Edit
-                            </Button>
-                            <Button 
-                              variant="ghost" 
-                              size="sm" 
-                              className="text-red-600 hover:text-red-700"
-                              onClick={() => handleDeleteBatch(batch.id)}
-                            >
-                              <Trash2 className="h-4 w-4 mr-1" />
-                              Delete
-                            </Button>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="video-description" className="text-right">
+                              Description
+                            </Label>
+                            <Textarea
+                              id="video-description"
+                              value={videoForm.description}
+                              onChange={(e) => setVideoForm({ ...videoForm, description: e.target.value })}
+                              className="col-span-3"
+                              placeholder="Brief description of the video content..."
+                            />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="video-id" className="text-right">
+                              YouTube Video ID
+                            </Label>
+                            <Input
+                              id="video-id"
+                              value={videoForm.youtubeVideoId}
+                              onChange={(e) => setVideoForm({ ...videoForm, youtubeVideoId: e.target.value })}
+                              className="col-span-3"
+                              placeholder="e.g., dQw4w9WgXcQ"
+                            />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="video-duration" className="text-right">
+                              Duration (min)
+                            </Label>
+                            <Input
+                              id="video-duration"
+                              type="number"
+                              value={videoForm.duration}
+                              onChange={(e) => setVideoForm({ ...videoForm, duration: parseInt(e.target.value) || 0 })}
+                              className="col-span-3"
+                              placeholder="0"
+                            />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="video-order" className="text-right">
+                              Order
+                            </Label>
+                            <Input
+                              id="video-order"
+                              type="number"
+                              value={videoForm.orderIndex}
+                              onChange={(e) => setVideoForm({ ...videoForm, orderIndex: parseInt(e.target.value) || 0 })}
+                              className="col-span-3"
+                              placeholder="0"
+                            />
                           </div>
                         </div>
-                      </CardContent>
-                    </Card>
-                  ))}
+                        <DialogFooter>
+                          <Button 
+                            type="submit" 
+                            onClick={handleCreateVideo}
+                            disabled={createVideoMutation.isPending}
+                          >
+                            {createVideoMutation.isPending ? "Adding..." : "Add Video"}
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                  
+                  {videosLoading ? (
+                    <div className="grid gap-4">
+                      {[...Array(3)].map((_, i) => (
+                        <Card key={i} className="border border-gray-200">
+                          <CardContent className="p-6">
+                            <div className="flex justify-between items-start">
+                              <div className="flex-1">
+                                <Skeleton className="h-6 w-48 mb-2" />
+                                <Skeleton className="h-4 w-64 mb-4" />
+                              </div>
+                              <div className="flex space-x-2">
+                                <Skeleton className="h-8 w-16" />
+                                <Skeleton className="h-8 w-16" />
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="grid gap-4">
+                      {videos.map((video: VideoType) => (
+                        <Card key={video.id} className="border border-gray-200 hover:shadow-md transition-shadow">
+                          <CardContent className="p-6">
+                            <div className="flex justify-between items-start">
+                              <div className="flex-1">
+                                <div className="flex items-center space-x-2 mb-2">
+                                  <Video className="h-5 w-5 text-red-600" />
+                                  <h4 className="text-lg font-medium text-gray-900">{video.title}</h4>
+                                </div>
+                                {video.description && (
+                                  <p className="text-gray-600 text-sm mb-3">{video.description}</p>
+                                )}
+                                <div className="flex items-center space-x-4 text-sm text-gray-500">
+                                  <span>Order: {video.orderIndex}</span>
+                                  {video.duration && <span>Duration: {video.duration} min</span>}
+                                  <span>Video ID: {video.youtubeVideoId}</span>
+                                </div>
+                              </div>
+                              <div className="flex space-x-2">
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm"
+                                  onClick={() => {
+                                    // handleEditVideo(video);
+                                  }}
+                                >
+                                  <Edit2 className="h-4 w-4 mr-1" />
+                                  Edit
+                                </Button>
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm" 
+                                  className="text-red-600 hover:text-red-700"
+                                  onClick={() => {
+                                    // handleDeleteVideo(video.id);
+                                  }}
+                                >
+                                  <Trash2 className="h-4 w-4 mr-1" />
+                                  Delete
+                                </Button>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                      {videos.length === 0 && (
+                        <div className="text-center py-12">
+                          <Video className="h-12 w-12 text-gray-300 mx-auto mb-4" />
+                          <p className="text-gray-600">No videos added yet. Add your first unlisted YouTube video to get started.</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
 
               {/* Edit Batch Dialog */}
-              <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+              <Dialog open={isEditBatchDialogOpen} onOpenChange={setIsEditBatchDialogOpen}>
                 <DialogContent className="sm:max-w-[425px]">
                   <DialogHeader>
                     <DialogTitle>Edit Batch</DialogTitle>
@@ -600,12 +1066,12 @@ export default function AdminDashboard() {
                           <p className="font-medium">Once per session</p>
                         </div>
                         <div>
-                          <p className="text-gray-500">Revenue (30 days)</p>
-                          <p className="font-medium text-secondary">$1,234</p>
+                          <p className="text-gray-500">Placement</p>
+                          <p className="font-medium">App startup, Before videos</p>
                         </div>
                         <div>
-                          <p className="text-gray-500">Impressions</p>
-                          <p className="font-medium">45,678</p>
+                          <p className="text-gray-500">Revenue Impact</p>
+                          <p className="font-medium">High</p>
                         </div>
                       </div>
                     </CardContent>
@@ -617,7 +1083,7 @@ export default function AdminDashboard() {
                       <div className="flex justify-between items-center mb-4">
                         <div>
                           <h4 className="text-lg font-medium text-gray-900">Banner Ads</h4>
-                          <p className="text-gray-600">Fixed banner below videos</p>
+                          <p className="text-gray-600">Small ads displayed at bottom of screen</p>
                         </div>
                         <Switch
                           checked={adSettings?.bannerAdsEnabled ?? false}
@@ -626,16 +1092,16 @@ export default function AdminDashboard() {
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                         <div>
-                          <p className="text-gray-500">Position</p>
-                          <p className="font-medium">Below video player</p>
+                          <p className="text-gray-500">Frequency</p>
+                          <p className="font-medium">Always visible</p>
                         </div>
                         <div>
-                          <p className="text-gray-500">Revenue (30 days)</p>
-                          <p className="font-medium text-secondary">$567</p>
+                          <p className="text-gray-500">Placement</p>
+                          <p className="font-medium">Bottom banner</p>
                         </div>
                         <div>
-                          <p className="text-gray-500">CTR</p>
-                          <p className="font-medium">2.3%</p>
+                          <p className="text-gray-500">Revenue Impact</p>
+                          <p className="font-medium">Medium</p>
                         </div>
                       </div>
                     </CardContent>
@@ -647,7 +1113,7 @@ export default function AdminDashboard() {
                       <div className="flex justify-between items-center mb-4">
                         <div>
                           <h4 className="text-lg font-medium text-gray-900">Interstitial Ads</h4>
-                          <p className="text-gray-600">Show when video is paused</p>
+                          <p className="text-gray-600">Full-screen ads between content</p>
                         </div>
                         <Switch
                           checked={adSettings?.interstitialAdsEnabled ?? false}
@@ -656,16 +1122,16 @@ export default function AdminDashboard() {
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                         <div>
-                          <p className="text-gray-500">Trigger</p>
-                          <p className="font-medium">Video pause</p>
+                          <p className="text-gray-500">Frequency</p>
+                          <p className="font-medium">Every 3rd video</p>
                         </div>
                         <div>
-                          <p className="text-gray-500">Revenue (30 days)</p>
-                          <p className="font-medium text-secondary">$890</p>
+                          <p className="text-gray-500">Placement</p>
+                          <p className="font-medium">Between videos</p>
                         </div>
                         <div>
-                          <p className="text-gray-500">Fill Rate</p>
-                          <p className="font-medium">87%</p>
+                          <p className="text-gray-500">Revenue Impact</p>
+                          <p className="font-medium">Very High</p>
                         </div>
                       </div>
                     </CardContent>
