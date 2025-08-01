@@ -1,0 +1,273 @@
+import {
+  users,
+  batches,
+  subjects,
+  videos,
+  userProgress,
+  adSettings,
+  whitelistedEmails,
+  type User,
+  type UpsertUser,
+  type Batch,
+  type Subject,
+  type Video,
+  type UserProgress,
+  type AdSettings,
+  type WhitelistedEmail,
+  type InsertBatch,
+  type InsertSubject,
+  type InsertVideo,
+  type InsertWhitelistedEmail,
+  type InsertUserProgress,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, and, desc } from "drizzle-orm";
+
+// Interface for storage operations
+export interface IStorage {
+  // User operations (IMPORTANT) these are mandatory for Replit Auth
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+  
+  // Email whitelist operations
+  isEmailWhitelisted(email: string): Promise<boolean>;
+  getWhitelistedEmails(): Promise<WhitelistedEmail[]>;
+  addWhitelistedEmail(email: InsertWhitelistedEmail): Promise<WhitelistedEmail>;
+  removeWhitelistedEmail(email: string): Promise<void>;
+  
+  // Batch operations
+  getBatches(): Promise<Batch[]>;
+  getBatch(id: string): Promise<Batch | undefined>;
+  createBatch(batch: InsertBatch): Promise<Batch>;
+  updateBatch(id: string, batch: Partial<InsertBatch>): Promise<Batch>;
+  deleteBatch(id: string): Promise<void>;
+  
+  // Subject operations
+  getSubjectsByBatch(batchId: string): Promise<Subject[]>;
+  getSubject(id: string): Promise<Subject | undefined>;
+  createSubject(subject: InsertSubject): Promise<Subject>;
+  updateSubject(id: string, subject: Partial<InsertSubject>): Promise<Subject>;
+  deleteSubject(id: string): Promise<void>;
+  
+  // Video operations
+  getVideosBySubject(subjectId: string): Promise<Video[]>;
+  getVideo(id: string): Promise<Video | undefined>;
+  createVideo(video: InsertVideo): Promise<Video>;
+  updateVideo(id: string, video: Partial<InsertVideo>): Promise<Video>;
+  deleteVideo(id: string): Promise<void>;
+  
+  // User progress operations
+  getUserProgress(userId: string, videoId: string): Promise<UserProgress | undefined>;
+  updateUserProgress(progress: InsertUserProgress): Promise<UserProgress>;
+  getUserProgressBySubject(userId: string, subjectId: string): Promise<UserProgress[]>;
+  
+  // Ad settings operations
+  getAdSettings(): Promise<AdSettings>;
+  updateAdSettings(settings: Partial<AdSettings>): Promise<AdSettings>;
+}
+
+export class DatabaseStorage implements IStorage {
+  // User operations
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
+  }
+
+  // Email whitelist operations
+  async isEmailWhitelisted(email: string): Promise<boolean> {
+    const [result] = await db
+      .select()
+      .from(whitelistedEmails)
+      .where(eq(whitelistedEmails.email, email));
+    return !!result;
+  }
+
+  async getWhitelistedEmails(): Promise<WhitelistedEmail[]> {
+    return await db.select().from(whitelistedEmails);
+  }
+
+  async addWhitelistedEmail(emailData: InsertWhitelistedEmail): Promise<WhitelistedEmail> {
+    const [email] = await db
+      .insert(whitelistedEmails)
+      .values(emailData)
+      .returning();
+    return email;
+  }
+
+  async removeWhitelistedEmail(email: string): Promise<void> {
+    await db.delete(whitelistedEmails).where(eq(whitelistedEmails.email, email));
+  }
+
+  // Batch operations
+  async getBatches(): Promise<Batch[]> {
+    return await db.select().from(batches).where(eq(batches.isActive, true));
+  }
+
+  async getBatch(id: string): Promise<Batch | undefined> {
+    const [batch] = await db.select().from(batches).where(eq(batches.id, id));
+    return batch;
+  }
+
+  async createBatch(batchData: InsertBatch): Promise<Batch> {
+    const [batch] = await db.insert(batches).values(batchData).returning();
+    return batch;
+  }
+
+  async updateBatch(id: string, batchData: Partial<InsertBatch>): Promise<Batch> {
+    const [batch] = await db
+      .update(batches)
+      .set({ ...batchData, updatedAt: new Date() })
+      .where(eq(batches.id, id))
+      .returning();
+    return batch;
+  }
+
+  async deleteBatch(id: string): Promise<void> {
+    await db.update(batches)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(batches.id, id));
+  }
+
+  // Subject operations
+  async getSubjectsByBatch(batchId: string): Promise<Subject[]> {
+    return await db
+      .select()
+      .from(subjects)
+      .where(eq(subjects.batchId, batchId))
+      .orderBy(subjects.orderIndex);
+  }
+
+  async getSubject(id: string): Promise<Subject | undefined> {
+    const [subject] = await db.select().from(subjects).where(eq(subjects.id, id));
+    return subject;
+  }
+
+  async createSubject(subjectData: InsertSubject): Promise<Subject> {
+    const [subject] = await db.insert(subjects).values(subjectData).returning();
+    return subject;
+  }
+
+  async updateSubject(id: string, subjectData: Partial<InsertSubject>): Promise<Subject> {
+    const [subject] = await db
+      .update(subjects)
+      .set({ ...subjectData, updatedAt: new Date() })
+      .where(eq(subjects.id, id))
+      .returning();
+    return subject;
+  }
+
+  async deleteSubject(id: string): Promise<void> {
+    await db.delete(subjects).where(eq(subjects.id, id));
+  }
+
+  // Video operations
+  async getVideosBySubject(subjectId: string): Promise<Video[]> {
+    return await db
+      .select()
+      .from(videos)
+      .where(and(eq(videos.subjectId, subjectId), eq(videos.isActive, true)))
+      .orderBy(videos.orderIndex);
+  }
+
+  async getVideo(id: string): Promise<Video | undefined> {
+    const [video] = await db.select().from(videos).where(eq(videos.id, id));
+    return video;
+  }
+
+  async createVideo(videoData: InsertVideo): Promise<Video> {
+    const [video] = await db.insert(videos).values(videoData).returning();
+    return video;
+  }
+
+  async updateVideo(id: string, videoData: Partial<InsertVideo>): Promise<Video> {
+    const [video] = await db
+      .update(videos)
+      .set({ ...videoData, updatedAt: new Date() })
+      .where(eq(videos.id, id))
+      .returning();
+    return video;
+  }
+
+  async deleteVideo(id: string): Promise<void> {
+    await db.update(videos)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(videos.id, id));
+  }
+
+  // User progress operations
+  async getUserProgress(userId: string, videoId: string): Promise<UserProgress | undefined> {
+    const [progress] = await db
+      .select()
+      .from(userProgress)
+      .where(and(eq(userProgress.userId, userId), eq(userProgress.videoId, videoId)));
+    return progress;
+  }
+
+  async updateUserProgress(progressData: InsertUserProgress): Promise<UserProgress> {
+    const [progress] = await db
+      .insert(userProgress)
+      .values(progressData)
+      .onConflictDoUpdate({
+        target: [userProgress.userId, userProgress.videoId],
+        set: {
+          ...progressData,
+          lastWatchedAt: new Date(),
+        },
+      })
+      .returning();
+    return progress;
+  }
+
+  async getUserProgressBySubject(userId: string, subjectId: string): Promise<UserProgress[]> {
+    return await db
+      .select()
+      .from(userProgress)
+      .innerJoin(videos, eq(userProgress.videoId, videos.id))
+      .where(and(eq(userProgress.userId, userId), eq(videos.subjectId, subjectId)));
+  }
+
+  // Ad settings operations
+  async getAdSettings(): Promise<AdSettings> {
+    const [settings] = await db.select().from(adSettings);
+    if (!settings) {
+      // Create default settings if none exist
+      const [newSettings] = await db
+        .insert(adSettings)
+        .values({
+          rewardedAdsEnabled: true,
+          bannerAdsEnabled: true,
+          interstitialAdsEnabled: false,
+        })
+        .returning();
+      return newSettings;
+    }
+    return settings;
+  }
+
+  async updateAdSettings(settingsData: Partial<AdSettings>): Promise<AdSettings> {
+    const existing = await this.getAdSettings();
+    const [settings] = await db
+      .update(adSettings)
+      .set({ ...settingsData, updatedAt: new Date() })
+      .where(eq(adSettings.id, existing.id))
+      .returning();
+    return settings;
+  }
+}
+
+export const storage = new DatabaseStorage();

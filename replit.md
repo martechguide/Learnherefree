@@ -1,0 +1,82 @@
+# Overview
+
+This is a full-stack educational video learning platform built with React, Express, and PostgreSQL. The application provides structured learning through batches and subjects, with video content delivery and progress tracking. It features Replit OAuth authentication with email whitelist access control, ensuring only authorized users can access the learning materials.
+
+# User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+# System Architecture
+
+## Frontend Architecture
+- **Framework**: React with TypeScript using Vite as the bundler
+- **UI Components**: Shadcn/ui component library with Radix UI primitives
+- **Styling**: Tailwind CSS with CSS variables for theming
+- **Routing**: Wouter for client-side routing
+- **State Management**: TanStack Query for server state management
+- **Form Handling**: React Hook Form with Zod validation
+
+## Backend Architecture
+- **Runtime**: Node.js with Express.js framework
+- **Database**: PostgreSQL with Drizzle ORM for type-safe database operations
+- **Authentication**: Replit OAuth with OpenID Connect using Passport.js
+- **Session Management**: Express sessions with PostgreSQL storage
+- **API Design**: RESTful API with role-based access control
+
+## Database Design
+- **ORM**: Drizzle with PostgreSQL dialect
+- **Schema Structure**:
+  - Users table for authentication (required for Replit Auth)
+  - Sessions table for session storage (required for Replit Auth)
+  - Email whitelist table for access control
+  - Batches table for organizing learning content
+  - Subjects table nested under batches
+  - Videos table nested under subjects
+  - User progress tracking table
+  - Ad settings table for admin configuration
+
+## Authentication & Authorization
+- **Primary Auth**: Replit OAuth integration with Google Sign-In
+- **Access Control**: Email whitelist system - only approved emails can access content
+- **Session Handling**: Server-side sessions with PostgreSQL storage
+- **Route Protection**: Middleware-based authentication checks on all protected routes
+
+## Content Management
+- **Hierarchical Structure**: Batches → Subjects → Videos
+- **Video Integration**: YouTube video embedding with privacy-enhanced URLs
+- **Progress Tracking**: User watch time and completion status tracking
+- **Admin Features**: Admin dashboard for content and user management
+
+## Development Environment
+- **Build System**: Vite for frontend bundling, esbuild for backend compilation
+- **Type Safety**: Full TypeScript implementation across frontend and backend
+- **Hot Reload**: Vite dev server with HMR for development
+- **Database Migrations**: Drizzle Kit for schema management
+
+# External Dependencies
+
+## Core Services
+- **Database**: PostgreSQL (configured via DATABASE_URL environment variable)
+- **Authentication Provider**: Replit OAuth service
+- **Video Content**: YouTube (embedded via privacy-enhanced nocookie domain)
+
+## Key Libraries
+- **UI Framework**: React 18 with TypeScript
+- **Backend Framework**: Express.js with TypeScript
+- **Database**: Drizzle ORM with Neon PostgreSQL driver
+- **Authentication**: Passport.js with OpenID Connect strategy
+- **Form Validation**: Zod schema validation
+- **Styling**: Tailwind CSS with Radix UI components
+- **State Management**: TanStack Query for API state
+
+## Development Tools
+- **Bundler**: Vite with React plugin
+- **Type Checking**: TypeScript compiler
+- **CSS Processing**: PostCSS with Tailwind and Autoprefixer
+- **Development Server**: Express with Vite middleware integration
+
+## Environment Requirements
+- Node.js runtime with ES modules support
+- PostgreSQL database connection
+- Replit environment variables for OAuth configuration
+- Session secret for secure session management
