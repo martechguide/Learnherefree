@@ -11,13 +11,25 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info } from "lucide-react";
-import type { Batch, AdSettings } from "@shared/schema";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2 } from "lucide-react";
+import type { Batch, AdSettings, InsertBatch } from "@shared/schema";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("batches");
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editingBatch, setEditingBatch] = useState<Batch | null>(null);
+  const [batchForm, setBatchForm] = useState({
+    name: "",
+    description: "",
+    isActive: true
+  });
 
   const { data: batches, isLoading: batchesLoading } = useQuery<Batch[]>({
     queryKey: ["/api/batches"],
@@ -60,8 +72,159 @@ export default function AdminDashboard() {
     },
   });
 
+  const createBatchMutation = useMutation({
+    mutationFn: async (batchData: InsertBatch) => {
+      await apiRequest("POST", "/api/batches", batchData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/batches"] });
+      setIsCreateDialogOpen(false);
+      setBatchForm({ name: "", description: "", isActive: true });
+      toast({
+        title: "Success",
+        description: "Batch created successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to create batch",
+          variant: "destructive",
+        });
+      }
+    },
+  });
+
+  const updateBatchMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: Partial<InsertBatch> }) => {
+      await apiRequest("PATCH", `/api/batches/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/batches"] });
+      setIsEditDialogOpen(false);
+      setEditingBatch(null);
+      setBatchForm({ name: "", description: "", isActive: true });
+      toast({
+        title: "Success",
+        description: "Batch updated successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to update batch",
+          variant: "destructive",
+        });
+      }
+    },
+  });
+
+  const deleteBatchMutation = useMutation({
+    mutationFn: async (batchId: string) => {
+      await apiRequest("DELETE", `/api/batches/${batchId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/batches"] });
+      toast({
+        title: "Success",
+        description: "Batch deleted successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to delete batch",
+          variant: "destructive",
+        });
+      }
+    },
+  });
+
   const handleAdToggle = (setting: keyof AdSettings, enabled: boolean) => {
     updateAdSettingsMutation.mutate({ [setting]: enabled });
+  };
+
+  const handleCreateBatch = () => {
+    if (!batchForm.name.trim()) {
+      toast({
+        title: "Error",
+        description: "Please enter a batch name",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    createBatchMutation.mutate({
+      name: batchForm.name,
+      description: batchForm.description || null,
+      isActive: batchForm.isActive,
+    });
+  };
+
+  const handleEditBatch = (batch: Batch) => {
+    setEditingBatch(batch);
+    setBatchForm({
+      name: batch.name,
+      description: batch.description || "",
+      isActive: batch.isActive,
+    });
+    setIsEditDialogOpen(true);
+  };
+
+  const handleUpdateBatch = () => {
+    if (!editingBatch || !batchForm.name.trim()) {
+      toast({
+        title: "Error",
+        description: "Please enter a batch name",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    updateBatchMutation.mutate({
+      id: editingBatch.id,
+      data: {
+        name: batchForm.name,
+        description: batchForm.description || null,
+        isActive: batchForm.isActive,
+      },
+    });
+  };
+
+  const handleDeleteBatch = (batchId: string) => {
+    if (confirm("Are you sure you want to delete this batch? This action cannot be undone.")) {
+      deleteBatchMutation.mutate(batchId);
+    }
   };
 
   const disableAllAds = () => {
@@ -205,9 +368,67 @@ export default function AdminDashboard() {
             <TabsContent value="batches" className="p-6 mt-0">
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-lg font-semibold text-gray-900">Manage Batches</h3>
-                <Button className="bg-primary hover:bg-blue-700">
-                  Create Batch
-                </Button>
+                <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button className="bg-primary hover:bg-blue-700">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Create Batch
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[425px]">
+                    <DialogHeader>
+                      <DialogTitle>Create New Batch</DialogTitle>
+                      <DialogDescription>
+                        Create a new learning batch. You can add subjects and videos later.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="name" className="text-right">
+                          Name
+                        </Label>
+                        <Input
+                          id="name"
+                          value={batchForm.name}
+                          onChange={(e) => setBatchForm({ ...batchForm, name: e.target.value })}
+                          className="col-span-3"
+                          placeholder="e.g., Advanced Mathematics"
+                        />
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="description" className="text-right">
+                          Description
+                        </Label>
+                        <Textarea
+                          id="description"
+                          value={batchForm.description}
+                          onChange={(e) => setBatchForm({ ...batchForm, description: e.target.value })}
+                          className="col-span-3"
+                          placeholder="Brief description of the batch..."
+                        />
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="isActive" className="text-right">
+                          Active
+                        </Label>
+                        <Switch
+                          id="isActive"
+                          checked={batchForm.isActive}
+                          onCheckedChange={(checked) => setBatchForm({ ...batchForm, isActive: checked })}
+                        />
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <Button 
+                        type="submit" 
+                        onClick={handleCreateBatch}
+                        disabled={createBatchMutation.isPending}
+                      >
+                        {createBatchMutation.isPending ? "Creating..." : "Create Batch"}
+                      </Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
               </div>
               
               {batchesLoading ? (
@@ -251,10 +472,21 @@ export default function AdminDashboard() {
                             </div>
                           </div>
                           <div className="flex space-x-2">
-                            <Button variant="ghost" size="sm">
+                            <Button 
+                              variant="ghost" 
+                              size="sm"
+                              onClick={() => handleEditBatch(batch)}
+                            >
+                              <Edit2 className="h-4 w-4 mr-1" />
                               Edit
                             </Button>
-                            <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700">
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="text-red-600 hover:text-red-700"
+                              onClick={() => handleDeleteBatch(batch.id)}
+                            >
+                              <Trash2 className="h-4 w-4 mr-1" />
                               Delete
                             </Button>
                           </div>
@@ -264,6 +496,63 @@ export default function AdminDashboard() {
                   ))}
                 </div>
               )}
+
+              {/* Edit Batch Dialog */}
+              <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+                <DialogContent className="sm:max-w-[425px]">
+                  <DialogHeader>
+                    <DialogTitle>Edit Batch</DialogTitle>
+                    <DialogDescription>
+                      Update the batch information.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="edit-name" className="text-right">
+                        Name
+                      </Label>
+                      <Input
+                        id="edit-name"
+                        value={batchForm.name}
+                        onChange={(e) => setBatchForm({ ...batchForm, name: e.target.value })}
+                        className="col-span-3"
+                        placeholder="e.g., Advanced Mathematics"
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="edit-description" className="text-right">
+                        Description
+                      </Label>
+                      <Textarea
+                        id="edit-description"
+                        value={batchForm.description}
+                        onChange={(e) => setBatchForm({ ...batchForm, description: e.target.value })}
+                        className="col-span-3"
+                        placeholder="Brief description of the batch..."
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="edit-isActive" className="text-right">
+                        Active
+                      </Label>
+                      <Switch
+                        id="edit-isActive"
+                        checked={batchForm.isActive}
+                        onCheckedChange={(checked) => setBatchForm({ ...batchForm, isActive: checked })}
+                      />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button 
+                      type="submit" 
+                      onClick={handleUpdateBatch}
+                      disabled={updateBatchMutation.isPending}
+                    >
+                      {updateBatchMutation.isPending ? "Updating..." : "Update Batch"}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
             </TabsContent>
 
             <TabsContent value="ads" className="p-6 mt-0">
