@@ -58,7 +58,7 @@
   }
 }
 
-/* YouTube embed customization to hide branding elements */
+/* YouTube embed customization to hide branding elements and block redirects */
 .video-embed-container {
   position: relative;
   overflow: hidden;
@@ -68,6 +68,43 @@
 .youtube-embed-iframe {
   pointer-events: auto;
   border-radius: 8px;
+}
+
+/* Create a protective overlay to block unwanted clicks */
+.video-embed-container .redirect-blocker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  pointer-events: none;
+  background: transparent;
+}
+
+/* Block specific areas where YouTube branding/links appear */
+.video-embed-container .redirect-blocker::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 140px;
+  height: 50px;
+  background: transparent;
+  pointer-events: all;
+  z-index: 25;
+}
+
+.video-embed-container .redirect-blocker::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 120px;
+  height: 50px;
+  background: transparent;
+  pointer-events: all;
+  z-index: 25;
 }
 
 /* Hide the "Watch on YouTube" button in bottom left corner */
@@ -167,4 +204,46 @@
 .video-embed-container.playing .youtube-controls-overlay {
   opacity: 0;
   transition: opacity 0.5s ease 2s; /* Delay to allow user to see controls first */
+}
+
+/* Secure video embed styles */
+.secure-video-container {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+.secure-youtube-iframe {
+  pointer-events: auto;
+  border-radius: 8px;
+}
+
+/* Disable text selection and context menu on secure videos */
+.secure-video-container * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+}
+
+/* Additional security for iframe content */
+.secure-video-container iframe {
+  border: none;
+  outline: none;
+}
+
+/* Security indicators */
+.secure-video-container::after {
+  content: "🔒";
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+  z-index: 30;
+  pointer-events: none;
 }

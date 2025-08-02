@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import VideoEmbed from "@/components/video-embed";
+import SecureVideoEmbed from "@/components/secure-video-embed";
 import { ArrowLeft, ChevronLeft, ChevronRight, Expand, Play, Pause } from "lucide-react";
 import type { Video, Subject, UserProgress } from "@shared/schema";
 
@@ -176,7 +176,7 @@ export default function VideoPlayer() {
       </div>
 
       <div className="relative">
-        <VideoEmbed 
+        <SecureVideoEmbed 
           videoId={video.youtubeVideoId} 
           title={video.title}
           onProgress={handleProgressUpdate}

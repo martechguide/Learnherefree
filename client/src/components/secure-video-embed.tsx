@@ -1,0 +1,232 @@
+import { useEffect, useRef, useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { AlertCircle, Shield } from "lucide-react";
+
+interface SecureVideoEmbedProps {
+  videoId: string;
+  title: string;
+  onProgress?: (watchTime: number, completed?: boolean) => void;
+}
+
+// Extract YouTube video ID from various URL formats
+function extractVideoId(url: string): string {
+  if (url.length === 11 && /^[a-zA-Z0-9_-]{11}$/.test(url)) {
+    return url;
+  }
+  
+  const patterns = [
+    /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/v\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+    /(?:https?:\/\/)?(?:www\.)?youtube\.com\/watch\?.*v=([a-zA-Z0-9_-]{11})/
+  ];
+  
+  for (const pattern of patterns) {
+    const match = url.match(pattern);
+    if (match) {
+      return match[1];
+    }
+  }
+  
+  return url;
+}
+
+export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgress }: SecureVideoEmbedProps) {
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const progressRef = useRef<number>(0);
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const videoId = extractVideoId(rawVideoId);
+
+  // Maximum security YouTube embed URL
+  const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?` + 
+    `rel=0&modestbranding=1&showinfo=0&fs=0&cc_load_policy=0&iv_load_policy=3&` +
+    `autohide=1&controls=1&disablekb=1&enablejsapi=1&playsinline=1&` +
+    `origin=${encodeURIComponent(window.location.origin)}&` +
+    `widget_referrer=${encodeURIComponent(window.location.origin)}&` +
+    `loop=0&autoplay=0`;
+
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.origin !== "https://www.youtube-nocookie.com" && event.origin !== "https://www.youtube.com") return;
+      
+      try {
+        const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+        
+        if (data.event === "video-ready" || data.event === "onReady") {
+          setIsLoading(false);
+          setError(null);
+        } else if (data.event === "onStateChange") {
+          // 1 = playing, 2 = paused
+          if (data.info === 1) {
+            setIsPlaying(true);
+            containerRef.current?.classList.add('playing');
+          } else {
+            setIsPlaying(false);
+            containerRef.current?.classList.remove('playing');
+          }
+        }
+      } catch (e) {
+        // Ignore parsing errors
+      }
+    };
+
+    window.addEventListener("message", handleMessage);
+    
+    // Block right-click context menu on the container
+    const handleContextMenu = (e: MouseEvent) => {
+      e.preventDefault();
+      return false;
+    };
+
+    // Block keyboard shortcuts that might reveal YouTube branding
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Block common YouTube shortcuts
+      if (e.key === 'Escape' || e.key === 'Tab' || 
+          (e.ctrlKey && (e.key === 'u' || e.key === 'U')) ||
+          (e.metaKey && (e.key === 'u' || e.key === 'U'))) {
+        e.preventDefault();
+        return false;
+      }
+    };
+
+    const container = containerRef.current;
+    if (container) {
+      container.addEventListener('contextmenu', handleContextMenu);
+      container.addEventListener('keydown', handleKeyDown);
+    }
+
+    // Simulate progress tracking
+    intervalRef.current = setInterval(() => {
+      if (!isLoading && !error && onProgress && isPlaying) {
+        progressRef.current += 5;
+        onProgress(progressRef.current);
+      }
+    }, 5000);
+
+    return () => {
+      window.removeEventListener("message", handleMessage);
+      if (container) {
+        container.removeEventListener('contextmenu', handleContextMenu);
+        container.removeEventListener('keydown', handleKeyDown);
+      }
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, [videoId, isLoading, onProgress, error, isPlaying]);
+
+  const handleLoad = () => {
+    setIsLoading(false);
+    setError(null);
+  };
+
+  const handleError = () => {
+    setIsLoading(false);
+    setError("Video could not be loaded. Please check if the YouTube video ID is correct and accessible.");
+  };
+
+  // Block iframe navigation attempts
+  const handleIframeClick = (e: React.MouseEvent) => {
+    // Allow clicks in the center area for play/pause
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    
+    // Block clicks in corners and edges where YouTube branding appears
+    if (
+      (x < 150 && y > rect.height - 60) || // Bottom left corner
+      (x > rect.width - 150 && y > rect.height - 60) || // Bottom right corner
+      (y < 50) || // Top area
+      (x > rect.width - 100 && y < rect.height / 2) // Right side
+    ) {
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    }
+  };
+
+  return (
+    <div 
+      ref={containerRef}
+      className="relative bg-black secure-video-container" 
+      style={{ paddingBottom: "56.25%", height: 0 }}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      {isLoading && (
+        <div className="absolute inset-0 bg-black flex items-center justify-center z-10">
+          <div className="text-center text-white">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
+            <p>Loading secure video content...</p>
+            <div className="flex items-center justify-center mt-2 text-sm text-gray-400">
+              <Shield className="h-4 w-4 mr-1" />
+              <span>Protected Content</span>
+            </div>
+          </div>
+        </div>
+      )}
+      
+      {error ? (
+        <div className="absolute inset-0 bg-black flex items-center justify-center z-10">
+          <Card className="bg-gray-900 border-gray-700 text-white max-w-md mx-4">
+            <CardContent className="pt-6 text-center">
+              <AlertCircle className="h-12 w-12 text-red-400 mx-auto mb-4" />
+              <h3 className="text-lg font-semibold mb-2">Secure Video Loading Issue</h3>
+              <p className="text-gray-300 mb-4 text-sm">{error}</p>
+              <div className="text-xs text-gray-400">
+                <div className="flex items-center justify-center mb-2">
+                  <Shield className="h-4 w-4 mr-1" />
+                  <span>Content protection is active</span>
+                </div>
+                <p>This video is protected from external access</p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      ) : (
+        <>
+          <iframe
+            ref={iframeRef}
+            src={embedUrl}
+            title={title}
+            className="absolute top-0 left-0 w-full h-full border-0 secure-youtube-iframe"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen={false}
+            onLoad={handleLoad}
+            onError={handleError}
+            loading="lazy"
+            sandbox="allow-scripts allow-same-origin allow-presentation"
+            onClick={handleIframeClick}
+          />
+          
+          {/* Security overlay to block YouTube branding clicks */}
+          <div className="absolute inset-0 pointer-events-none z-20">
+            {/* Block bottom-left "Watch on YouTube" */}
+            <div 
+              className="absolute bottom-0 left-0 w-40 h-16 pointer-events-all bg-transparent"
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            />
+            {/* Block bottom-right YouTube logo/controls */}
+            <div 
+              className="absolute bottom-0 right-0 w-32 h-16 pointer-events-all bg-transparent"
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            />
+            {/* Block top-right area */}
+            <div 
+              className="absolute top-0 right-0 w-24 h-12 pointer-events-all bg-transparent"
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            />
+          </div>
+
+          {/* Visual overlays to hide branding */}
+          <div className="absolute bottom-2 left-2 w-36 h-12 bg-black bg-opacity-90 rounded z-15 pointer-events-none" />
+          <div className="absolute bottom-2 right-2 w-28 h-12 bg-black bg-opacity-90 rounded z-15 pointer-events-none" />
+          <div className="absolute top-2 right-2 w-20 h-8 bg-black bg-opacity-80 rounded z-15 pointer-events-none" />
+        </>
+      )}
+    </div>
+  );
+}

@@ -42,14 +42,15 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
   // Extract clean video ID
   const videoId = extractVideoId(rawVideoId);
 
-  // Enhanced YouTube embed URL with maximum branding removal parameters
+  // Enhanced YouTube embed URL with maximum branding removal and redirect blocking
   const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?` + 
-    `rel=0&modestbranding=1&showinfo=0&fs=1&cc_load_policy=0&iv_load_policy=3&` +
-    `autohide=0&controls=2&disablekb=1&enablejsapi=1&playsinline=1&` +
-    `origin=${encodeURIComponent(window.location.origin)}`;
+    `rel=0&modestbranding=1&showinfo=0&fs=0&cc_load_policy=0&iv_load_policy=3&` +
+    `autohide=1&controls=1&disablekb=1&enablejsapi=1&playsinline=1&` +
+    `origin=${encodeURIComponent(window.location.origin)}&widget_referrer=${encodeURIComponent(window.location.origin)}`;
 
   const fallbackEmbedUrl = `https://www.youtube.com/embed/${videoId}?` +
-    `rel=0&modestbranding=1&showinfo=0&fs=1&controls=2&disablekb=1&playsinline=1`;
+    `rel=0&modestbranding=1&showinfo=0&fs=0&controls=1&disablekb=1&playsinline=1&` +
+    `origin=${encodeURIComponent(window.location.origin)}`;
 
   useEffect(() => {
     let loadTimeout: NodeJS.Timeout;
@@ -192,7 +193,14 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
             onLoad={handleLoad}
             onError={handleError}
             loading="lazy"
+            sandbox="allow-scripts allow-same-origin allow-presentation"
           />
+          {/* Redirect blocking overlay - prevents clicks on YouTube branding */}
+          <div 
+            className="redirect-blocker"
+            onClick={(e) => e.preventDefault()}
+            onContextMenu={(e) => e.preventDefault()}
+          ></div>
           {/* Multiple strategic overlays to hide YouTube branding */}
           <div className="youtube-controls-overlay"></div>
           <div className="youtube-brand-overlay-1"></div>
