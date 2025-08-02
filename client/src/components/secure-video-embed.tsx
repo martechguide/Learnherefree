@@ -208,22 +208,27 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
           {/* Comprehensive YouTube Protection System */}
           <YouTubeProtectionOverlay containerRef={containerRef} />
           
-          {/* Responsive visual patches to hide YouTube branding elements across all devices */}
+          {/* Comprehensive YouTube URL and branding blocking system */}
           
-          {/* Hide top-left YouTube logo and channel info - responsive sizing */}
+          {/* Top patches for YouTube branding */}
           <div className="absolute top-1 left-1 w-24 h-8 sm:top-2 sm:left-2 sm:w-32 md:w-40 sm:h-10 md:h-12 bg-black rounded z-20 pointer-events-none" />
-          
-          {/* Hide top-right copy link area - responsive positioning and sizing */}
           <div className="absolute top-0 right-0 w-20 h-10 sm:w-24 sm:h-12 md:w-32 md:h-16 bg-black z-20 pointer-events-none" />
           
-          {/* Hide bottom-left YouTube branding - responsive sizing */}
-          <div className="absolute bottom-1 left-1 w-24 h-8 sm:bottom-2 sm:left-2 sm:w-28 md:w-36 sm:h-10 md:h-12 bg-black rounded z-20 pointer-events-none" />
+          {/* Complete bottom overlay to block all YouTube URL exposure */}
+          <div className="absolute bottom-0 left-0 right-0 h-12 sm:h-16 md:h-20 bg-black z-30 pointer-events-none" />
           
-          {/* Hide bottom video ID area - responsive center positioning */}
-          <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none" />
+          {/* Additional targeted patches for complete coverage */}
+          <div className="absolute bottom-1 left-1 w-full h-8 sm:h-10 md:h-12 bg-black z-25 pointer-events-none" />
           
-          {/* Hide "YouTube" text at bottom-right corner - responsive sizing */}
-          <div className="absolute bottom-0 right-0 w-20 h-10 sm:w-24 sm:h-12 md:w-32 md:h-16 bg-black z-20 pointer-events-none" />
+          {/* Extra security patch for hover areas */}
+          <div className="absolute bottom-0 left-0 right-0 h-16 sm:h-20 md:h-24 bg-transparent z-40 pointer-events-auto"
+               onMouseEnter={(e) => { e.preventDefault(); e.stopPropagation(); }}
+               onMouseOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
+               onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+               onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }} />
+          
+          {/* Ultimate CSS-based bottom URL blocker */}
+          <div className="bottom-url-blocker" />
         </>
       )}
     </div>

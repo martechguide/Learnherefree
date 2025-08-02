@@ -323,3 +323,60 @@
   z-index: 40;
   pointer-events: all;
 }
+
+/* ULTIMATE YouTube URL Protection - Block all bottom hover and URL display */
+.secure-video-container .bottom-url-blocker {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 80px;
+  background: black;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+/* Mobile responsive bottom protection */
+@media (max-width: 640px) {
+  .secure-video-container .bottom-url-blocker {
+    height: 60px;
+  }
+}
+
+/* Tablet responsive bottom protection */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .secure-video-container .bottom-url-blocker {
+    height: 70px;
+  }
+}
+
+/* Desktop responsive bottom protection */
+@media (min-width: 1025px) {
+  .secure-video-container .bottom-url-blocker {
+    height: 80px;
+  }
+}
+
+/* Block any YouTube tooltips, URLs, or hover states globally */
+[title*="youtube.com"], [title*="youtu.be"], [href*="youtube.com"], [href*="youtu.be"] {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Additional iframe protection against URL exposure */
+iframe[src*="youtube"] {
+  position: relative;
+}
+
+iframe[src*="youtube"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: black;
+  z-index: 9999;
+  pointer-events: none;
+}
