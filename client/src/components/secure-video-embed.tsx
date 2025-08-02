@@ -213,14 +213,14 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
           {/* Hide top-left YouTube logo and channel info */}
           <div className="absolute top-2 left-2 w-40 h-12 bg-black rounded z-20 pointer-events-none" />
           
-          {/* Hide top-right area - expanded 3cm up/down, moved 3cm right */}
-          <div className="absolute -top-16 right-16 w-32 h-32 bg-black rounded z-20 pointer-events-none" />
+          {/* Hide top-right copy link area - repositioned to cover copy link text and background */}
+          <div className="absolute top-4 right-4 w-48 h-20 bg-black rounded z-20 pointer-events-none" />
           
           {/* Hide bottom-left YouTube branding */}
           <div className="absolute bottom-2 left-2 w-36 h-12 bg-black rounded z-20 pointer-events-none" />
           
-          {/* Hide bottom video ID area - expanded downward */}
-          <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 w-32 h-16 bg-black rounded z-20 pointer-events-none" />
+          {/* Hide bottom video ID area - moved down to cover numbers completely */}
+          <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-12 bg-black rounded z-20 pointer-events-none" />
         </>
       )}
     </div>
