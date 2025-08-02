@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, AlertCircle } from "lucide-react";
 import VideoProtectionSystem from "./video-protection-system";
+import VideoSeekControls, { useVideoSeekControls } from "./video-seek-controls";
 
 interface VideoEmbedProps {
   videoId: string;
@@ -36,9 +37,13 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+  const [showControls, setShowControls] = useState(false);
   const progressRef = useRef<number>(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  // Video seeking controls
+  const seekControls = useVideoSeekControls(iframeRef);
 
   // Extract clean video ID
   const videoId = extractVideoId(rawVideoId);
@@ -131,7 +136,12 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
   const currentEmbedUrl = error === "primary_failed" ? fallbackEmbedUrl : embedUrl;
 
   return (
-    <div className="relative bg-black video-embed-container rounded-lg overflow-hidden" style={{ paddingBottom: "56.25%", height: 0 }}>
+    <div 
+      className="relative bg-black video-embed-container rounded-lg overflow-hidden" 
+      style={{ paddingBottom: "56.25%", height: 0 }}
+      onMouseEnter={() => setShowControls(true)}
+      onMouseLeave={() => setShowControls(false)}
+    >
       {isLoading && (
         <div className="absolute inset-0 bg-black flex items-center justify-center z-10">
           <div className="text-center text-white">
@@ -198,6 +208,22 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
           />
           {/* Universal Video Protection System - Applied to ALL embeds */}
           <VideoProtectionSystem />
+
+          {/* Video seeking controls - appears on hover */}
+          {showControls && !isLoading && error !== "primary_failed" && (
+            <div className="absolute bottom-4 left-4 right-4 z-[1000]">
+              <VideoSeekControls
+                isPlaying={seekControls.isPlaying}
+                currentTime={seekControls.currentTime}
+                duration={seekControls.duration}
+                onSeek={seekControls.handleSeek}
+                onPlayPause={seekControls.handlePlayPause}
+                onSkipBackward={seekControls.handleSkipBackward}
+                onSkipForward={seekControls.handleSkipForward}
+                className="animate-in slide-in-from-bottom-2 duration-300"
+              />
+            </div>
+          )}
         </>
       )}
     </div>

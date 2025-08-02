@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { AlertCircle, Shield } from "lucide-react";
 import YouTubeProtectionOverlay from "./youtube-protection-overlay";
 import VideoProtectionSystem from "./video-protection-system";
+import VideoSeekControls, { useVideoSeekControls } from "./video-seek-controls";
 
 interface SecureVideoEmbedProps {
   videoId: string;
@@ -36,10 +37,14 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [showControls, setShowControls] = useState(false);
   const progressRef = useRef<number>(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Video seeking controls
+  const seekControls = useVideoSeekControls(iframeRef);
 
   const videoId = extractVideoId(rawVideoId);
 
@@ -159,6 +164,8 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
       className="relative bg-black secure-video-container rounded-lg overflow-hidden" 
       style={{ paddingBottom: "56.25%", height: 0 }}
       onContextMenu={(e) => e.preventDefault()}
+      onMouseEnter={() => setShowControls(true)}
+      onMouseLeave={() => setShowControls(false)}
     >
       {isLoading && (
         <div className="absolute inset-0 bg-black flex items-center justify-center z-10">
@@ -216,6 +223,22 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
           {/* Additional protection patches for secure video embed */}
           <div className="absolute top-0 right-0 w-20 h-10 sm:w-24 sm:h-12 md:w-32 md:h-16 bg-black z-20 pointer-events-none" />
           <div className="absolute bottom-1 left-1 w-24 h-8 sm:bottom-2 sm:left-2 sm:w-28 md:w-36 sm:h-10 md:h-12 bg-black rounded z-20 pointer-events-none" />
+
+          {/* Video seeking controls - appears on hover */}
+          {showControls && !isLoading && !error && (
+            <div className="absolute bottom-4 left-4 right-4 z-[1000]">
+              <VideoSeekControls
+                isPlaying={seekControls.isPlaying}
+                currentTime={seekControls.currentTime}
+                duration={seekControls.duration}
+                onSeek={seekControls.handleSeek}
+                onPlayPause={seekControls.handlePlayPause}
+                onSkipBackward={seekControls.handleSkipBackward}
+                onSkipForward={seekControls.handleSkipForward}
+                className="animate-in slide-in-from-bottom-2 duration-300"
+              />
+            </div>
+          )}
         </>
       )}
     </div>
