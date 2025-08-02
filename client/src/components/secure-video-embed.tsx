@@ -242,7 +242,7 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
           
           {/* Interactive blocking area for bottom-right YouTube branding - responsive positioning */}
           <div 
-            className="youtube-logo-blocker absolute w-16 h-10 sm:w-18 sm:h-11 md:w-20 md:h-12 bg-black z-[100] pointer-events-auto transition-all duration-200 cursor-pointer"
+            className="youtube-logo-blocker absolute w-16 h-10 sm:w-18 sm:h-11 md:w-20 md:h-12 bg-black z-[100] pointer-events-auto transition-all duration-200 cursor-pointer ml-[800px] mr-[800px] mt-[400px] mb-[400px] pl-[100px] pr-[100px] pt-[-10px] pb-[-10px]"
             style={{
               bottom: '8%',
               right: '3%'
