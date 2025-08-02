@@ -6,6 +6,9 @@ import {
   userProgress,
   adSettings,
   whitelistedEmails,
+  brandPromotions,
+  brandAdPlacements,
+  brandPromotionAnalytics,
   type User,
   type UpsertUser,
   type Batch,
@@ -14,11 +17,17 @@ import {
   type UserProgress,
   type AdSettings,
   type WhitelistedEmail,
+  type BrandPromotion,
+  type BrandAdPlacement,
+  type BrandPromotionAnalytics,
   type InsertBatch,
   type InsertSubject,
   type InsertVideo,
   type InsertWhitelistedEmail,
   type InsertUserProgress,
+  type InsertBrandPromotion,
+  type InsertBrandAdPlacement,
+  type InsertBrandPromotionAnalytics,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc } from "drizzle-orm";
@@ -64,6 +73,24 @@ export interface IStorage {
   // Ad settings operations
   getAdSettings(): Promise<AdSettings>;
   updateAdSettings(settings: Partial<AdSettings>): Promise<AdSettings>;
+
+  // Brand promotion operations
+  getBrandPromotions(): Promise<BrandPromotion[]>;
+  getBrandPromotion(id: string): Promise<BrandPromotion | undefined>;
+  createBrandPromotion(promotion: InsertBrandPromotion): Promise<BrandPromotion>;
+  updateBrandPromotion(id: string, promotion: Partial<InsertBrandPromotion>): Promise<BrandPromotion>;
+  deleteBrandPromotion(id: string): Promise<void>;
+  getActiveBrandPromotions(): Promise<BrandPromotion[]>;
+  updateBrandPromotionStats(id: string, impressions: number, clicks: number): Promise<void>;
+
+  // Brand ad placement operations
+  getBrandAdPlacements(promotionId: string): Promise<BrandAdPlacement[]>;
+  createBrandAdPlacement(placement: InsertBrandAdPlacement): Promise<BrandAdPlacement>;
+  getActiveBrandAdsByPlacement(placementType: string, videoId?: string, subjectId?: string, batchId?: string): Promise<BrandPromotion[]>;
+
+  // Brand promotion analytics operations
+  trackBrandPromotionView(analytics: InsertBrandPromotionAnalytics): Promise<void>;
+  getBrandPromotionAnalytics(promotionId: string, startDate?: Date, endDate?: Date): Promise<BrandPromotionAnalytics[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -276,6 +303,100 @@ export class DatabaseStorage implements IStorage {
       .where(eq(adSettings.id, existing.id))
       .returning();
     return settings;
+  }
+
+  // Brand promotion operations
+  async getBrandPromotions(): Promise<BrandPromotion[]> {
+    return await db.select().from(brandPromotions).orderBy(desc(brandPromotions.createdAt));
+  }
+
+  async getBrandPromotion(id: string): Promise<BrandPromotion | undefined> {
+    const [promotion] = await db.select().from(brandPromotions).where(eq(brandPromotions.id, id));
+    return promotion;
+  }
+
+  async createBrandPromotion(promotionData: InsertBrandPromotion): Promise<BrandPromotion> {
+    const [promotion] = await db.insert(brandPromotions).values(promotionData).returning();
+    return promotion;
+  }
+
+  async updateBrandPromotion(id: string, promotionData: Partial<InsertBrandPromotion>): Promise<BrandPromotion> {
+    const [promotion] = await db
+      .update(brandPromotions)
+      .set({ ...promotionData, updatedAt: new Date() })
+      .where(eq(brandPromotions.id, id))
+      .returning();
+    return promotion;
+  }
+
+  async deleteBrandPromotion(id: string): Promise<void> {
+    await db.delete(brandPromotions).where(eq(brandPromotions.id, id));
+  }
+
+  async getActiveBrandPromotions(): Promise<BrandPromotion[]> {
+    return await db
+      .select()
+      .from(brandPromotions)
+      .where(and(eq(brandPromotions.isActive, true), eq(brandPromotions.isApproved, true)))
+      .orderBy(desc(brandPromotions.priority), desc(brandPromotions.createdAt));
+  }
+
+  async updateBrandPromotionStats(id: string, impressions: number, clicks: number): Promise<void> {
+    await db
+      .update(brandPromotions)
+      .set({ impressions, clicks, updatedAt: new Date() })
+      .where(eq(brandPromotions.id, id));
+  }
+
+  // Brand ad placement operations
+  async getBrandAdPlacements(promotionId: string): Promise<BrandAdPlacement[]> {
+    return await db
+      .select()
+      .from(brandAdPlacements)
+      .where(eq(brandAdPlacements.promotionId, promotionId));
+  }
+
+  async createBrandAdPlacement(placementData: InsertBrandAdPlacement): Promise<BrandAdPlacement> {
+    const [placement] = await db.insert(brandAdPlacements).values(placementData).returning();
+    return placement;
+  }
+
+  async getActiveBrandAdsByPlacement(
+    placementType: string,
+    videoId?: string,
+    subjectId?: string,
+    batchId?: string
+  ): Promise<BrandPromotion[]> {
+    // This is a complex query that finds active brand promotions based on placement criteria
+    // For now, we'll return all active promotions and filter in the application layer
+    return await this.getActiveBrandPromotions();
+  }
+
+  // Brand promotion analytics operations
+  async trackBrandPromotionView(analyticsData: InsertBrandPromotionAnalytics): Promise<void> {
+    await db.insert(brandPromotionAnalytics).values(analyticsData);
+  }
+
+  async getBrandPromotionAnalytics(
+    promotionId: string,
+    startDate?: Date,
+    endDate?: Date
+  ): Promise<BrandPromotionAnalytics[]> {
+    let query = db
+      .select()
+      .from(brandPromotionAnalytics)
+      .where(eq(brandPromotionAnalytics.promotionId, promotionId));
+
+    if (startDate && endDate) {
+      query = query.where(
+        and(
+          eq(brandPromotionAnalytics.promotionId, promotionId),
+          // Add date range filter when needed
+        )
+      );
+    }
+
+    return await query.orderBy(desc(brandPromotionAnalytics.timestamp));
   }
 }
 

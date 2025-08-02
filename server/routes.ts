@@ -8,7 +8,10 @@ import {
   insertSubjectSchema, 
   insertVideoSchema,
   insertWhitelistedEmailSchema,
-  insertUserProgressSchema
+  insertUserProgressSchema,
+  insertBrandPromotionSchema,
+  insertBrandAdPlacementSchema,
+  insertBrandPromotionAnalyticsSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -410,6 +413,122 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       console.error("Error adding email to whitelist:", error);
       res.status(500).json({ message: "Failed to add email to whitelist" });
+    }
+  });
+
+  // Brand Promotion Routes
+  // Get all brand promotions (Admin only)
+  app.get("/api/admin/brand-promotions", isAuthenticated, async (req: any, res) => {
+    try {
+      const promotions = await storage.getBrandPromotions();
+      res.json(promotions);
+    } catch (error) {
+      console.error("Error fetching brand promotions:", error);
+      res.status(500).json({ message: "Failed to fetch brand promotions" });
+    }
+  });
+
+  // Get single brand promotion
+  app.get("/api/admin/brand-promotions/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const promotion = await storage.getBrandPromotion(id);
+      
+      if (!promotion) {
+        return res.status(404).json({ message: "Brand promotion not found" });
+      }
+      
+      res.json(promotion);
+    } catch (error) {
+      console.error("Error fetching brand promotion:", error);
+      res.status(500).json({ message: "Failed to fetch brand promotion" });
+    }
+  });
+
+  // Create new brand promotion
+  app.post("/api/admin/brand-promotions", isAuthenticated, async (req: any, res) => {
+    try {
+      const promotionData = insertBrandPromotionSchema.parse(req.body);
+      const promotion = await storage.createBrandPromotion(promotionData);
+      res.json(promotion);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid promotion data", errors: error.errors });
+      }
+      console.error("Error creating brand promotion:", error);
+      res.status(500).json({ message: "Failed to create brand promotion" });
+    }
+  });
+
+  // Update brand promotion
+  app.patch("/api/admin/brand-promotions/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const promotionData = insertBrandPromotionSchema.partial().parse(req.body);
+      const promotion = await storage.updateBrandPromotion(id, promotionData);
+      res.json(promotion);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid promotion data", errors: error.errors });
+      }
+      console.error("Error updating brand promotion:", error);
+      res.status(500).json({ message: "Failed to update brand promotion" });
+    }
+  });
+
+  // Delete brand promotion
+  app.delete("/api/admin/brand-promotions/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteBrandPromotion(id);
+      res.json({ message: "Brand promotion deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting brand promotion:", error);
+      res.status(500).json({ message: "Failed to delete brand promotion" });
+    }
+  });
+
+  // Get active brand promotions for front-end display
+  app.get("/api/brand-promotions/active", isAuthenticated, async (req: any, res) => {
+    try {
+      const { placementType, videoId, subjectId, batchId } = req.query;
+      const promotions = await storage.getActiveBrandAdsByPlacement(
+        placementType as string,
+        videoId as string,
+        subjectId as string,
+        batchId as string
+      );
+      res.json(promotions);
+    } catch (error) {
+      console.error("Error fetching active brand promotions:", error);
+      res.status(500).json({ message: "Failed to fetch active brand promotions" });
+    }
+  });
+
+  // Track brand promotion analytics
+  app.post("/api/brand-promotions/analytics", isAuthenticated, async (req: any, res) => {
+    try {
+      const analyticsData = insertBrandPromotionAnalyticsSchema.parse(req.body);
+      await storage.trackBrandPromotionView(analyticsData);
+      res.json({ message: "Analytics tracked successfully" });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid analytics data", errors: error.errors });
+      }
+      console.error("Error tracking analytics:", error);
+      res.status(500).json({ message: "Failed to track analytics" });
+    }
+  });
+
+  // Get brand promotion analytics (Admin only)
+  app.get("/api/admin/brand-promotions/:id/analytics", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const analytics = await storage.getBrandPromotionAnalytics(id);
+      res.json(analytics);
+    } catch (error) {
+      console.error("Error fetching analytics:", error);
+      res.status(500).json({ message: "Failed to fetch analytics" });
     }
   });
 

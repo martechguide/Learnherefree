@@ -24,6 +24,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft } from "lucide-react";
 import AdminAds from "./admin/ads";
+import BrandPromotions from "./admin/brand-promotions";
 import type { Batch, Subject, Video as VideoType, AdSettings, InsertBatch, InsertSubject, InsertVideo } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 
@@ -676,6 +677,13 @@ export default function AdminDashboard() {
                   >
                     <DollarSign className="h-4 w-4 mr-2" />
                     Advertisement Settings
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="brand-promotions" 
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
+                  >
+                    <PlayCircle className="h-4 w-4 mr-2" />
+                    Brand Partnerships
                   </TabsTrigger>
                 </div>
               </TabsList>
@@ -1456,6 +1464,10 @@ export default function AdminDashboard() {
 
             <TabsContent value="ads" className="p-6 mt-0">
               <AdminAds />
+            </TabsContent>
+
+            <TabsContent value="brand-promotions" className="p-6 mt-0">
+              <BrandPromotions />
             </TabsContent>
           </Tabs>
         </Card>
