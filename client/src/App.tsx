@@ -28,6 +28,7 @@ function Router() {
           <Route path="/video/:videoId" component={VideoPlayer} />
           <Route path="/multi-video/:videoId" component={MultiVideoViewer} />
           <Route path="/admin" component={AdminDashboard} />
+          <Route path="/admin-dashboard" component={AdminDashboard} />
         </>
       )}
       <Route component={NotFound} />

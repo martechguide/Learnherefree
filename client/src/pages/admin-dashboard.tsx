@@ -949,7 +949,46 @@ export default function AdminDashboard() {
                                   </div>
                                 </div>
                               </div>
-                              <div className="flex space-x-2">
+                              <div className="flex space-x-2 flex-wrap gap-2">
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedBatch(batch);
+                                  }}
+                                >
+                                  <FolderOpen className="h-4 w-4 mr-1" />
+                                  View
+                                </Button>
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  className="bg-red-50 hover:bg-red-100 text-red-700 border-red-200"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedBatch(batch);
+                                    setSelectedSubject(null);
+                                    setIsCreateVideoDialogOpen(true);
+                                  }}
+                                >
+                                  <Video className="h-4 w-4 mr-1" />
+                                  Add YT Video
+                                </Button>
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  className="bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedBatch(batch);
+                                    setSelectedSubject(null);
+                                    setIsCreatePlatformVideoDialogOpen(true);
+                                  }}
+                                >
+                                  <PlayCircle className="h-4 w-4 mr-1" />
+                                  Add Platform Video
+                                </Button>
                                 <Button 
                                   variant="ghost" 
                                   size="sm"
@@ -998,14 +1037,15 @@ export default function AdminDashboard() {
                         Subjects in {selectedBatch.name}
                       </h3>
                     </div>
-                    <Dialog open={isCreateSubjectDialogOpen} onOpenChange={setIsCreateSubjectDialogOpen}>
-                      <DialogTrigger asChild>
-                        <Button className="bg-primary hover:bg-blue-700">
-                          <Plus className="h-4 w-4 mr-2" />
-                          Create Subject
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="sm:max-w-[425px]">
+                    <div className="flex space-x-2">
+                      <Dialog open={isCreateSubjectDialogOpen} onOpenChange={setIsCreateSubjectDialogOpen}>
+                        <DialogTrigger asChild>
+                          <Button className="bg-primary hover:bg-blue-700">
+                            <Plus className="h-4 w-4 mr-2" />
+                            Create Subject
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-[425px]">
                         <DialogHeader>
                           <DialogTitle>Create New Subject</DialogTitle>
                           <DialogDescription>
@@ -1060,8 +1100,9 @@ export default function AdminDashboard() {
                             {createSubjectMutation.isPending ? "Creating..." : "Create Subject"}
                           </Button>
                         </DialogFooter>
-                      </DialogContent>
-                    </Dialog>
+                        </DialogContent>
+                      </Dialog>
+                    </div>
                   </div>
                   
                   {subjectsLoading ? (
@@ -1104,7 +1145,44 @@ export default function AdminDashboard() {
                                   Order: {subject.orderIndex}
                                 </span>
                               </div>
-                              <div className="flex space-x-2">
+                              <div className="flex space-x-2 flex-wrap gap-2">
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedSubject(subject);
+                                  }}
+                                >
+                                  <FolderOpen className="h-4 w-4 mr-1" />
+                                  View
+                                </Button>
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  className="bg-red-50 hover:bg-red-100 text-red-700 border-red-200"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedSubject(subject);
+                                    setIsCreateVideoDialogOpen(true);
+                                  }}
+                                >
+                                  <Video className="h-4 w-4 mr-1" />
+                                  Add YT Video
+                                </Button>
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  className="bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedSubject(subject);
+                                    setIsCreatePlatformVideoDialogOpen(true);
+                                  }}
+                                >
+                                  <PlayCircle className="h-4 w-4 mr-1" />
+                                  Add Platform Video
+                                </Button>
                                 <Button 
                                   variant="ghost" 
                                   size="sm"
@@ -1159,14 +1237,15 @@ export default function AdminDashboard() {
                         Videos in {selectedSubject.name}
                       </h3>
                     </div>
-                    <Dialog open={isCreateVideoDialogOpen} onOpenChange={setIsCreateVideoDialogOpen}>
-                      <DialogTrigger asChild>
-                        <Button className="bg-primary hover:bg-blue-700">
-                          <Plus className="h-4 w-4 mr-2" />
-                          Add Video
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="sm:max-w-[525px]">
+                    <div className="flex space-x-2">
+                      <Dialog open={isCreateVideoDialogOpen} onOpenChange={setIsCreateVideoDialogOpen}>
+                        <DialogTrigger asChild>
+                          <Button className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200">
+                            <Video className="h-4 w-4 mr-2" />
+                            Add YouTube Video
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-[525px]">
                         <DialogHeader>
                           <DialogTitle>Add New Video</DialogTitle>
                           <DialogDescription>
@@ -1250,8 +1329,123 @@ export default function AdminDashboard() {
                             {createVideoMutation.isPending ? "Adding..." : "Add Video"}
                           </Button>
                         </DialogFooter>
-                      </DialogContent>
-                    </Dialog>
+                        </DialogContent>
+                      </Dialog>
+                      
+                      <Dialog open={isCreatePlatformVideoDialogOpen} onOpenChange={setIsCreatePlatformVideoDialogOpen}>
+                        <DialogTrigger asChild>
+                          <Button className="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200">
+                            <PlayCircle className="h-4 w-4 mr-2" />
+                            Add Platform Video
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-[700px]">
+                          <DialogHeader>
+                            <DialogTitle>Add Platform Video</DialogTitle>
+                            <DialogDescription>
+                              Add a video from Facebook, Vimeo, Dailymotion, Twitch, or Telegram.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <div className="grid gap-4 py-4">
+                            <div className="grid grid-cols-4 items-center gap-4">
+                              <Label htmlFor="platform-video-title" className="text-right">
+                                Title
+                              </Label>
+                              <Input
+                                id="platform-video-title"
+                                value={platformVideoForm.title}
+                                onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, title: e.target.value })}
+                                className="col-span-3"
+                                placeholder="e.g., Introduction to Functions"
+                              />
+                            </div>
+                            <div className="grid grid-cols-4 items-center gap-4">
+                              <Label htmlFor="platform-video-description" className="text-right">
+                                Description
+                              </Label>
+                              <Textarea
+                                id="platform-video-description"
+                                value={platformVideoForm.description}
+                                onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, description: e.target.value })}
+                                className="col-span-3"
+                                placeholder="Brief description of the video content..."
+                              />
+                            </div>
+                            <div className="grid grid-cols-4 items-center gap-4">
+                              <Label htmlFor="platform-type" className="text-right">
+                                Platform
+                              </Label>
+                              <Select 
+                                value={platformVideoForm.platform} 
+                                onValueChange={(value) => setPlatformVideoForm({ ...platformVideoForm, platform: value })}
+                              >
+                                <SelectTrigger className="col-span-3">
+                                  <SelectValue placeholder="Select video platform" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="facebook">Facebook</SelectItem>
+                                  <SelectItem value="vimeo">Vimeo</SelectItem>
+                                  <SelectItem value="dailymotion">Dailymotion</SelectItem>
+                                  <SelectItem value="twitch">Twitch</SelectItem>
+                                  <SelectItem value="telegram">Telegram</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div className="grid grid-cols-4 items-center gap-4">
+                              <Label htmlFor="platform-video-url" className="text-right">
+                                Video URL
+                              </Label>
+                              <div className="col-span-3 space-y-2">
+                                <Input
+                                  id="platform-video-url"
+                                  value={platformVideoForm.videoUrl}
+                                  onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, videoUrl: e.target.value })}
+                                  placeholder="Paste the full video URL"
+                                />
+                                <p className="text-xs text-gray-500">
+                                  Paste the complete URL from the platform (e.g., facebook.com/watch?v=..., vimeo.com/...)
+                                </p>
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-4 items-center gap-4">
+                              <Label htmlFor="platform-video-duration" className="text-right">
+                                Duration (min)
+                              </Label>
+                              <Input
+                                id="platform-video-duration"
+                                type="number"
+                                value={platformVideoForm.duration}
+                                onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, duration: parseInt(e.target.value) || 0 })}
+                                className="col-span-3"
+                                placeholder="0"
+                              />
+                            </div>
+                            <div className="grid grid-cols-4 items-center gap-4">
+                              <Label htmlFor="platform-video-order" className="text-right">
+                                Order
+                              </Label>
+                              <Input
+                                id="platform-video-order"
+                                type="number"
+                                value={platformVideoForm.orderIndex}
+                                onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, orderIndex: parseInt(e.target.value) || 0 })}
+                                className="col-span-3"
+                                placeholder="0"
+                              />
+                            </div>
+                          </div>
+                          <DialogFooter>
+                            <Button 
+                              type="submit" 
+                              onClick={handleCreatePlatformVideo}
+                              disabled={createPlatformVideoMutation.isPending}
+                            >
+                              {createPlatformVideoMutation.isPending ? "Adding..." : "Add Platform Video"}
+                            </Button>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
+                    </div>
                   </div>
                   
                   {videosLoading ? (
