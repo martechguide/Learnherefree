@@ -685,6 +685,13 @@ export default function AdminDashboard() {
                     <PlayCircle className="h-4 w-4 mr-2" />
                     Brand Partnerships
                   </TabsTrigger>
+                  <TabsTrigger 
+                    value="multi-platform" 
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
+                  >
+                    <Video className="h-4 w-4 mr-2" />
+                    Multi-Platform Videos
+                  </TabsTrigger>
                 </div>
               </TabsList>
             </div>
@@ -1468,6 +1475,102 @@ export default function AdminDashboard() {
 
             <TabsContent value="brand-promotions" className="p-6 mt-0">
               <BrandPromotions />
+            </TabsContent>
+
+            <TabsContent value="multi-platform" className="p-6 mt-0">
+              <div className="space-y-6">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-900">Multi-Platform Video Management</h3>
+                    <p className="text-sm text-gray-600">Manage videos from Vimeo, Facebook, Dailymotion, Twitch, and other platforms</p>
+                  </div>
+                  <Button>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Platform Video
+                  </Button>
+                </div>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Video className="h-5 w-5" />
+                      Platform Video Support
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      <div className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-red-100 rounded flex items-center justify-center">
+                            <span className="text-red-600 font-bold">Y</span>
+                          </div>
+                          <span className="font-medium">YouTube</span>
+                        </div>
+                        <Badge variant="secondary">Main Platform</Badge>
+                      </div>
+                      
+                      <div className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-blue-100 rounded flex items-center justify-center">
+                            <span className="text-blue-600 font-bold">V</span>
+                          </div>
+                          <span className="font-medium">Vimeo</span>
+                        </div>
+                        <Badge variant="outline" className="text-green-600 border-green-200">✓ Supported</Badge>
+                      </div>
+                      
+                      <div className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-blue-100 rounded flex items-center justify-center">
+                            <span className="text-blue-600 font-bold">F</span>
+                          </div>
+                          <span className="font-medium">Facebook</span>
+                        </div>
+                        <Badge variant="outline" className="text-green-600 border-green-200">✓ Supported</Badge>
+                      </div>
+                      
+                      <div className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-orange-100 rounded flex items-center justify-center">
+                            <span className="text-orange-600 font-bold">D</span>
+                          </div>
+                          <span className="font-medium">Dailymotion</span>
+                        </div>
+                        <Badge variant="outline" className="text-green-600 border-green-200">✓ Supported</Badge>
+                      </div>
+                      
+                      <div className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-purple-100 rounded flex items-center justify-center">
+                            <span className="text-purple-600 font-bold">T</span>
+                          </div>
+                          <span className="font-medium">Twitch</span>
+                        </div>
+                        <Badge variant="outline" className="text-green-600 border-green-200">✓ Supported</Badge>
+                      </div>
+                      
+                      <div className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-gray-100 rounded flex items-center justify-center">
+                            <span className="text-gray-600 font-bold">T</span>
+                          </div>
+                          <span className="font-medium">Telegram</span>
+                        </div>
+                        <Badge variant="outline" className="text-yellow-600 border-yellow-200">⚠ Limited</Badge>
+                      </div>
+                    </div>
+                    
+                    <div className="mt-6 p-4 bg-blue-50 rounded-lg">
+                      <h4 className="font-medium text-blue-900 mb-2">About Telegram Video Support</h4>
+                      <p className="text-sm text-blue-700">
+                        Telegram videos from private channels (like t.me/c/2281650605/2514) cannot be directly embedded due to privacy restrictions. 
+                        Users need to be members of the channel to view such content. Public Telegram videos may work with external video 
+                        extraction tools, but this requires additional setup and may violate terms of service.
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             </TabsContent>
           </Tabs>
         </Card>

@@ -1,7 +1,7 @@
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 
-export type VideoPlatform = 'youtube' | 'vimeo' | 'facebook' | 'dailymotion' | 'twitch' | 'peertube' | 'rumble';
+export type VideoPlatform = 'youtube' | 'vimeo' | 'facebook' | 'dailymotion' | 'twitch' | 'peertube' | 'rumble' | 'telegram';
 
 interface MultiPlatformVideoEmbedProps {
   platform: VideoPlatform;
@@ -39,6 +39,10 @@ const getEmbedUrl = (platform: VideoPlatform, videoId?: string, videoUrl?: strin
     case 'rumble':
       // Rumble embed URL pattern
       return videoUrl?.replace('rumble.com/', 'rumble.com/embed/') || '';
+    
+    case 'telegram':
+      // Telegram videos cannot be embedded directly
+      return '';
     
     default:
       return videoUrl || '';
@@ -116,12 +120,14 @@ const renderFacebookVideo = (videoUrl: string, title: string) => {
 const renderCustomPlatform = (platform: VideoPlatform, videoUrl: string, title: string) => {
   const platformNames = {
     peertube: 'PeerTube',
-    rumble: 'Rumble'
+    rumble: 'Rumble',
+    telegram: 'Telegram'
   };
 
   const platformIcons = {
     peertube: '🔗',
-    rumble: '🏆'
+    rumble: '🏆',
+    telegram: '📱'
   };
 
   return (
@@ -169,7 +175,7 @@ export default function MultiPlatformVideoEmbed({
     );
   }
 
-  if (platform === 'peertube' || platform === 'rumble') {
+  if (platform === 'peertube' || platform === 'rumble' || platform === 'telegram') {
     return (
       <Card className={`overflow-hidden ${className}`}>
         <CardContent className="p-0">
