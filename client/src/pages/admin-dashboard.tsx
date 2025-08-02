@@ -615,7 +615,7 @@ export default function AdminDashboard() {
       name: batch.name,
       description: batch.description || "",
       thumbnailUrl: batch.thumbnailUrl || "",
-      isActive: batch.isActive,
+      isActive: batch.isActive ?? true,
     });
     setIsEditBatchDialogOpen(true);
   };
@@ -758,8 +758,8 @@ export default function AdminDashboard() {
       name: course.name,
       description: course.description || "",
       thumbnailUrl: course.thumbnailUrl || "",
-      orderIndex: course.orderIndex,
-      isActive: course.isActive
+      orderIndex: course.orderIndex ?? 0,
+      isActive: course.isActive ?? true
     });
     setIsEditCourseDialogOpen(true);
   };
@@ -822,7 +822,9 @@ export default function AdminDashboard() {
       description: videoForm.description || null,
       youtubeVideoId: videoId,
       duration: videoForm.duration || null,
-      subjectId: selectedSubject!.id,
+      subjectId: selectedSubject?.id || null,
+      courseId: selectedCourse?.id || null,
+      batchId: selectedBatch!.id,
       orderIndex: videoForm.orderIndex,
       isActive: true,
     });
@@ -862,10 +864,12 @@ export default function AdminDashboard() {
       title: platformVideoForm.title,
       description: platformVideoForm.description || null,
       platform: platformVideoForm.platform,
-      videoId: platformVideoForm.videoId || null,
+      videoId: platformVideoForm.videoId || "",
       videoUrl: platformVideoForm.videoUrl,
       durationSeconds: platformVideoForm.duration || null,
       subjectId: selectedSubject?.id || null,
+      courseId: selectedCourse?.id || null,
+      batchId: selectedBatch!.id,
       orderIndex: platformVideoForm.orderIndex,
       isActive: true,
     });
@@ -1360,6 +1364,36 @@ export default function AdminDashboard() {
                                   View
                                 </Button>
                                 <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  className="bg-red-50 hover:bg-red-100 text-red-700 border-red-200"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedBatch(selectedBatch);
+                                    setSelectedCourse(course);
+                                    setSelectedSubject(null);
+                                    setIsCreateVideoDialogOpen(true);
+                                  }}
+                                >
+                                  <Video className="h-4 w-4 mr-1" />
+                                  Add YT Video
+                                </Button>
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  className="bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedBatch(selectedBatch);
+                                    setSelectedCourse(course);
+                                    setSelectedSubject(null);
+                                    setIsCreatePlatformVideoDialogOpen(true);
+                                  }}
+                                >
+                                  <PlayCircle className="h-4 w-4 mr-1" />
+                                  Add Platform Video
+                                </Button>
+                                <Button 
                                   variant="ghost" 
                                   size="sm"
                                   onClick={(e) => {
@@ -1753,7 +1787,7 @@ export default function AdminDashboard() {
                               </Label>
                               <Select 
                                 value={platformVideoForm.platform} 
-                                onValueChange={(value) => setPlatformVideoForm({ ...platformVideoForm, platform: value })}
+                                onValueChange={(value) => setPlatformVideoForm({ ...platformVideoForm, platform: value as "facebook" | "vimeo" | "dailymotion" | "twitch" | "telegram" })}
                               >
                                 <SelectTrigger className="col-span-3">
                                   <SelectValue placeholder="Select video platform" />
