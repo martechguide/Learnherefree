@@ -208,18 +208,11 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
           {/* Comprehensive YouTube Protection System */}
           <YouTubeProtectionOverlay containerRef={containerRef} />
           
-          {/* Targeted blocking overlays - only block specific YouTube branding areas */}
-          <div className="absolute top-2 right-2 w-24 h-16 bg-black bg-opacity-95 rounded z-30 pointer-events-auto flex items-center justify-center text-white text-xs font-medium">
-            🔒 Protected
-          </div>
-          
-          {/* Block bottom right "Watch on YouTube" area only */}
-          <div className="absolute bottom-2 right-2 w-40 h-12 bg-black bg-opacity-95 rounded z-30 pointer-events-auto flex items-center justify-center text-white text-xs font-medium">
-            🔒 Protected Content
-          </div>
+          {/* Minimal blocking overlays - only block YouTube branding, not video controls */}
+          <div className="absolute top-2 right-2 w-20 h-8 bg-black bg-opacity-80 rounded z-15 pointer-events-none" />
           
           {/* Block bottom left YouTube branding only */}
-          <div className="absolute bottom-2 left-2 w-32 h-12 bg-black bg-opacity-95 rounded z-30 pointer-events-auto" />
+          <div className="absolute bottom-2 left-2 w-36 h-12 bg-black bg-opacity-90 rounded z-15 pointer-events-none" />
         </>
       )}
     </div>
