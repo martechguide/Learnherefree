@@ -237,9 +237,9 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
           <div className="absolute top-0 right-0 w-20 h-10 sm:w-24 sm:h-12 md:w-32 md:h-16 bg-black z-20 pointer-events-none" />
           <div className="absolute bottom-1 left-1 w-24 h-8 sm:bottom-2 sm:left-2 sm:w-28 md:w-36 sm:h-10 md:h-12 bg-black rounded z-20 pointer-events-none" />
 
-          {/* Video seeking controls - appears on hover */}
+          {/* Video seeking controls - appears on hover, positioned at very bottom */}
           {showControls && !isLoading && !error && (
-            <div className="absolute bottom-4 left-4 right-4 z-[1000]">
+            <div className="absolute bottom-0 left-0 right-0 z-[1000]">
               <VideoSeekControls
                 isPlaying={seekControls.isPlaying}
                 currentTime={seekControls.currentTime}
@@ -248,7 +248,8 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
                 onPlayPause={seekControls.handlePlayPause}
                 onSkipBackward={seekControls.handleSkipBackward}
                 onSkipForward={seekControls.handleSkipForward}
-                className="animate-in slide-in-from-bottom-2 duration-300"
+                onQualityChange={seekControls.handleQualityChange}
+                className="animate-in slide-in-from-bottom-2 duration-300 rounded-none"
               />
             </div>
           )}

@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { SkipBack, SkipForward, Play, Pause, Volume2, VolumeX } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SkipBack, SkipForward, Play, Pause, Volume2, VolumeX, Settings } from "lucide-react";
 
 interface VideoSeekControlsProps {
   isPlaying: boolean;
@@ -11,6 +12,7 @@ interface VideoSeekControlsProps {
   onPlayPause: () => void;
   onSkipBackward: () => void;
   onSkipForward: () => void;
+  onQualityChange?: (quality: string) => void;
   className?: string;
 }
 
@@ -22,12 +24,15 @@ export default function VideoSeekControls({
   onPlayPause,
   onSkipBackward,
   onSkipForward,
+  onQualityChange,
   className = ""
 }: VideoSeekControlsProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [localTime, setLocalTime] = useState(currentTime);
   const [volume, setVolume] = useState(75);
   const [isMuted, setIsMuted] = useState(false);
+  const [quality, setQuality] = useState("auto");
+  const [showSettings, setShowSettings] = useState(false);
 
   // Update local time when not dragging
   useEffect(() => {
@@ -69,12 +74,17 @@ export default function VideoSeekControls({
     }
   };
 
+  const handleQualityChange = (newQuality: string) => {
+    setQuality(newQuality);
+    onQualityChange?.(newQuality);
+  };
+
   return (
-    <div className={`bg-black/80 backdrop-blur-sm text-white p-4 rounded-lg transition-all duration-300 ${className}`}>
-      {/* Main seek bar */}
-      <div className="mb-4">
-        <div className="flex items-center space-x-2 text-sm mb-2">
-          <span className="min-w-[40px]">{formatTime(localTime)}</span>
+    <div className={`bg-black/90 backdrop-blur-sm text-white transition-all duration-300 ${className}`}>
+      {/* Main seek bar - thinner design */}
+      <div className="px-3 py-1">
+        <div className="flex items-center space-x-2 text-xs">
+          <span className="min-w-[35px] text-[10px]">{formatTime(localTime)}</span>
           <div className="flex-1">
             <Slider
               value={[localTime]}
@@ -82,25 +92,25 @@ export default function VideoSeekControls({
               step={1}
               onValueChange={handleSeekChange}
               onValueCommit={handleSeekCommit}
-              className="w-full"
+              className="w-full h-1"
             />
           </div>
-          <span className="min-w-[40px]">{formatTime(duration)}</span>
+          <span className="min-w-[35px] text-[10px]">{formatTime(duration)}</span>
         </div>
       </div>
 
-      {/* Control buttons */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-2">
+      {/* Control buttons - compact layout */}
+      <div className="flex items-center justify-between px-3 py-1">
+        <div className="flex items-center space-x-1">
           {/* Skip backward 10s */}
           <Button
             variant="ghost"
             size="sm"
             onClick={onSkipBackward}
-            className="text-white hover:bg-white/20 p-2"
+            className="text-white hover:bg-white/20 p-1 h-6 w-6"
             title="Skip backward 10 seconds"
           >
-            <SkipBack className="h-5 w-5" />
+            <SkipBack className="h-3 w-3" />
           </Button>
 
           {/* Play/Pause */}
@@ -108,10 +118,10 @@ export default function VideoSeekControls({
             variant="ghost"
             size="sm"
             onClick={onPlayPause}
-            className="text-white hover:bg-white/20 p-2"
+            className="text-white hover:bg-white/20 p-1 h-7 w-7"
             title={isPlaying ? "Pause" : "Play"}
           >
-            {isPlaying ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6" />}
+            {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
           </Button>
 
           {/* Skip forward 10s */}
@@ -119,41 +129,76 @@ export default function VideoSeekControls({
             variant="ghost"
             size="sm"
             onClick={onSkipForward}
-            className="text-white hover:bg-white/20 p-2"
+            className="text-white hover:bg-white/20 p-1 h-6 w-6"
             title="Skip forward 10 seconds"
           >
-            <SkipForward className="h-5 w-5" />
+            <SkipForward className="h-3 w-3" />
           </Button>
         </div>
 
-        {/* Volume control */}
-        <div className="flex items-center space-x-2">
+        {/* Right side controls */}
+        <div className="flex items-center space-x-1">
+          {/* Volume control - compact */}
           <Button
             variant="ghost"
             size="sm"
             onClick={toggleMute}
-            className="text-white hover:bg-white/20 p-2"
+            className="text-white hover:bg-white/20 p-1 h-6 w-6"
             title={isMuted ? "Unmute" : "Mute"}
           >
-            {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+            {isMuted ? <VolumeX className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
           </Button>
-          <div className="w-20">
+          <div className="w-12">
             <Slider
               value={[isMuted ? 0 : volume]}
               max={100}
               step={1}
               onValueChange={handleVolumeChange}
-              className="w-full"
+              className="w-full h-1"
             />
           </div>
-        </div>
-      </div>
 
-      {/* Progress indicator */}
-      <div className="mt-2 text-xs text-gray-400 text-center">
-        {duration > 0 && (
-          <span>{Math.round((localTime / duration) * 100)}% watched</span>
-        )}
+          {/* Quality settings */}
+          <div className="relative">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowSettings(!showSettings)}
+              className="text-white hover:bg-white/20 p-1 h-6 w-6"
+              title="Quality Settings"
+            >
+              <Settings className="h-3 w-3" />
+            </Button>
+            
+            {showSettings && (
+              <div className="absolute bottom-8 right-0 bg-black/95 rounded-md p-2 min-w-[120px] z-50">
+                <div className="text-[10px] text-gray-400 mb-1">Quality</div>
+                <Select value={quality} onValueChange={handleQualityChange}>
+                  <SelectTrigger className="h-6 text-xs bg-transparent border-gray-600">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-black/95 border-gray-600">
+                    <SelectItem value="auto" className="text-xs">Auto</SelectItem>
+                    <SelectItem value="2160p" className="text-xs">2160p (4K)</SelectItem>
+                    <SelectItem value="1440p" className="text-xs">1440p (2K)</SelectItem>
+                    <SelectItem value="1080p" className="text-xs">1080p (HD)</SelectItem>
+                    <SelectItem value="720p" className="text-xs">720p</SelectItem>
+                    <SelectItem value="480p" className="text-xs">480p</SelectItem>
+                    <SelectItem value="360p" className="text-xs">360p</SelectItem>
+                    <SelectItem value="240p" className="text-xs">240p</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          </div>
+
+          {/* Progress indicator - compact */}
+          <div className="text-[9px] text-gray-400 min-w-[30px] text-right">
+            {duration > 0 && (
+              <span>{Math.round((localTime / duration) * 100)}%</span>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -203,6 +248,23 @@ export function useVideoSeekControls(iframeRef: React.RefObject<HTMLIFrameElemen
     handleSeek(newTime);
   };
 
+  const handleQualityChange = (quality: string) => {
+    // YouTube API quality change
+    const qualityMap: { [key: string]: string } = {
+      'auto': 'default',
+      '2160p': 'hd2160',
+      '1440p': 'hd1440', 
+      '1080p': 'hd1080',
+      '720p': 'hd720',
+      '480p': 'large',
+      '360p': 'medium',
+      '240p': 'small'
+    };
+    
+    const youtubeQuality = qualityMap[quality] || 'default';
+    sendCommand('setPlaybackQuality', [youtubeQuality]);
+  };
+
   // Listen for YouTube player events
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -234,6 +296,7 @@ export function useVideoSeekControls(iframeRef: React.RefObject<HTMLIFrameElemen
     handleSeek,
     handlePlayPause,
     handleSkipBackward,
-    handleSkipForward
+    handleSkipForward,
+    handleQualityChange
   };
 }
