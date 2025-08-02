@@ -168,12 +168,10 @@ export default function SubjectVideos() {
                   </div>
                   
                   <Link href={`/video/${video.id}`}>
-                    <a>
-                      <Button className="w-full flex items-center justify-center">
-                        <Play className="h-4 w-4 mr-2" />
-                        Watch Video
-                      </Button>
-                    </a>
+                    <Button className="w-full flex items-center justify-center">
+                      <Play className="h-4 w-4 mr-2" />
+                      Watch Video
+                    </Button>
                   </Link>
                 </CardContent>
               </Card>

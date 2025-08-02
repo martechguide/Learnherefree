@@ -129,9 +129,7 @@ export default function VideoPlayer() {
             <h3 className="text-lg font-medium text-gray-900 mb-2">Video not found</h3>
             <p className="text-gray-600 mb-4">The requested video could not be found.</p>
             <Link href="/">
-              <a>
-                <Button>Go Home</Button>
-              </a>
+              <Button>Go Home</Button>
             </Link>
           </CardContent>
         </Card>
@@ -155,11 +153,9 @@ export default function VideoPlayer() {
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
               <Link href={subject ? `/batch/${subject.batchId}` : "/"}>
-                <a>
-                  <Button variant="ghost" size="sm" className="mr-4 text-white hover:bg-gray-800">
-                    <ArrowLeft className="h-4 w-4" />
-                  </Button>
-                </a>
+                <Button variant="ghost" size="sm" className="mr-4 text-white hover:bg-gray-800">
+                  <ArrowLeft className="h-4 w-4" />
+                </Button>
               </Link>
               <div>
                 <h1 className="text-lg font-semibold">{video.title}</h1>
@@ -203,12 +199,10 @@ export default function VideoPlayer() {
               <div className="flex justify-between items-center mb-4">
                 {previousVideo ? (
                   <Link href={`/video/${previousVideo.id}`}>
-                    <a>
-                      <Button variant="outline" className="flex items-center">
-                        <ChevronLeft className="h-4 w-4 mr-2" />
-                        Previous
-                      </Button>
-                    </a>
+                    <Button variant="outline" className="flex items-center">
+                      <ChevronLeft className="h-4 w-4 mr-2" />
+                      Previous
+                    </Button>
                   </Link>
                 ) : (
                   <div />
@@ -220,12 +214,10 @@ export default function VideoPlayer() {
                 
                 {nextVideo ? (
                   <Link href={`/video/${nextVideo.id}`}>
-                    <a>
-                      <Button className="flex items-center">
-                        Next
-                        <ChevronRight className="h-4 w-4 ml-2" />
-                      </Button>
-                    </a>
+                    <Button className="flex items-center">
+                      Next
+                      <ChevronRight className="h-4 w-4 ml-2" />
+                    </Button>
                   </Link>
                 ) : (
                   <div />
@@ -246,34 +238,32 @@ export default function VideoPlayer() {
               <div className="space-y-2 max-h-96 overflow-y-auto">
                 {subjectVideos?.map((playlistVideo, index) => (
                   <Link key={playlistVideo.id} href={`/video/${playlistVideo.id}`}>
-                    <a>
-                      <div className={`flex items-center space-x-3 p-3 rounded-lg cursor-pointer transition-colors ${
+                    <div className={`flex items-center space-x-3 p-3 rounded-lg cursor-pointer transition-colors ${
+                      playlistVideo.id === videoId 
+                        ? 'bg-white border-l-4 border-primary' 
+                        : 'hover:bg-white'
+                    }`}>
+                      <div className={`h-8 w-8 rounded flex items-center justify-center text-sm font-medium ${
                         playlistVideo.id === videoId 
-                          ? 'bg-white border-l-4 border-primary' 
-                          : 'hover:bg-white'
+                          ? 'bg-primary text-white' 
+                          : 'bg-primary bg-opacity-10 text-primary'
                       }`}>
-                        <div className={`h-8 w-8 rounded flex items-center justify-center text-sm font-medium ${
-                          playlistVideo.id === videoId 
-                            ? 'bg-primary text-white' 
-                            : 'bg-primary bg-opacity-10 text-primary'
-                        }`}>
-                          {index + 1}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-gray-900 truncate">{playlistVideo.title}</p>
-                          {playlistVideo.duration && (
-                            <p className="text-xs text-gray-500">
-                              {Math.floor(playlistVideo.duration / 60)}:{(playlistVideo.duration % 60).toString().padStart(2, '0')}
-                            </p>
-                          )}
-                        </div>
-                        {playlistVideo.id === videoId ? (
-                          <Pause className="text-primary text-xs" size={12} />
-                        ) : (
-                          <Play className="text-gray-400 text-xs" size={12} />
+                        {index + 1}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-gray-900 truncate">{playlistVideo.title}</p>
+                        {playlistVideo.duration && (
+                          <p className="text-xs text-gray-500">
+                            {Math.floor(playlistVideo.duration / 60)}:{(playlistVideo.duration % 60).toString().padStart(2, '0')}
+                          </p>
                         )}
                       </div>
-                    </a>
+                      {playlistVideo.id === videoId ? (
+                        <Pause className="text-primary text-xs" size={12} />
+                      ) : (
+                        <Play className="text-gray-400 text-xs" size={12} />
+                      )}
+                    </div>
                   </Link>
                 ))}
               </div>
