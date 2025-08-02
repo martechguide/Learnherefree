@@ -13,6 +13,7 @@ import SecureVideoEmbed from "@/components/secure-video-embed";
 import { BetweenVideosAds, NativeAds } from "@/components/ads/ad-placements";
 import { useAdSystem } from "@/hooks/use-ad-system";
 import VideoAds from "@/components/ads/video-ads";
+import BetweenVideosAd from "@/components/ads/between-videos-ad";
 import { ArrowLeft, ChevronLeft, ChevronRight, Expand, Play, Pause } from "lucide-react";
 import type { Video, Subject, UserProgress } from "@shared/schema";
 
@@ -22,6 +23,7 @@ export default function VideoPlayer() {
   const { toast } = useToast();
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showPreRollAd, setShowPreRollAd] = useState(true);
+  const [showBetweenAd, setShowBetweenAd] = useState(false);
   
   // Ad system integration
   const { configs: adConfigs } = useAdSystem();
@@ -242,12 +244,13 @@ export default function VideoPlayer() {
                 </div>
                 
                 {nextVideo ? (
-                  <Link href={`/video/${nextVideo.id}`}>
-                    <Button className="flex items-center">
-                      Next
-                      <ChevronRight className="h-4 w-4 ml-2" />
-                    </Button>
-                  </Link>
+                  <Button 
+                    onClick={() => setShowBetweenAd(true)}
+                    className="flex items-center"
+                  >
+                    Next
+                    <ChevronRight className="h-4 w-4 ml-2" />
+                  </Button>
                 ) : (
                   <div />
                 )}
@@ -301,6 +304,32 @@ export default function VideoPlayer() {
         </div>
       </div>
     </div>
+
+    {/* Between Videos Ad Modal */}
+    {showBetweenAd && nextVideo && (
+      <BetweenVideosAd
+        onAdComplete={() => {
+          setShowBetweenAd(false);
+          window.location.href = `/video/${nextVideo.id}`;
+        }}
+        onSkip={() => {
+          setShowBetweenAd(false);
+          window.location.href = `/video/${nextVideo.id}`;
+        }}
+        nextVideoTitle={nextVideo.title}
+      />
+    )}
+
+    {/* Pre-roll Ad */}
+    {showPreRollAd && (
+      <VideoAds
+        type="pre-roll"
+        adConfigs={adConfigs}
+        skipAfter={7}
+        onComplete={() => setShowPreRollAd(false)}
+        onSkip={() => setShowPreRollAd(false)}
+      />
+    )}
     </>
   );
 }
