@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { GraduationCap, ArrowLeft, Play, Clock } from "lucide-react";
 import GridViewToggle, { getGridClassName } from "@/components/grid-view-toggle";
-import GlobalVideoActions from "@/components/global-video-actions";
+
 import { useViewMode } from "@/hooks/use-view-mode";
 import PlatformVideoTabs from "@/components/platform-video-tabs";
 import type { Subject, Video, UserProgress, MultiPlatformVideo } from "@shared/schema";
@@ -135,9 +135,6 @@ export default function SubjectVideos() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Global Video Actions */}
-        <GlobalVideoActions />
-        
         {subject?.description && (
           <div className="mb-8 p-6 bg-white rounded-xl shadow-sm">
             <h2 className="text-lg font-semibold text-gray-900 mb-2">About this course</h2>

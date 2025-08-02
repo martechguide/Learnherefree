@@ -9,7 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import BatchCard from "@/components/batch-card";
 import GridViewToggle, { getGridClassName } from "@/components/grid-view-toggle";
-import GlobalVideoActions from "@/components/global-video-actions";
+
 import { useViewMode } from "@/hooks/use-view-mode";
 import { GraduationCap, LogOut, Settings } from "lucide-react";
 import type { Batch } from "@shared/schema";
@@ -124,9 +124,6 @@ export default function Home() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Global Video Actions */}
-        <GlobalVideoActions />
-        
         <div className="mb-8">
           <div className="flex justify-between items-start mb-4">
             <div>

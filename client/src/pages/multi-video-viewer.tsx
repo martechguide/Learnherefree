@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft, GraduationCap } from "lucide-react";
 import MultiPlatformVideoEmbed from "@/components/multi-platform-video-embed";
-import GlobalVideoActions from "@/components/global-video-actions";
+
 import type { MultiPlatformVideo, Subject } from "@shared/schema";
 
 export default function MultiVideoViewer() {
@@ -103,9 +103,6 @@ export default function MultiVideoViewer() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Global Video Actions */}
-        <GlobalVideoActions />
-        
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Video Player */}
           <div className="lg:col-span-2">
