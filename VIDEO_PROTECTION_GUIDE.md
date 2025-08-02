@@ -23,26 +23,26 @@ For ANY video embed component, you MUST include:
 
 Every embed automatically gets:
 
-### 1. Top-Left YouTube Logo Blocker
-- **Position**: `top-2 left-2`
-- **Size**: `w-44 h-12 sm:w-52 sm:h-14 md:w-60 md:h-16` (Extended 3cm wider + 1cm taller)
-- **Style**: Black background with hover effects (gradient, scaling, shadow)
+### 1. Top Full-Width YouTube Logo Blocker
+- **Position**: `top-0 left-0`
+- **Size**: `w-full h-12 sm:h-14 md:h-16` (Full width coverage)
+- **Style**: Completely transparent background
 - **Z-Index**: `z-[999]`
 - **Interactive**: Blocks clicks, prevents event propagation
 
 ### 2. Bottom-Right Corner Blocker  
 - **Position**: `bottom-0 right-0`
 - **Size**: `w-20 h-12`
-- **Style**: Black background with gray hover effect
+- **Style**: Completely transparent background
 - **Z-Index**: `z-[999]`
 - **Interactive**: Blocks clicks and context menu
 
 ### 3. Bottom Center Video ID Blocker
 - **Position**: `bottom-0 left-1/2 transform -translate-x-1/2`
 - **Size**: `w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12`
-- **Style**: Black background with rounded corners
+- **Style**: Completely transparent background with rounded corners
 - **Z-Index**: `z-20`
-- **Non-Interactive**: Visual patch only
+- **Interactive**: Blocks clicks and interactions
 
 ## Implementation Examples
 
