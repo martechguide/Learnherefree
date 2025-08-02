@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, Shield } from "lucide-react";
+import YouTubeProtectionOverlay from "./youtube-protection-overlay";
 
 interface SecureVideoEmbedProps {
   videoId: string;
@@ -231,45 +232,10 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
             onClick={handleIframeClick}
           />
           
-          {/* Security overlay to block YouTube branding clicks */}
-          <div className="absolute inset-0 pointer-events-none z-20">
-            {/* Block bottom-left "Watch on YouTube" */}
-            <div 
-              className="absolute bottom-0 left-0 w-40 h-16 pointer-events-all bg-transparent"
-              onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-            />
-            {/* Block bottom-right YouTube logo/controls */}
-            <div 
-              className="absolute bottom-0 right-0 w-32 h-16 pointer-events-all bg-transparent"
-              onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-            />
-            {/* Block top-right area */}
-            <div 
-              className="absolute top-0 right-0 w-24 h-12 pointer-events-all bg-transparent"
-              onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-            />
-          </div>
+          {/* Comprehensive YouTube Protection System */}
+          <YouTubeProtectionOverlay containerRef={containerRef} />
 
-          {/* Comprehensive blocking overlays */}
-          <div 
-            className="copy-link-blocker"
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-            onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}
-          >
-            Protected Content
-          </div>
-          <div 
-            className="right-side-blocker"
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-            onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}
-          />
-          <div 
-            className="edge-protection"
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-            onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}
-          />
-
-          {/* Visual overlays to hide branding */}
+          {/* Additional visual overlays to hide branding */}
           <div className="absolute bottom-2 left-2 w-36 h-12 bg-black bg-opacity-90 rounded z-15 pointer-events-none" />
           <div className="absolute bottom-2 right-2 w-28 h-12 bg-black bg-opacity-90 rounded z-15 pointer-events-none" />
           <div className="absolute top-2 right-2 w-20 h-8 bg-black bg-opacity-80 rounded z-15 pointer-events-none" />
