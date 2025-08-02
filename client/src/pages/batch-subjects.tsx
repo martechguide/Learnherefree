@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import SubjectCard from "@/components/subject-card";
+import GridViewToggle, { getGridClassName } from "@/components/grid-view-toggle";
+import { useViewMode } from "@/hooks/use-view-mode";
 import { GraduationCap, ArrowLeft } from "lucide-react";
 import type { Subject, Batch } from "@shared/schema";
 
@@ -15,6 +17,7 @@ export default function BatchSubjects() {
   const { batchId } = useParams<{ batchId: string }>();
   const { user } = useAuth();
   const { toast } = useToast();
+  const [viewMode, setViewMode] = useViewMode('batch-subjects-view-mode', 'grid-medium');
 
   const { data: batch } = useQuery<Batch>({
     queryKey: [`/api/batches/${batchId}`],
@@ -122,8 +125,21 @@ export default function BatchSubjects() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-6">
+          <div className="flex justify-between items-center">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">Subjects</h2>
+              <p className="text-gray-600">Choose a subject to continue learning</p>
+            </div>
+            <GridViewToggle 
+              viewMode={viewMode} 
+              onViewModeChange={setViewMode}
+            />
+          </div>
+        </div>
+
         {subjects && subjects.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className={getGridClassName(viewMode)}>
             {subjects.map((subject) => (
               <SubjectCard key={subject.id} subject={subject} />
             ))}

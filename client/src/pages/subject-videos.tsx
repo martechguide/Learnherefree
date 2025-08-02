@@ -9,12 +9,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { GraduationCap, ArrowLeft, Play, Clock } from "lucide-react";
+import GridViewToggle, { getGridClassName } from "@/components/grid-view-toggle";
+import { useViewMode } from "@/hooks/use-view-mode";
 import type { Subject, Video, UserProgress } from "@shared/schema";
 
 export default function SubjectVideos() {
   const { batchId, subjectId } = useParams<{ batchId: string; subjectId: string }>();
   const { user } = useAuth();
   const { toast } = useToast();
+  const [viewMode, setViewMode] = useViewMode('subject-videos-view-mode', 'grid-medium');
 
   const { data: subject } = useQuery<Subject>({
     queryKey: [`/api/subjects/${subjectId}`],
@@ -132,8 +135,21 @@ export default function SubjectVideos() {
           </div>
         )}
 
+        <div className="mb-6">
+          <div className="flex justify-between items-center">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">Videos</h2>
+              <p className="text-gray-600">Choose a video to continue learning</p>
+            </div>
+            <GridViewToggle 
+              viewMode={viewMode} 
+              onViewModeChange={setViewMode}
+            />
+          </div>
+        </div>
+
         {videos && videos.length > 0 ? (
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+          <div className={getGridClassName(viewMode)}>
             {videos.map((video, index) => (
               <Card key={video.id} className="shadow-sm hover:shadow-md transition-shadow duration-200 overflow-hidden cursor-pointer border hover:border-primary">
                 <CardContent className="p-6">
