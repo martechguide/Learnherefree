@@ -241,9 +241,9 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
           {/* Hide bottom video ID area - responsive center positioning */}
           <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none" />
           
-          {/* Interactive blocking area for bottom-right YouTube branding - covering most of YouTube logo */}
+          {/* Interactive blocking area for bottom-right YouTube branding - positioned at very corner */}
           <div 
-            className="youtube-logo-blocker absolute bottom-0 right-0 w-20 h-12 sm:w-24 sm:h-14 md:w-28 md:h-16 bg-black z-[100] pointer-events-auto transition-all duration-200 cursor-pointer" 
+            className="youtube-logo-blocker absolute bottom-0 right-0 w-16 h-10 sm:w-18 sm:h-11 md:w-20 md:h-12 bg-black z-[100] pointer-events-auto transition-all duration-200 cursor-pointer" 
             onClick={(e) => { 
               e.preventDefault(); 
               e.stopPropagation(); 
