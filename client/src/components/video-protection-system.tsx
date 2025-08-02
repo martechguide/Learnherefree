@@ -34,8 +34,8 @@ export default function VideoProtectionSystem({ className = "" }: VideoProtectio
         title="Protected YouTube branding area"
       />
       
-      {/* Hide bottom video ID area - transparent center positioning */}
-      <div className={`absolute bottom-0 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-transparent rounded z-20 pointer-events-auto ${className}`} />
+      {/* Hide bottom video ID area - black patch over video ID numbers */}
+      <div className={`absolute bottom-0 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none ${className}`} />
       
       {/* Bottom-right corner YouTube logo blocker - transparent */}
       <div 

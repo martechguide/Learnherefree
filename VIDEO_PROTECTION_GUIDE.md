@@ -40,9 +40,9 @@ Every embed automatically gets:
 ### 3. Bottom Center Video ID Blocker
 - **Position**: `bottom-0 left-1/2 transform -translate-x-1/2`
 - **Size**: `w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12`
-- **Style**: Completely transparent background with rounded corners
+- **Style**: Black background with rounded corners (covers video ID numbers)
 - **Z-Index**: `z-20`
-- **Interactive**: Blocks clicks and interactions
+- **Non-Interactive**: Visual patch only (pointer-events-none)
 
 ## Implementation Examples
 
