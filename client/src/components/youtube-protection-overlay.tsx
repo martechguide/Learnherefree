@@ -51,25 +51,10 @@ export default function YouTubeProtectionOverlay({ containerRef }: YouTubeProtec
       className="absolute inset-0 pointer-events-none"
       style={{ zIndex: 50 }}
     >
-      {/* Comprehensive coverage areas to block ALL YouTube interactions */}
+      {/* Minimal targeted coverage - only block copy functionality, not video controls */}
       
-      {/* Top area - complete coverage */}
-      <div className="absolute top-0 left-0 w-full h-20 bg-transparent pointer-events-auto" 
-           onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-           onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }} />
-      
-      {/* Right side - complete coverage */}
-      <div className="absolute top-0 right-0 w-20 h-full bg-transparent pointer-events-auto"
-           onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-           onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }} />
-      
-      {/* Bottom area - complete coverage */}
-      <div className="absolute bottom-0 left-0 w-full h-20 bg-transparent pointer-events-auto"
-           onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-           onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }} />
-      
-      {/* Left side edge */}
-      <div className="absolute top-0 left-0 w-20 h-full bg-transparent pointer-events-auto"
+      {/* Top right corner only - where copy menus appear */}
+      <div className="absolute top-0 right-0 w-16 h-16 bg-transparent pointer-events-auto" 
            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
            onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }} />
     </div>
