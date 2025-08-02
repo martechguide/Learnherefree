@@ -226,7 +226,7 @@
 .youtube-logo-blocker {
   position: relative;
   overflow: hidden;
-  z-index: 51 !important;
+  z-index: 101 !important;
 }
 
 .youtube-logo-blocker::before {
