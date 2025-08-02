@@ -46,11 +46,29 @@ export function AdManager({ config, onAdClick, onAdClose, className = "" }: AdMa
     } else if (config.type === 'promotional') {
       setIsLoading(false);
     }
+
+    // Cleanup function
+    return () => {
+      // Clean up any DOM manipulations safely
+      if (adRef.current) {
+        try {
+          while (adRef.current.firstChild) {
+            adRef.current.removeChild(adRef.current.firstChild);
+          }
+        } catch (error) {
+          // Ignore cleanup errors
+        }
+      }
+    };
   }, [config]);
 
   const loadAdSenseAd = () => {
-    // AdSense implementation
-    if (config.code && adRef.current) {
+    if (!config.code || !adRef.current) {
+      setIsLoading(false);
+      return;
+    }
+    
+    try {
       const script = document.createElement('script');
       script.async = true;
       script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
@@ -67,32 +85,49 @@ export function AdManager({ config, onAdClick, onAdClose, className = "" }: AdMa
         }
       };
       
-      document.head.appendChild(script);
+      script.onerror = () => {
+        console.error('Failed to load AdSense script');
+        setIsLoading(false);
+      };
       
-      // Insert AdSense ad unit
-      adRef.current.innerHTML = config.code;
+      if (!document.querySelector('script[src*="adsbygoogle"]')) {
+        document.head.appendChild(script);
+      }
+      
+      // Create ad unit safely
+      const adDiv = document.createElement('div');
+      adDiv.innerHTML = config.code;
+      adRef.current.appendChild(adDiv);
+      
+    } catch (error) {
+      console.error('AdSense setup error:', error);
+      setIsLoading(false);
     }
   };
 
   const loadAdsterraAd = () => {
-    // Adsterra implementation
-    if (config.code && adRef.current) {
-      const script = document.createElement('script');
-      script.async = true;
-      script.src = config.code;
-      
-      script.onload = () => {
-        setIsLoading(false);
-      };
-      
-      script.onerror = () => {
-        console.error('Adsterra loading error');
-        setIsLoading(false);
-      };
-      
-      document.head.appendChild(script);
-    } else if (config.vastTag) {
-      // Handle VAST video ads
+    try {
+      if (config.code && adRef.current) {
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = config.code;
+        
+        script.onload = () => {
+          setIsLoading(false);
+        };
+        
+        script.onerror = () => {
+          console.error('Adsterra loading error');
+          setIsLoading(false);
+        };
+        
+        if (!document.querySelector(`script[src="${config.code}"]`)) {
+          document.head.appendChild(script);
+        }
+      }
+      setIsLoading(false);
+    } catch (error) {
+      console.error('Adsterra setup error:', error);
       setIsLoading(false);
     }
   };
@@ -190,7 +225,12 @@ export function AdManager({ config, onAdClick, onAdClose, className = "" }: AdMa
         <div className={`video-ad-container ${className}`}>
           <div className="relative bg-black rounded-lg overflow-hidden">
             {config.vastTag ? (
-              <VideoAdPlayer vastTag={config.vastTag} onComplete={handleClose} />
+              <div className="w-full h-48 bg-gray-900 rounded flex items-center justify-center">
+                <div className="text-white text-center">
+                  <Play className="h-12 w-12 mx-auto mb-2" />
+                  <p>Video Ad Loading...</p>
+                </div>
+              </div>
             ) : (
               <div ref={adRef} className="w-full h-48">
                 {isLoading && (
@@ -243,74 +283,6 @@ export function AdManager({ config, onAdClick, onAdClose, className = "" }: AdMa
     default:
       return null;
   }
-}
-
-// Video Ad Player Component for VAST ads
-interface VideoAdPlayerProps {
-  vastTag: string;
-  onComplete?: () => void;
-}
-
-function VideoAdPlayer({ vastTag, onComplete }: VideoAdPlayerProps) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [adData, setAdData] = useState<any>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-
-  useEffect(() => {
-    // Parse VAST tag and load video ad
-    fetchVastData(vastTag);
-  }, [vastTag]);
-
-  const fetchVastData = async (vastUrl: string) => {
-    try {
-      const response = await fetch(vastUrl);
-      const vastXml = await response.text();
-      const parser = new DOMParser();
-      const xmlDoc = parser.parseFromString(vastXml, 'text/xml');
-      
-      // Extract video URL from VAST XML
-      const mediaFiles = xmlDoc.getElementsByTagName('MediaFile');
-      if (mediaFiles.length > 0) {
-        const videoUrl = mediaFiles[0].textContent;
-        setAdData({ videoUrl });
-      }
-    } catch (error) {
-      console.error('Error loading VAST ad:', error);
-    }
-  };
-
-  const handlePlay = () => {
-    if (videoRef.current) {
-      videoRef.current.play();
-      setIsPlaying(true);
-    }
-  };
-
-  const handleEnded = () => {
-    setIsPlaying(false);
-    onComplete?.();
-  };
-
-  return (
-    <div className="relative w-full h-48 bg-black rounded overflow-hidden">
-      {adData?.videoUrl ? (
-        <video
-          ref={videoRef}
-          src={adData.videoUrl}
-          className="w-full h-full object-cover"
-          onEnded={handleEnded}
-          controls
-        />
-      ) : (
-        <div className="flex items-center justify-center h-full">
-          <Button onClick={handlePlay} size="lg" className="bg-white/20 hover:bg-white/30">
-            <Play className="h-6 w-6 mr-2" />
-            Play Ad
-          </Button>
-        </div>
-      )}
-    </div>
-  );
 }
 
 export default AdManager;
