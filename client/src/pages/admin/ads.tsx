@@ -113,29 +113,64 @@ export default function AdminAds() {
             <CardContent>
               <div className="space-y-4">
                 {adsByType.adsense.map(ad => (
-                  <div key={ad.id} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div className="flex items-center space-x-4">
-                      <Switch
-                        checked={ad.enabled}
-                        onCheckedChange={() => toggleAd(ad.id)}
-                      />
-                      <div>
-                        <h4 className="font-medium">{ad.format.charAt(0).toUpperCase() + ad.format.slice(1)} Ad</h4>
-                        <p className="text-sm text-gray-600">{ad.placement}</p>
+                  <div key={ad.id} className="space-y-4">
+                    <div className="flex items-center justify-between p-4 border rounded-lg">
+                      <div className="flex items-center space-x-4">
+                        <Switch
+                          checked={ad.enabled}
+                          onCheckedChange={() => toggleAd(ad.id)}
+                        />
+                        <div>
+                          <h4 className="font-medium">{ad.format.charAt(0).toUpperCase() + ad.format.slice(1)} Ad</h4>
+                          <p className="text-sm text-gray-600">{ad.placement}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Badge variant={ad.enabled ? "default" : "secondary"}>
+                          {ad.enabled ? "Active" : "Inactive"}
+                        </Badge>
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => setSelectedAd(selectedAd === ad.id ? null : ad.id)}
+                        >
+                          <Settings className="h-4 w-4 mr-1" />
+                          {selectedAd === ad.id ? 'Close' : 'Edit Code'}
+                        </Button>
                       </div>
                     </div>
-                    <div className="flex items-center space-x-2">
-                      <Badge variant={ad.enabled ? "default" : "secondary"}>
-                        {ad.enabled ? "Active" : "Inactive"}
-                      </Badge>
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={() => setSelectedAd(selectedAd === ad.id ? null : ad.id)}
-                      >
-                        <Settings className="h-4 w-4" />
-                      </Button>
-                    </div>
+                    
+                    {selectedAd === ad.id && (
+                      <div className="ml-4 p-6 bg-blue-50 rounded-lg border-l-4 border-blue-500 space-y-4">
+                        <h5 className="font-semibold text-blue-900">📝 Paste Your AdSense Code Here</h5>
+                        <div className="space-y-3">
+                          <Label htmlFor={`code-${ad.id}`} className="text-blue-800">
+                            AdSense HTML Code (Replace ca-pub-XXXXXXXXXXXXXXXX with your Publisher ID)
+                          </Label>
+                          <Textarea
+                            id={`code-${ad.id}`}
+                            value={ad.code || ''}
+                            onChange={(e) => handleUpdateAd(ad.id, 'code', e.target.value)}
+                            rows={8}
+                            className="font-mono text-sm"
+                            placeholder="Paste your AdSense code here..."
+                          />
+                          <div className="text-sm text-blue-700 bg-blue-100 p-3 rounded">
+                            💡 <strong>How to get this code:</strong><br/>
+                            1. Go to AdSense Dashboard → Ads → By ad unit<br/>
+                            2. Create new {ad.format} ad unit<br/>
+                            3. Copy the HTML code<br/>
+                            4. Paste it above and click Save
+                          </div>
+                          <Button 
+                            onClick={() => setSelectedAd(null)} 
+                            className="bg-blue-600 hover:bg-blue-700"
+                          >
+                            Save AdSense Code
+                          </Button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -154,29 +189,82 @@ export default function AdminAds() {
             <CardContent>
               <div className="space-y-4">
                 {adsByType.adsterra.map(ad => (
-                  <div key={ad.id} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div className="flex items-center space-x-4">
-                      <Switch
-                        checked={ad.enabled}
-                        onCheckedChange={() => toggleAd(ad.id)}
-                      />
-                      <div>
-                        <h4 className="font-medium">{ad.format.charAt(0).toUpperCase() + ad.format.slice(1)} Ad</h4>
-                        <p className="text-sm text-gray-600">{ad.placement}</p>
+                  <div key={ad.id} className="space-y-4">
+                    <div className="flex items-center justify-between p-4 border rounded-lg">
+                      <div className="flex items-center space-x-4">
+                        <Switch
+                          checked={ad.enabled}
+                          onCheckedChange={() => toggleAd(ad.id)}
+                        />
+                        <div>
+                          <h4 className="font-medium">{ad.format.charAt(0).toUpperCase() + ad.format.slice(1)} Ad</h4>
+                          <p className="text-sm text-gray-600">{ad.placement}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Badge variant={ad.enabled ? "default" : "secondary"}>
+                          {ad.enabled ? "Active" : "Inactive"}
+                        </Badge>
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => setSelectedAd(selectedAd === ad.id ? null : ad.id)}
+                        >
+                          <Settings className="h-4 w-4 mr-1" />
+                          {selectedAd === ad.id ? 'Close' : 'Edit Code'}
+                        </Button>
                       </div>
                     </div>
-                    <div className="flex items-center space-x-2">
-                      <Badge variant={ad.enabled ? "default" : "secondary"}>
-                        {ad.enabled ? "Active" : "Inactive"}
-                      </Badge>
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={() => setSelectedAd(selectedAd === ad.id ? null : ad.id)}
-                      >
-                        <Settings className="h-4 w-4" />
-                      </Button>
-                    </div>
+                    
+                    {selectedAd === ad.id && (
+                      <div className="ml-4 p-6 bg-green-50 rounded-lg border-l-4 border-green-500 space-y-4">
+                        <h5 className="font-semibold text-green-900">⚡ Paste Your Adsterra Code Here</h5>
+                        <div className="space-y-3">
+                          {ad.format === 'video' ? (
+                            <>
+                              <Label htmlFor={`vastTag-${ad.id}`} className="text-green-800">
+                                Video VAST Tag URL (Replace YOUR_KEY with your actual key)
+                              </Label>
+                              <Input
+                                id={`vastTag-${ad.id}`}
+                                value={ad.vastTag || ''}
+                                onChange={(e) => handleUpdateAd(ad.id, 'vastTag', e.target.value)}
+                                className="font-mono text-sm"
+                                placeholder="https://www.videosprofitnetwork.com/watch.xml?key=YOUR_KEY&w=640&h=360"
+                              />
+                            </>
+                          ) : (
+                            <>
+                              <Label htmlFor={`code-${ad.id}`} className="text-green-800">
+                                Adsterra {ad.format === 'popup' ? 'Popup' : 'Banner'} Code
+                              </Label>
+                              <Textarea
+                                id={`code-${ad.id}`}
+                                value={ad.code || ''}
+                                onChange={(e) => handleUpdateAd(ad.id, 'code', e.target.value)}
+                                rows={6}
+                                className="font-mono text-sm"
+                                placeholder="Paste your Adsterra code here..."
+                              />
+                            </>
+                          )}
+                          <div className="text-sm text-green-700 bg-green-100 p-3 rounded">
+                            🚀 <strong>Adsterra Setup (2-10 min approval!):</strong><br/>
+                            1. Sign up at adsterra.com<br/>
+                            2. Go to Websites → Ad Units<br/>
+                            3. Create {ad.format} ad unit<br/>
+                            4. Copy the {ad.format === 'video' ? 'VAST URL' : 'JavaScript code'}<br/>
+                            5. Paste above and start earning!
+                          </div>
+                          <Button 
+                            onClick={() => setSelectedAd(null)} 
+                            className="bg-green-600 hover:bg-green-700"
+                          >
+                            Save Adsterra Code
+                          </Button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -216,47 +304,66 @@ export default function AdminAds() {
                           size="sm"
                           onClick={() => setSelectedAd(selectedAd === ad.id ? null : ad.id)}
                         >
-                          <Settings className="h-4 w-4" />
+                          <Settings className="h-4 w-4 mr-1" />
+                          {selectedAd === ad.id ? 'Close' : 'Edit'}
                         </Button>
                       </div>
                     </div>
                     
                     {selectedAd === ad.id && (
-                      <div className="ml-4 p-4 bg-gray-50 rounded-lg space-y-4">
+                      <div className="ml-4 p-6 bg-purple-50 rounded-lg border-l-4 border-purple-500 space-y-4">
+                        <h5 className="font-semibold text-purple-900">📢 Edit Your Promotional Ad</h5>
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <Label htmlFor={`title-${ad.id}`}>Title</Label>
+                            <Label htmlFor={`title-${ad.id}`} className="text-purple-800">Title</Label>
                             <Input
                               id={`title-${ad.id}`}
                               value={ad.title || ''}
                               onChange={(e) => handleUpdateAd(ad.id, 'title', e.target.value)}
+                              placeholder="Your Course Title"
                             />
                           </div>
                           <div>
-                            <Label htmlFor={`clickUrl-${ad.id}`}>Click URL</Label>
+                            <Label htmlFor={`clickUrl-${ad.id}`} className="text-purple-800">Click URL</Label>
                             <Input
                               id={`clickUrl-${ad.id}`}
                               value={ad.clickUrl || ''}
                               onChange={(e) => handleUpdateAd(ad.id, 'clickUrl', e.target.value)}
+                              placeholder="https://your-course-link.com"
                             />
                           </div>
                         </div>
                         <div>
-                          <Label htmlFor={`description-${ad.id}`}>Description</Label>
+                          <Label htmlFor={`description-${ad.id}`} className="text-purple-800">Description</Label>
                           <Textarea
                             id={`description-${ad.id}`}
                             value={ad.description || ''}
                             onChange={(e) => handleUpdateAd(ad.id, 'description', e.target.value)}
+                            placeholder="Describe your course or product..."
                           />
                         </div>
                         <div>
-                          <Label htmlFor={`imageUrl-${ad.id}`}>Image URL</Label>
+                          <Label htmlFor={`imageUrl-${ad.id}`} className="text-purple-800">Image URL</Label>
                           <Input
                             id={`imageUrl-${ad.id}`}
                             value={ad.imageUrl || ''}
                             onChange={(e) => handleUpdateAd(ad.id, 'imageUrl', e.target.value)}
+                            placeholder="https://example.com/course-image.jpg"
                           />
                         </div>
+                        <div className="text-sm text-purple-700 bg-purple-100 p-3 rounded">
+                          💡 <strong>Use promotional ads to:</strong><br/>
+                          • Promote your premium courses<br/>
+                          • Drive traffic to other platforms<br/>
+                          • Showcase new content<br/>
+                          • No external approval needed!
+                        </div>
+                        <Button 
+                          onClick={() => setSelectedAd(null)} 
+                          className="bg-purple-600 hover:bg-purple-700"
+                        >
+                          Save Promotional Ad
+                        </Button>
                       </div>
                     )}
                   </div>
