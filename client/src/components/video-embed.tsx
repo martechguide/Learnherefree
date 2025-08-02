@@ -131,7 +131,7 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
   const currentEmbedUrl = error === "primary_failed" ? fallbackEmbedUrl : embedUrl;
 
   return (
-    <div className="relative bg-black video-embed-container" style={{ paddingBottom: "56.25%", height: 0 }}>
+    <div className="relative bg-black video-embed-container rounded-lg overflow-hidden" style={{ paddingBottom: "56.25%", height: 0 }}>
       {isLoading && (
         <div className="absolute inset-0 bg-black flex items-center justify-center z-10">
           <div className="text-center text-white">

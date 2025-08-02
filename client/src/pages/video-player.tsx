@@ -171,12 +171,16 @@ export default function VideoPlayer() {
         </div>
       </div>
 
-      <div className="relative">
-        <SecureVideoEmbed 
-          videoId={video.youtubeVideoId} 
-          title={video.title}
-          onProgress={handleProgressUpdate}
-        />
+      <div className="flex justify-center bg-black py-8">
+        <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="relative bg-black rounded-lg overflow-hidden shadow-2xl border-4 border-gray-800">
+            <SecureVideoEmbed 
+              videoId={video.youtubeVideoId} 
+              title={video.title}
+              onProgress={handleProgressUpdate}
+            />
+          </div>
+        </div>
       </div>
 
       <div className="bg-white">

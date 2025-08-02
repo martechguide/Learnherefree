@@ -156,7 +156,7 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
   return (
     <div 
       ref={containerRef}
-      className="relative bg-black secure-video-container" 
+      className="relative bg-black secure-video-container rounded-lg overflow-hidden" 
       style={{ paddingBottom: "56.25%", height: 0 }}
       onContextMenu={(e) => e.preventDefault()}
     >
