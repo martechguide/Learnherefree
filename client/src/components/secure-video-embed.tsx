@@ -240,18 +240,10 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
           {/* Hide bottom video ID area - responsive center positioning */}
           <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none" />
           
-          {/* New bottom-right corner blocking div - fixed position */}
+          {/* Bottom-right corner YouTube logo blocker - absolute positioning */}
           <div 
-            className="youtube-logo-blocker absolute w-16 h-10 sm:w-18 sm:h-11 md:w-20 md:h-12 bg-black z-[100] pointer-events-auto transition-all duration-200 cursor-pointer bottom-2 right-2" 
+            className="absolute bottom-0 right-0 w-20 h-12 bg-black z-[999] pointer-events-auto cursor-pointer hover:bg-gray-800 transition-colors duration-300"
             onClick={(e) => { 
-              e.preventDefault(); 
-              e.stopPropagation(); 
-            }}
-            onMouseDown={(e) => { 
-              e.preventDefault(); 
-              e.stopPropagation(); 
-            }}
-            onMouseUp={(e) => { 
               e.preventDefault(); 
               e.stopPropagation(); 
             }}
@@ -259,7 +251,7 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
               e.preventDefault(); 
               e.stopPropagation(); 
             }}
-            title="Protected YouTube branding area"
+            title="YouTube branding blocked"
           />
         </>
       )}
