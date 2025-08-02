@@ -25,7 +25,7 @@ Every embed automatically gets:
 
 ### 1. Top-Left YouTube Logo Blocker
 - **Position**: `top-2 left-2`
-- **Size**: `w-32 h-8 sm:w-36 sm:h-9 md:w-40 md:h-10`
+- **Size**: `w-44 h-12 sm:w-52 sm:h-14 md:w-60 md:h-16` (Extended 3cm wider + 1cm taller)
 - **Style**: Black background with hover effects (gradient, scaling, shadow)
 - **Z-Index**: `z-[999]`
 - **Interactive**: Blocks clicks, prevents event propagation

@@ -12,9 +12,9 @@ interface VideoProtectionSystemProps {
 export default function VideoProtectionSystem({ className = "" }: VideoProtectionSystemProps) {
   return (
     <>
-      {/* Interactive blocking area for top-left YouTube logo and channel info - extended length */}
+      {/* Interactive blocking area for top-left YouTube logo and channel info - extended 3cm wider + 1cm taller */}
       <div 
-        className={`youtube-logo-blocker absolute top-2 left-2 w-32 h-8 sm:w-36 sm:h-9 md:w-40 md:h-10 bg-black z-[999] pointer-events-auto transition-all duration-300 cursor-pointer hover:bg-gradient-to-r hover:from-gray-900 hover:to-gray-700 hover:scale-105 hover:shadow-lg ${className}`}
+        className={`youtube-logo-blocker absolute top-2 left-2 w-44 h-12 sm:w-52 sm:h-14 md:w-60 md:h-16 bg-black z-[999] pointer-events-auto transition-all duration-300 cursor-pointer hover:bg-gradient-to-r hover:from-gray-900 hover:to-gray-700 hover:scale-105 hover:shadow-lg ${className}`}
         onClick={(e) => { 
           e.preventDefault(); 
           e.stopPropagation(); 
