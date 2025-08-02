@@ -42,13 +42,14 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
   // Extract clean video ID
   const videoId = extractVideoId(rawVideoId);
 
-  // Enhanced YouTube embed URL with better parameters for unlisted videos
+  // Enhanced YouTube embed URL with maximum branding removal parameters
   const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?` + 
     `rel=0&modestbranding=1&showinfo=0&fs=1&cc_load_policy=0&iv_load_policy=3&` +
-    `autohide=0&controls=1&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`;
+    `autohide=0&controls=2&disablekb=1&enablejsapi=1&playsinline=1&` +
+    `origin=${encodeURIComponent(window.location.origin)}`;
 
   const fallbackEmbedUrl = `https://www.youtube.com/embed/${videoId}?` +
-    `rel=0&modestbranding=1&showinfo=0&fs=1&controls=1`;
+    `rel=0&modestbranding=1&showinfo=0&fs=1&controls=2&disablekb=1&playsinline=1`;
 
   useEffect(() => {
     let loadTimeout: NodeJS.Timeout;
@@ -128,7 +129,7 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
   const currentEmbedUrl = error === "primary_failed" ? fallbackEmbedUrl : embedUrl;
 
   return (
-    <div className="relative bg-black" style={{ paddingBottom: "56.25%", height: 0 }}>
+    <div className="relative bg-black video-embed-container" style={{ paddingBottom: "56.25%", height: 0 }}>
       {isLoading && (
         <div className="absolute inset-0 bg-black flex items-center justify-center z-10">
           <div className="text-center text-white">
@@ -180,17 +181,23 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
           </Card>
         </div>
       ) : (
-        <iframe
-          ref={iframeRef}
-          src={currentEmbedUrl}
-          title={title}
-          className="absolute top-0 left-0 w-full h-full border-0"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
-          onLoad={handleLoad}
-          onError={handleError}
-          loading="lazy"
-        />
+        <>
+          <iframe
+            ref={iframeRef}
+            src={currentEmbedUrl}
+            title={title}
+            className="absolute top-0 left-0 w-full h-full border-0 youtube-embed-iframe"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+            onLoad={handleLoad}
+            onError={handleError}
+            loading="lazy"
+          />
+          {/* Multiple strategic overlays to hide YouTube branding */}
+          <div className="youtube-controls-overlay"></div>
+          <div className="youtube-brand-overlay-1"></div>
+          <div className="youtube-brand-overlay-2"></div>
+        </>
       )}
     </div>
   );

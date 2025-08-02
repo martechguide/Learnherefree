@@ -57,3 +57,114 @@
     @apply font-sans antialiased bg-background text-foreground;
   }
 }
+
+/* YouTube embed customization to hide branding elements */
+.video-embed-container {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.youtube-embed-iframe {
+  pointer-events: auto;
+  border-radius: 8px;
+}
+
+/* Hide the "Watch on YouTube" button in bottom left corner */
+.video-embed-container::after {
+  content: "";
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  width: 140px;
+  height: 36px;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 15;
+  pointer-events: none;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Hide YouTube logo and controls in bottom right corner */
+.video-embed-container::before {
+  content: "";
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  width: 120px;
+  height: 36px;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 15;
+  pointer-events: none;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Additional strategic overlays to hide YouTube branding */
+.video-embed-container .youtube-brand-overlay-1 {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 100px;
+  height: 30px;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 15;
+  pointer-events: none;
+  border-radius: 4px;
+}
+
+.video-embed-container .youtube-brand-overlay-2 {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: 80px;
+  height: 25px;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 15;
+  pointer-events: none;
+  border-radius: 4px;
+  transform: translateY(-50%);
+}
+
+/* Hide elements gracefully when video is being interacted with */
+.video-embed-container:hover::after,
+.video-embed-container:hover::before,
+.video-embed-container:hover .youtube-brand-overlay-1,
+.video-embed-container:hover .youtube-brand-overlay-2 {
+  opacity: 0.7;
+  transition: opacity 0.3s ease;
+}
+
+/* Fade out overlays when user clicks to play */
+.video-embed-container.playing::after,
+.video-embed-container.playing::before,
+.video-embed-container.playing .youtube-brand-overlay-1,
+.video-embed-container.playing .youtube-brand-overlay-2 {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+/* Additional overlay to cover YouTube's control bar branding */
+.video-embed-container .youtube-controls-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 50px;
+  background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.3) 70%, transparent 100%);
+  z-index: 10;
+  pointer-events: none;
+  border-radius: 0 0 8px 8px;
+}
+
+/* When user hovers, reduce overlay intensity for better usability */
+.video-embed-container:hover .youtube-controls-overlay {
+  opacity: 0.3;
+  transition: opacity 0.3s ease;
+}
+
+/* Completely hide overlays when playing for better viewing experience */
+.video-embed-container.playing .youtube-controls-overlay {
+  opacity: 0;
+  transition: opacity 0.5s ease 2s; /* Delay to allow user to see controls first */
+}
