@@ -30,14 +30,21 @@ Every embed automatically gets:
 - **Z-Index**: `z-[999]`
 - **Interactive**: Blocks clicks, prevents event propagation, hover visibility
 
-### 2. Bottom-Right Corner Blocker  
+### 2. Bottom-Left YouTube Text Blocker
+- **Position**: `bottom-0 left-0`
+- **Size**: `w-32 h-16 sm:w-36 sm:h-18 md:w-40 md:h-20` (Extended coverage)
+- **Style**: Transparent background, becomes black on hover
+- **Z-Index**: `z-[999]`
+- **Interactive**: Blocks clicks and context menu, hover visibility
+
+### 3. Bottom-Right Corner Blocker  
 - **Position**: `bottom-0 right-0`
 - **Size**: `w-20 h-12`
 - **Style**: Transparent background, becomes black on hover
 - **Z-Index**: `z-[999]`
 - **Interactive**: Blocks clicks and context menu, hover visibility
 
-### 3. Bottom Center Video ID Blocker
+### 4. Bottom Center Video ID Blocker
 - **Position**: `bottom-0 left-1/2 transform -translate-x-1/2`
 - **Size**: `w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12`
 - **Style**: Black background with rounded corners (covers video ID numbers)
@@ -115,6 +122,7 @@ This ensures **100% consistency** across ALL video embeds forever.
 ✅ **Developers cannot accidentally create unprotected embeds**
 ✅ **Consistent transparent + hover visibility across all components**
 ✅ **Full-width mobile protection prevents "Y" alphabet visibility**
+✅ **Bottom-left YouTube text blocking with extended coverage**
 ✅ **Automatic updates to protection apply universally**
 ✅ **No visible blocking patches during normal viewing**
 ✅ **Hover feedback shows protected areas when needed**
