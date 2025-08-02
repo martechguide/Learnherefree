@@ -221,6 +221,9 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
           
           {/* Hide bottom video ID area - moved down to cover numbers completely */}
           <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-40 h-12 bg-black rounded z-20 pointer-events-none" />
+          
+          {/* Hide "YouTube" text in bottom right */}
+          <div className="absolute bottom-2 right-24 w-20 h-8 bg-black rounded z-20 pointer-events-none" />
         </>
       )}
     </div>
