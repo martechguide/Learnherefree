@@ -51,18 +51,18 @@ export default function YouTubeProtectionOverlay({ containerRef }: YouTubeProtec
       className="absolute inset-0 pointer-events-none"
       style={{ zIndex: 50 }}
     >
-      {/* Extended coverage area - 2cm around copy link functionality */}
+      {/* Responsive extended coverage area - 2cm around copy link functionality */}
       
-      {/* Large blocking area covering entire copy link region */}
-      <div className="absolute top-0 right-0 w-80 h-48 bg-transparent pointer-events-auto" 
+      {/* Large blocking area covering entire copy link region - responsive sizing */}
+      <div className="absolute top-0 right-0 w-48 h-32 sm:w-64 sm:h-40 md:w-80 md:h-48 bg-transparent pointer-events-auto" 
            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
            onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}
            onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
            onMouseUp={(e) => { e.preventDefault(); e.stopPropagation(); }}
            onDoubleClick={(e) => { e.preventDefault(); e.stopPropagation(); }} />
       
-      {/* Additional coverage for notification area */}
-      <div className="absolute top-16 right-8 w-72 h-32 bg-transparent pointer-events-auto"
+      {/* Additional coverage for notification area - responsive positioning */}
+      <div className="absolute top-8 right-4 w-48 h-20 sm:top-12 sm:right-6 sm:w-56 sm:h-24 md:top-16 md:right-8 md:w-72 md:h-32 bg-transparent pointer-events-auto"
            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
            onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}
            onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
