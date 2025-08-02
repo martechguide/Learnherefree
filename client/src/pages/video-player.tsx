@@ -11,6 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import SecureVideoEmbed from "@/components/secure-video-embed";
 import { BetweenVideosAds, NativeAds } from "@/components/ads/ad-placements";
+import GlobalVideoActions from "@/components/global-video-actions";
 import { useAdSystem } from "@/hooks/use-ad-system";
 import VideoAds from "@/components/ads/video-ads";
 import BetweenVideosAd from "@/components/ads/between-videos-ad";
@@ -201,6 +202,7 @@ export default function VideoPlayer() {
               </div>
             </div>
             <div className="flex items-center space-x-4">
+              <GlobalVideoActions compact={true} showTitle={false} />
               <Button variant="ghost" size="sm" onClick={toggleFullscreen} className="text-white hover:bg-gray-800">
                 <Expand className="h-4 w-4" />
               </Button>
