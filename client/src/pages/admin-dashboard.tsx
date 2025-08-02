@@ -22,10 +22,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft } from "lucide-react";
 import AdminAds from "./admin/ads";
 import BrandPromotions from "./admin/brand-promotions";
-import type { Batch, Subject, Video as VideoType, AdSettings, InsertBatch, InsertSubject, InsertVideo } from "@shared/schema";
+import type { Batch, Subject, Video as VideoType, AdSettings, InsertBatch, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 
 export default function AdminDashboard() {
@@ -40,6 +41,7 @@ export default function AdminDashboard() {
   const [isEditBatchDialogOpen, setIsEditBatchDialogOpen] = useState(false);
   const [isCreateSubjectDialogOpen, setIsCreateSubjectDialogOpen] = useState(false);
   const [isCreateVideoDialogOpen, setIsCreateVideoDialogOpen] = useState(false);
+  const [isCreatePlatformVideoDialogOpen, setIsCreatePlatformVideoDialogOpen] = useState(false);
   
   // Form states
   const [editingBatch, setEditingBatch] = useState<Batch | null>(null);
@@ -66,6 +68,16 @@ export default function AdminDashboard() {
     duration: 0,
     orderIndex: 0
   });
+  
+  const [platformVideoForm, setPlatformVideoForm] = useState({
+    title: "",
+    description: "",
+    platform: "vimeo" as const,
+    videoId: "",
+    videoUrl: "",
+    duration: 0,
+    orderIndex: 0
+  });
 
   // Queries
   const { data: batches = [], isLoading: batchesLoading } = useQuery<Batch[]>({
@@ -84,6 +96,10 @@ export default function AdminDashboard() {
 
   const { data: adSettings, isLoading: adSettingsLoading } = useQuery<AdSettings>({
     queryKey: ["/api/admin/ads"],
+  });
+
+  const { data: platformVideos = [], isLoading: platformVideosLoading } = useQuery<MultiPlatformVideo[]>({
+    queryKey: ["/api/multi-platform-videos"],
   });
 
   // Batch mutations
@@ -384,6 +400,48 @@ export default function AdminDashboard() {
     },
   });
 
+  // Platform video mutations
+  const createPlatformVideoMutation = useMutation({
+    mutationFn: async (videoData: InsertMultiPlatformVideo) => {
+      await apiRequest("POST", "/api/multi-platform-videos", videoData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/multi-platform-videos"] });
+      setIsCreatePlatformVideoDialogOpen(false);
+      setPlatformVideoForm({ 
+        title: "", 
+        description: "", 
+        platform: "vimeo" as const, 
+        videoId: "", 
+        videoUrl: "", 
+        duration: 0, 
+        orderIndex: 0 
+      });
+      toast({
+        title: "Success",
+        description: "Platform video created successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to create platform video",
+          variant: "destructive",
+        });
+      }
+    },
+  });
+
   // Ad settings mutation
   const updateAdSettingsMutation = useMutation({
     mutationFn: async (settings: Partial<AdSettings>) => {
@@ -632,6 +690,29 @@ export default function AdminDashboard() {
     });
   };
 
+  const handleCreatePlatformVideo = () => {
+    if (!platformVideoForm.title.trim() || !platformVideoForm.videoUrl.trim()) {
+      toast({
+        title: "Error",
+        description: "Please enter video title and URL",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    createPlatformVideoMutation.mutate({
+      title: platformVideoForm.title,
+      description: platformVideoForm.description || null,
+      platform: platformVideoForm.platform,
+      videoId: platformVideoForm.videoId || null,
+      videoUrl: platformVideoForm.videoUrl,
+      durationSeconds: platformVideoForm.duration || null,
+      subjectId: selectedSubject?.id || null,
+      orderIndex: platformVideoForm.orderIndex,
+      isActive: true,
+    });
+  };
+
   if (!user) {
     return <div>Loading...</div>;
   }
@@ -672,6 +753,13 @@ export default function AdminDashboard() {
                     Content Management
                   </TabsTrigger>
                   <TabsTrigger 
+                    value="multi-platform" 
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
+                  >
+                    <Video className="h-4 w-4 mr-2" />
+                    Multi-Platform Videos
+                  </TabsTrigger>
+                  <TabsTrigger 
                     value="ads" 
                     className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
                   >
@@ -684,13 +772,6 @@ export default function AdminDashboard() {
                   >
                     <PlayCircle className="h-4 w-4 mr-2" />
                     Brand Partnerships
-                  </TabsTrigger>
-                  <TabsTrigger 
-                    value="multi-platform" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
-                  >
-                    <Video className="h-4 w-4 mr-2" />
-                    Multi-Platform Videos
                   </TabsTrigger>
                 </div>
               </TabsList>
@@ -1484,7 +1565,7 @@ export default function AdminDashboard() {
                     <h3 className="text-lg font-semibold text-gray-900">Multi-Platform Video Management</h3>
                     <p className="text-sm text-gray-600">Manage videos from Vimeo, Facebook, Dailymotion, Twitch, and other platforms</p>
                   </div>
-                  <Button>
+                  <Button onClick={() => setIsCreatePlatformVideoDialogOpen(true)}>
                     <Plus className="h-4 w-4 mr-2" />
                     Add Platform Video
                   </Button>
@@ -1570,10 +1651,192 @@ export default function AdminDashboard() {
                     </div>
                   </CardContent>
                 </Card>
+
+                {/* Platform Videos List */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Video className="h-5 w-5" />
+                      Existing Platform Videos ({platformVideos.length})
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {platformVideosLoading ? (
+                      <div className="space-y-4">
+                        {[1, 2, 3].map((i) => (
+                          <Skeleton key={i} className="h-16 w-full" />
+                        ))}
+                      </div>
+                    ) : platformVideos.length === 0 ? (
+                      <div className="text-center py-8 text-gray-500">
+                        <Video className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                        <p>No platform videos added yet</p>
+                        <p className="text-sm">Click "Add Platform Video" to get started</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {platformVideos.map((video) => (
+                          <div key={video.id} className="flex items-center justify-between p-4 border rounded-lg">
+                            <div className="flex items-center gap-4">
+                              <div className="w-12 h-12 bg-gray-100 rounded flex items-center justify-center">
+                                <span className="text-gray-600 font-bold">
+                                  {video.platform === 'vimeo' ? 'V' : 
+                                   video.platform === 'facebook' ? 'F' : 
+                                   video.platform === 'dailymotion' ? 'D' : 
+                                   video.platform === 'twitch' ? 'T' : 
+                                   video.platform === 'telegram' ? 'T' : '?'}
+                                </span>
+                              </div>
+                              <div>
+                                <h4 className="font-medium">{video.title}</h4>
+                                <p className="text-sm text-gray-600 capitalize">
+                                  {video.platform} • {video.isActive ? 'Active' : 'Inactive'}
+                                </p>
+                                <p className="text-xs text-gray-500 truncate max-w-md">
+                                  {video.videoUrl}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Badge variant={video.isActive ? "default" : "secondary"}>
+                                {video.isActive ? "Active" : "Inactive"}
+                              </Badge>
+                              <Button variant="outline" size="sm">
+                                <Edit2 className="h-3 w-3" />
+                              </Button>
+                              <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700">
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
               </div>
             </TabsContent>
           </Tabs>
         </Card>
+
+        {/* Platform Video Creation Dialog */}
+        <Dialog open={isCreatePlatformVideoDialogOpen} onOpenChange={setIsCreatePlatformVideoDialogOpen}>
+          <DialogContent className="sm:max-w-[600px]">
+            <DialogHeader>
+              <DialogTitle>Add Platform Video</DialogTitle>
+              <DialogDescription>
+                Add a video from Vimeo, Facebook, Dailymotion, Twitch, or other supported platforms.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="platform-video-title" className="text-right">
+                  Title
+                </Label>
+                <Input
+                  id="platform-video-title"
+                  value={platformVideoForm.title}
+                  onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, title: e.target.value })}
+                  className="col-span-3"
+                  placeholder="Video title"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="platform-video-platform" className="text-right">
+                  Platform
+                </Label>
+                <Select
+                  value={platformVideoForm.platform}
+                  onValueChange={(value) => setPlatformVideoForm({ ...platformVideoForm, platform: value as any })}
+                >
+                  <SelectTrigger className="col-span-3">
+                    <SelectValue placeholder="Select platform" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="vimeo">Vimeo</SelectItem>
+                    <SelectItem value="facebook">Facebook</SelectItem>
+                    <SelectItem value="dailymotion">Dailymotion</SelectItem>
+                    <SelectItem value="twitch">Twitch</SelectItem>
+                    <SelectItem value="peertube">PeerTube</SelectItem>
+                    <SelectItem value="rumble">Rumble</SelectItem>
+                    <SelectItem value="telegram">Telegram (Limited)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="platform-video-url" className="text-right">
+                  Video URL
+                </Label>
+                <Input
+                  id="platform-video-url"
+                  value={platformVideoForm.videoUrl}
+                  onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, videoUrl: e.target.value })}
+                  className="col-span-3"
+                  placeholder="https://vimeo.com/123456789"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="platform-video-id" className="text-right">
+                  Video ID
+                </Label>
+                <Input
+                  id="platform-video-id"
+                  value={platformVideoForm.videoId}
+                  onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, videoId: e.target.value })}
+                  className="col-span-3"
+                  placeholder="Optional: specific video ID"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="platform-video-description" className="text-right">
+                  Description
+                </Label>
+                <Textarea
+                  id="platform-video-description"
+                  value={platformVideoForm.description}
+                  onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, description: e.target.value })}
+                  className="col-span-3"
+                  placeholder="Video description (optional)"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="platform-video-duration" className="text-right">
+                  Duration (seconds)
+                </Label>
+                <Input
+                  id="platform-video-duration"
+                  type="number"
+                  value={platformVideoForm.duration}
+                  onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, duration: parseInt(e.target.value) || 0 })}
+                  className="col-span-3"
+                  placeholder="0"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="platform-video-order" className="text-right">
+                  Order
+                </Label>
+                <Input
+                  id="platform-video-order"
+                  type="number"
+                  value={platformVideoForm.orderIndex}
+                  onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, orderIndex: parseInt(e.target.value) || 0 })}
+                  className="col-span-3"
+                  placeholder="0"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button 
+                type="submit" 
+                onClick={handleCreatePlatformVideo}
+                disabled={createPlatformVideoMutation.isPending}
+              >
+                {createPlatformVideoMutation.isPending ? "Creating..." : "Create Platform Video"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </main>
     </div>
   );
