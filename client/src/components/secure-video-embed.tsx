@@ -171,7 +171,6 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
           </div>
         </div>
       )}
-      
       {error ? (
         <div className="absolute inset-0 bg-black flex items-center justify-center z-10">
           <Card className="bg-gray-900 border-gray-700 text-white max-w-md mx-4">
@@ -243,7 +242,7 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
           
           {/* Interactive blocking area for bottom-right YouTube branding - positioned at very corner */}
           <div 
-            className="youtube-logo-blocker absolute bottom-0 right-0 w-16 h-10 sm:w-18 sm:h-11 md:w-20 md:h-12 bg-black z-[100] pointer-events-auto transition-all duration-200 cursor-pointer" 
+            className="youtube-logo-blocker absolute bottom-0 right-0 w-16 h-10 sm:w-18 sm:h-11 md:w-20 md:h-12 bg-black z-[100] pointer-events-auto transition-all duration-200 cursor-pointer ml-[800px] mr-[800px] mt-[400px] mb-[400px]" 
             onClick={(e) => { 
               e.preventDefault(); 
               e.stopPropagation(); 
