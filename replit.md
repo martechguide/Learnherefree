@@ -46,8 +46,10 @@ Preferred communication style: Simple, everyday language.
 - **Video Integration**: YouTube video embedding with privacy-enhanced URLs and comprehensive protection system
 - **Universal Protection System**: Standardized `VideoProtectionSystem` component applied to ALL video embeds automatically
 - **Mandatory Implementation**: Every video embed MUST use `VideoProtectionSystem` for consistent blocking functionality
-- **Standard Positioning**: Fixed positions and sizes across all embeds (top-left, bottom-right, bottom-center blockers)
-- **Interactive Protection**: Hover effects, event blocking, and UI feedback on all protection elements
+- **Transparent Protection**: All blocking patches are transparent by default with hover visibility (black 80% opacity on hover)
+- **Full-Width Coverage**: Top blocker covers entire player width to prevent mobile "Y" visibility
+- **Black Video ID Patch**: Bottom center patch remains permanently black to hide video ID numbers
+- **Hover Feedback**: Interactive areas become visible on hover to show protection zones
 - **Future-Proof Design**: All new video components automatically inherit protection when using the universal system
 - **Responsive Design**: Protection patches adapt to mobile, tablet, and desktop viewports with percentage-based positioning
 - **Progress Tracking**: User watch time and completion status tracking
