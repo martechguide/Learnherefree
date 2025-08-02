@@ -26,16 +26,16 @@ Every embed automatically gets:
 ### 1. Top Full-Width YouTube Logo Blocker
 - **Position**: `top-0 left-0`
 - **Size**: `w-full h-12 sm:h-14 md:h-16` (Full width coverage)
-- **Style**: Completely transparent background
+- **Style**: Transparent background, becomes black on hover
 - **Z-Index**: `z-[999]`
-- **Interactive**: Blocks clicks, prevents event propagation
+- **Interactive**: Blocks clicks, prevents event propagation, hover visibility
 
 ### 2. Bottom-Right Corner Blocker  
 - **Position**: `bottom-0 right-0`
 - **Size**: `w-20 h-12`
-- **Style**: Completely transparent background
+- **Style**: Transparent background, becomes black on hover
 - **Z-Index**: `z-[999]`
-- **Interactive**: Blocks clicks and context menu
+- **Interactive**: Blocks clicks and context menu, hover visibility
 
 ### 3. Bottom Center Video ID Blocker
 - **Position**: `bottom-0 left-1/2 transform -translate-x-1/2`
