@@ -247,3 +247,48 @@
   z-index: 30;
   pointer-events: none;
 }
+
+/* Block the copy link context menu area */
+.secure-video-container .copy-link-blocker {
+  position: absolute;
+  top: 40%;
+  right: 4px;
+  width: 180px;
+  height: 120px;
+  background: rgba(0, 0, 0, 0.98);
+  z-index: 30;
+  pointer-events: all;
+  border-radius: 12px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(2px);
+}
+
+/* Additional comprehensive overlay to block all right-side interactions */
+.secure-video-container .right-side-blocker {
+  position: absolute;
+  top: 20%;
+  right: 0;
+  width: 200px;
+  height: 60%;
+  background: transparent;
+  z-index: 25;
+  pointer-events: all;
+}
+
+/* Block the entire right edge where context menus appear */
+.secure-video-container .edge-protection {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50px;
+  height: 100%;
+  background: transparent;
+  z-index: 25;
+  pointer-events: all;
+}

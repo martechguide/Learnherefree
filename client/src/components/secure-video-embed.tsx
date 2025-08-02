@@ -84,20 +84,41 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
 
     // Block keyboard shortcuts that might reveal YouTube branding
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Block common YouTube shortcuts
+      // Block common YouTube shortcuts and copy operations
       if (e.key === 'Escape' || e.key === 'Tab' || 
-          (e.ctrlKey && (e.key === 'u' || e.key === 'U')) ||
-          (e.metaKey && (e.key === 'u' || e.key === 'U'))) {
+          (e.ctrlKey && (e.key === 'u' || e.key === 'U' || e.key === 'c' || e.key === 'C')) ||
+          (e.metaKey && (e.key === 'u' || e.key === 'U' || e.key === 'c' || e.key === 'C')) ||
+          e.key === 'F12' || e.key === 'F11' ||
+          (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i'))) {
         e.preventDefault();
         return false;
       }
+    };
+
+    // Block all selection and copy operations
+    const handleSelectStart = (e: Event) => {
+      e.preventDefault();
+      return false;
+    };
+
+    const handleCopy = (e: ClipboardEvent) => {
+      e.preventDefault();
+      return false;
     };
 
     const container = containerRef.current;
     if (container) {
       container.addEventListener('contextmenu', handleContextMenu);
       container.addEventListener('keydown', handleKeyDown);
+      container.addEventListener('selectstart', handleSelectStart);
+      container.addEventListener('copy', handleCopy);
+      container.addEventListener('cut', handleCopy);
     }
+
+    // Also add global event listeners to prevent copy operations
+    document.addEventListener('copy', handleCopy);
+    document.addEventListener('cut', handleCopy);
+    document.addEventListener('selectstart', handleSelectStart);
 
     // Simulate progress tracking
     intervalRef.current = setInterval(() => {
@@ -112,7 +133,15 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
       if (container) {
         container.removeEventListener('contextmenu', handleContextMenu);
         container.removeEventListener('keydown', handleKeyDown);
+        container.removeEventListener('selectstart', handleSelectStart);
+        container.removeEventListener('copy', handleCopy);
+        container.removeEventListener('cut', handleCopy);
       }
+
+      // Remove global listeners
+      document.removeEventListener('copy', handleCopy);
+      document.removeEventListener('cut', handleCopy);
+      document.removeEventListener('selectstart', handleSelectStart);
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
       }
@@ -220,6 +249,25 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
               onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
             />
           </div>
+
+          {/* Comprehensive blocking overlays */}
+          <div 
+            className="copy-link-blocker"
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}
+          >
+            Protected Content
+          </div>
+          <div 
+            className="right-side-blocker"
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}
+          />
+          <div 
+            className="edge-protection"
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}
+          />
 
           {/* Visual overlays to hide branding */}
           <div className="absolute bottom-2 left-2 w-36 h-12 bg-black bg-opacity-90 rounded z-15 pointer-events-none" />
