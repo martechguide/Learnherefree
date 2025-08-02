@@ -213,8 +213,8 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
           {/* Hide top-left YouTube logo and channel info */}
           <div className="absolute top-2 left-2 w-40 h-12 bg-black rounded z-20 pointer-events-none" />
           
-          {/* Hide top-right copy link area - exact positioning as highlighted in screenshot */}
-          <div className="absolute top-16 right-2 w-32 h-16 bg-black rounded z-20 pointer-events-none" />
+          {/* Hide top-right copy link area - square patch at top corner */}
+          <div className="absolute top-0 right-0 w-16 h-16 bg-black z-20 pointer-events-none" />
           
           {/* Hide bottom-left YouTube branding */}
           <div className="absolute bottom-2 left-2 w-36 h-12 bg-black rounded z-20 pointer-events-none" />
