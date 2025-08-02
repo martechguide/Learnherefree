@@ -132,17 +132,19 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
     setError("Video could not be loaded. Please check if the YouTube video ID is correct and accessible.");
   };
 
-  // Minimal click handling for essential functionality
+  // Block iframe navigation attempts
   const handleIframeClick = (e: React.MouseEvent) => {
-    // Only block extreme corners where branding appears
+    // Allow clicks in the center area for play/pause
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     
-    // Block only small corner areas
+    // Block clicks in corners and edges where YouTube branding appears
     if (
-      (x < 50 && y > rect.height - 30) || // Small bottom left corner
-      (x > rect.width - 50 && y > rect.height - 30) // Small bottom right corner
+      (x < 150 && y > rect.height - 60) || // Bottom left corner
+      (x > rect.width - 150 && y > rect.height - 60) || // Bottom right corner
+      (y < 50) || // Top area
+      (x > rect.width - 100 && y < rect.height / 2) // Right side
     ) {
       e.preventDefault();
       e.stopPropagation();
@@ -206,16 +208,22 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
           {/* Comprehensive YouTube Protection System */}
           <YouTubeProtectionOverlay containerRef={containerRef} />
           
-          {/* Minimal YouTube branding protection that preserves video functionality */}
+          {/* Responsive visual patches to hide YouTube branding elements across all devices */}
           
-          {/* Hide YouTube logo in top-left corner only */}
-          <div className="absolute top-2 left-2 w-20 h-6 sm:w-24 sm:h-8 bg-black rounded z-20 pointer-events-none" />
+          {/* Hide top-left YouTube logo and channel info - responsive sizing */}
+          <div className="absolute top-1 left-1 w-24 h-8 sm:top-2 sm:left-2 sm:w-32 md:w-40 sm:h-10 md:h-12 bg-black rounded z-20 pointer-events-none" />
           
-          {/* Hide bottom-left "Watch on YouTube" button only */}
-          <div className="absolute bottom-2 left-2 w-32 h-8 sm:w-36 sm:h-10 bg-black rounded z-20 pointer-events-none" />
+          {/* Hide top-right copy link area - responsive positioning and sizing */}
+          <div className="absolute top-0 right-0 w-20 h-10 sm:w-24 sm:h-12 md:w-32 md:h-16 bg-black z-20 pointer-events-none" />
           
-          {/* Hide bottom-right YouTube logo only */}
-          <div className="absolute bottom-2 right-2 w-16 h-6 sm:w-20 sm:h-8 bg-black rounded z-20 pointer-events-none" />
+          {/* Hide bottom-left YouTube branding - responsive sizing */}
+          <div className="absolute bottom-1 left-1 w-24 h-8 sm:bottom-2 sm:left-2 sm:w-28 md:w-36 sm:h-10 md:h-12 bg-black rounded z-20 pointer-events-none" />
+          
+          {/* Hide bottom video ID area - responsive center positioning */}
+          <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none" />
+          
+          {/* Hide "YouTube" text at bottom-right corner - responsive sizing */}
+          <div className="absolute bottom-0 right-0 w-20 h-10 sm:w-24 sm:h-12 md:w-32 md:h-16 bg-black z-20 pointer-events-none" />
         </>
       )}
     </div>

@@ -323,8 +323,3 @@
   z-index: 40;
   pointer-events: all;
 }
-
-/* Basic YouTube branding protection without blocking functionality */
-.secure-video-container {
-  overflow: hidden;
-}
