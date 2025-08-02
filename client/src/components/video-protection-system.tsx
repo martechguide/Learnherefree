@@ -37,9 +37,9 @@ export default function VideoProtectionSystem({ className = "" }: VideoProtectio
       {/* Hide bottom video ID area - black patch over video ID numbers */}
       <div className={`absolute bottom-0 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none ${className}`} />
       
-      {/* Bottom-left YouTube text blocker - transparent with hover visibility */}
+      {/* Bottom-left YouTube text blocker - transparent with hover visibility - extended 3cm wider */}
       <div 
-        className={`absolute bottom-0 left-0 w-32 h-16 sm:w-36 sm:h-18 md:w-40 md:h-20 bg-transparent hover:bg-black hover:bg-opacity-80 z-[999] pointer-events-auto cursor-pointer transition-all duration-300 ${className}`}
+        className={`absolute bottom-0 left-0 w-44 h-16 sm:w-48 sm:h-18 md:w-52 md:h-20 bg-transparent hover:bg-black hover:bg-opacity-80 z-[999] pointer-events-auto cursor-pointer transition-all duration-300 ${className}`}
         onClick={(e) => { 
           e.preventDefault(); 
           e.stopPropagation(); 

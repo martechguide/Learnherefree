@@ -32,7 +32,7 @@ Every embed automatically gets:
 
 ### 2. Bottom-Left YouTube Text Blocker
 - **Position**: `bottom-0 left-0`
-- **Size**: `w-32 h-16 sm:w-36 sm:h-18 md:w-40 md:h-20` (Extended coverage)
+- **Size**: `w-44 h-16 sm:w-48 sm:h-18 md:w-52 md:h-20` (Extended 3cm wider coverage)
 - **Style**: Transparent background, becomes black on hover
 - **Z-Index**: `z-[999]`
 - **Interactive**: Blocks clicks and context menu, hover visibility
