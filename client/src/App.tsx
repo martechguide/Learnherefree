@@ -10,6 +10,7 @@ import Home from "@/pages/home";
 import BatchSubjects from "@/pages/batch-subjects";
 import SubjectVideos from "@/pages/subject-videos";
 import VideoPlayer from "@/pages/video-player";
+import MultiVideoViewer from "@/pages/multi-video-viewer";
 import AdminDashboard from "@/pages/admin-dashboard";
 
 function Router() {
@@ -25,6 +26,7 @@ function Router() {
           <Route path="/batch/:batchId" component={BatchSubjects} />
           <Route path="/batch/:batchId/subject/:subjectId" component={SubjectVideos} />
           <Route path="/video/:videoId" component={VideoPlayer} />
+          <Route path="/multi-video/:videoId" component={MultiVideoViewer} />
           <Route path="/admin" component={AdminDashboard} />
         </>
       )}

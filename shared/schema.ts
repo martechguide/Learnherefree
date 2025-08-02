@@ -69,15 +69,30 @@ export const subjects = pgTable("subjects", {
 });
 
 // Videos within subjects
+// YouTube videos table (keep existing)
 export const videos = pgTable("videos", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   subjectId: varchar("subject_id").notNull().references(() => subjects.id, { onDelete: "cascade" }),
   title: varchar("title").notNull(),
   description: text("description"),
-  platform: varchar("platform", { length: 50 }).notNull().default("youtube"), // youtube, vimeo, facebook, dailymotion, twitch, peertube
-  videoUrl: varchar("video_url").notNull(), // universal field for all platforms
-  videoId: varchar("video_id"), // extracted video ID for embedding
-  youtubeVideoId: varchar("youtube_video_id"), // keep for backward compatibility
+  youtubeVideoId: varchar("youtube_video_id").notNull(),
+  duration: integer("duration_seconds"),
+  orderIndex: integer("order_index").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Multi-platform videos table (new)
+export const multiPlatformVideos = pgTable("multi_platform_videos", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  subjectId: varchar("subject_id").notNull().references(() => subjects.id, { onDelete: "cascade" }),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  platform: varchar("platform", { length: 50 }).notNull(), // vimeo, facebook, dailymotion, twitch, peertube, rumble
+  videoUrl: varchar("video_url").notNull(), // original URL
+  videoId: varchar("video_id").notNull(), // extracted video ID for embedding
+  thumbnail: varchar("thumbnail"), // thumbnail URL
   duration: integer("duration_seconds"),
   orderIndex: integer("order_index").default(0),
   isActive: boolean("is_active").default(true),
@@ -167,6 +182,7 @@ export const subjectsRelations = relations(subjects, ({ one, many }) => ({
     references: [batches.id],
   }),
   videos: many(videos),
+  multiPlatformVideos: many(multiPlatformVideos),
 }));
 
 export const videosRelations = relations(videos, ({ one, many }) => ({
@@ -175,6 +191,13 @@ export const videosRelations = relations(videos, ({ one, many }) => ({
     references: [subjects.id],
   }),
   userProgress: many(userProgress),
+}));
+
+export const multiPlatformVideosRelations = relations(multiPlatformVideos, ({ one }) => ({
+  subject: one(subjects, {
+    fields: [multiPlatformVideos.subjectId],
+    references: [subjects.id],
+  }),
 }));
 
 export const userProgressRelations = relations(userProgress, ({ one }) => ({
@@ -234,6 +257,12 @@ export const insertVideoSchema = createInsertSchema(videos).omit({
   updatedAt: true,
 });
 
+export const insertMultiPlatformVideoSchema = createInsertSchema(multiPlatformVideos).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertWhitelistedEmailSchema = createInsertSchema(whitelistedEmails).omit({
   id: true,
   createdAt: true,
@@ -267,6 +296,7 @@ export type User = typeof users.$inferSelect;
 export type Batch = typeof batches.$inferSelect;
 export type Subject = typeof subjects.$inferSelect;
 export type Video = typeof videos.$inferSelect;
+export type MultiPlatformVideo = typeof multiPlatformVideos.$inferSelect;
 export type UserProgress = typeof userProgress.$inferSelect;
 export type AdSettings = typeof adSettings.$inferSelect;
 export type WhitelistedEmail = typeof whitelistedEmails.$inferSelect;
@@ -277,6 +307,7 @@ export type BrandPromotionAnalytics = typeof brandPromotionAnalytics.$inferSelec
 export type InsertBatch = z.infer<typeof insertBatchSchema>;
 export type InsertSubject = z.infer<typeof insertSubjectSchema>;
 export type InsertVideo = z.infer<typeof insertVideoSchema>;
+export type InsertMultiPlatformVideo = z.infer<typeof insertMultiPlatformVideoSchema>;
 export type InsertWhitelistedEmail = z.infer<typeof insertWhitelistedEmailSchema>;
 export type InsertUserProgress = z.infer<typeof insertUserProgressSchema>;
 export type InsertBrandPromotion = z.infer<typeof insertBrandPromotionSchema>;

@@ -3,6 +3,7 @@ import {
   batches,
   subjects,
   videos,
+  multiPlatformVideos,
   userProgress,
   adSettings,
   whitelistedEmails,
@@ -14,6 +15,7 @@ import {
   type Batch,
   type Subject,
   type Video,
+  type MultiPlatformVideo,
   type UserProgress,
   type AdSettings,
   type WhitelistedEmail,
@@ -23,6 +25,7 @@ import {
   type InsertBatch,
   type InsertSubject,
   type InsertVideo,
+  type InsertMultiPlatformVideo,
   type InsertWhitelistedEmail,
   type InsertUserProgress,
   type InsertBrandPromotion,
@@ -58,12 +61,19 @@ export interface IStorage {
   updateSubject(id: string, subject: Partial<InsertSubject>): Promise<Subject>;
   deleteSubject(id: string): Promise<void>;
   
-  // Video operations
+  // Video operations  
   getVideosBySubject(subjectId: string): Promise<Video[]>;
   getVideo(id: string): Promise<Video | undefined>;
   createVideo(video: InsertVideo): Promise<Video>;
   updateVideo(id: string, video: Partial<InsertVideo>): Promise<Video>;
   deleteVideo(id: string): Promise<void>;
+  
+  // Multi-platform video operations
+  getMultiPlatformVideosBySubject(subjectId: string): Promise<MultiPlatformVideo[]>;
+  getMultiPlatformVideo(id: string): Promise<MultiPlatformVideo | undefined>;
+  createMultiPlatformVideo(video: InsertMultiPlatformVideo): Promise<MultiPlatformVideo>;
+  updateMultiPlatformVideo(id: string, video: Partial<InsertMultiPlatformVideo>): Promise<MultiPlatformVideo>;
+  deleteMultiPlatformVideo(id: string): Promise<void>;
   
   // User progress operations
   getUserProgress(userId: string, videoId: string): Promise<UserProgress | undefined>;
@@ -234,6 +244,40 @@ export class DatabaseStorage implements IStorage {
     await db.update(videos)
       .set({ isActive: false, updatedAt: new Date() })
       .where(eq(videos.id, id));
+  }
+
+  // Multi-platform video operations
+  async getMultiPlatformVideosBySubject(subjectId: string): Promise<MultiPlatformVideo[]> {
+    return await db
+      .select()
+      .from(multiPlatformVideos)
+      .where(and(eq(multiPlatformVideos.subjectId, subjectId), eq(multiPlatformVideos.isActive, true)))
+      .orderBy(multiPlatformVideos.orderIndex);
+  }
+
+  async getMultiPlatformVideo(id: string): Promise<MultiPlatformVideo | undefined> {
+    const [video] = await db.select().from(multiPlatformVideos).where(eq(multiPlatformVideos.id, id));
+    return video;
+  }
+
+  async createMultiPlatformVideo(videoData: InsertMultiPlatformVideo): Promise<MultiPlatformVideo> {
+    const [video] = await db.insert(multiPlatformVideos).values(videoData).returning();
+    return video;
+  }
+
+  async updateMultiPlatformVideo(id: string, videoData: Partial<InsertMultiPlatformVideo>): Promise<MultiPlatformVideo> {
+    const [video] = await db
+      .update(multiPlatformVideos)
+      .set({ ...videoData, updatedAt: new Date() })
+      .where(eq(multiPlatformVideos.id, id))
+      .returning();
+    return video;
+  }
+
+  async deleteMultiPlatformVideo(id: string): Promise<void> {
+    await db.update(multiPlatformVideos)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(multiPlatformVideos.id, id));
   }
 
   // User progress operations

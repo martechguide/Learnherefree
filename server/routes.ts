@@ -375,6 +375,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Multi-platform video routes
+  app.get("/api/subjects/:subjectId/multi-platform-videos", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Access denied" });
+      // }
+
+      const { subjectId } = req.params;
+      const videos = await storage.getMultiPlatformVideosBySubject(subjectId);
+      res.json(videos);
+    } catch (error) {
+      console.error("Error fetching multi-platform videos:", error);
+      res.status(500).json({ message: "Failed to fetch multi-platform videos" });
+    }
+  });
+
+  app.get("/api/multi-platform-videos/:videoId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Access denied" });
+      // }
+
+      const { videoId } = req.params;
+      const video = await storage.getMultiPlatformVideo(videoId);
+      
+      if (!video) {
+        return res.status(404).json({ message: "Multi-platform video not found" });
+      }
+      
+      res.json(video);
+    } catch (error) {
+      console.error("Error fetching multi-platform video:", error);
+      res.status(500).json({ message: "Failed to fetch multi-platform video" });
+    }
+  });
+
   // Admin routes for email whitelist management
   app.get("/api/admin/whitelist", isAuthenticated, async (req: any, res) => {
     try {
