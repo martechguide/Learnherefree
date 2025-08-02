@@ -4,11 +4,14 @@ import { Button } from "@/components/ui/button";
 import { ExternalLink, AlertCircle } from "lucide-react";
 import VideoProtectionSystem from "./video-protection-system";
 import VideoSeekControls, { useVideoSeekControls } from "./video-seek-controls";
+import PauseOverlayAd from "./ads/pause-overlay-ad";
+import { AdConfig } from "./ads/ad-manager";
 
 interface VideoEmbedProps {
   videoId: string;
   title: string;
   onProgress?: (watchTime: number, completed?: boolean) => void;
+  adConfigs?: AdConfig[];
 }
 
 // Extract YouTube video ID from various URL formats
@@ -33,11 +36,12 @@ function extractVideoId(url: string): string {
   return url; // Return original if no match
 }
 
-export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: VideoEmbedProps) {
+export default function VideoEmbed({ videoId: rawVideoId, title, onProgress, adConfigs = [] }: VideoEmbedProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const [showControls, setShowControls] = useState(false);
+  const [videoPaused, setVideoPaused] = useState(false);
   const progressRef = useRef<number>(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -70,7 +74,14 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
         if (data.event === "video-ready" || data.event === "onReady") {
           setIsLoading(false);
           setError(null);
-        } else if (data.event === "video-progress" || data.event === "onStateChange") {
+        } else if (data.event === "onStateChange") {
+          // 1 = playing, 2 = paused
+          if (data.info === 1) {
+            setVideoPaused(false);
+          } else if (data.info === 2) {
+            setVideoPaused(true);
+          }
+        } else if (data.event === "video-progress") {
           const currentTime = data.info || data.currentTime || 0;
           if (currentTime > 0) {
             progressRef.current = currentTime;
@@ -224,6 +235,25 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
               />
             </div>
           )}
+
+          {/* Pause Overlay Ad */}
+          <PauseOverlayAd
+            isVisible={videoPaused && !isLoading && error !== "primary_failed"}
+            onClose={() => setVideoPaused(false)}
+            onResume={() => {
+              setVideoPaused(false);
+              // Send resume command to YouTube iframe
+              if (iframeRef.current) {
+                const message = {
+                  event: 'command',
+                  func: 'playVideo',
+                  args: []
+                };
+                iframeRef.current.contentWindow?.postMessage(JSON.stringify(message), '*');
+              }
+            }}
+            adConfigs={adConfigs}
+          />
         </>
       )}
     </div>

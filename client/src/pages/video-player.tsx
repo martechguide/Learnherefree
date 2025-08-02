@@ -10,6 +10,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import SecureVideoEmbed from "@/components/secure-video-embed";
+import { BetweenVideosAds, NativeAds } from "@/components/ads/ad-placements";
+import { useAdSystem } from "@/hooks/use-ad-system";
+import VideoAds from "@/components/ads/video-ads";
 import { ArrowLeft, ChevronLeft, ChevronRight, Expand, Play, Pause } from "lucide-react";
 import type { Video, Subject, UserProgress } from "@shared/schema";
 
@@ -18,6 +21,10 @@ export default function VideoPlayer() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showPreRollAd, setShowPreRollAd] = useState(true);
+  
+  // Ad system integration
+  const { configs: adConfigs } = useAdSystem();
 
   const { data: video, isLoading: videoLoading } = useQuery<Video>({
     queryKey: [`/api/videos/${videoId}`],
@@ -147,7 +154,18 @@ export default function VideoPlayer() {
       : 0;
 
   return (
-    <div className="min-h-screen bg-black">
+    <>
+      {/* Pre-roll ad system */}
+      {showPreRollAd && (
+        <VideoAds
+          type="pre-roll"
+          adConfigs={adConfigs}
+          onComplete={() => setShowPreRollAd(false)}
+          skipAfter={5}
+        />
+      )}
+
+      <div className="min-h-screen bg-black">
       <div className="bg-gray-900 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
@@ -178,6 +196,7 @@ export default function VideoPlayer() {
               videoId={video.youtubeVideoId} 
               title={video.title}
               onProgress={handleProgressUpdate}
+              adConfigs={adConfigs}
             />
           </div>
         </div>
@@ -197,6 +216,12 @@ export default function VideoPlayer() {
               )}
             </div>
           </div>
+
+          {/* Native ads between video and content */}
+          <NativeAds adConfigs={adConfigs} />
+          
+          {/* Between videos ads */}
+          <BetweenVideosAds adConfigs={adConfigs} />
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2">
@@ -276,5 +301,6 @@ export default function VideoPlayer() {
         </div>
       </div>
     </div>
+    </>
   );
 }

@@ -5,11 +5,14 @@ import { AlertCircle, Shield } from "lucide-react";
 import YouTubeProtectionOverlay from "./youtube-protection-overlay";
 import VideoProtectionSystem from "./video-protection-system";
 import VideoSeekControls, { useVideoSeekControls } from "./video-seek-controls";
+import PauseOverlayAd from "./ads/pause-overlay-ad";
+import { AdConfig } from "./ads/ad-manager";
 
 interface SecureVideoEmbedProps {
   videoId: string;
   title: string;
   onProgress?: (watchTime: number, completed?: boolean) => void;
+  adConfigs?: AdConfig[];
 }
 
 // Extract YouTube video ID from various URL formats
@@ -33,11 +36,13 @@ function extractVideoId(url: string): string {
   return url;
 }
 
-export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgress }: SecureVideoEmbedProps) {
+export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgress, adConfigs = [] }: SecureVideoEmbedProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [showControls, setShowControls] = useState(false);
+  const [showPauseAd, setShowPauseAd] = useState(false);
+  const [videoPaused, setVideoPaused] = useState(false);
   const progressRef = useRef<number>(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -70,9 +75,17 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
           // 1 = playing, 2 = paused
           if (data.info === 1) {
             setIsPlaying(true);
+            setVideoPaused(false);
+            setShowPauseAd(false);
             containerRef.current?.classList.add('playing');
+          } else if (data.info === 2) {
+            setIsPlaying(false);
+            setVideoPaused(true);
+            containerRef.current?.classList.remove('playing');
           } else {
             setIsPlaying(false);
+            setVideoPaused(false);
+            setShowPauseAd(false);
             containerRef.current?.classList.remove('playing');
           }
         }
@@ -239,6 +252,26 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
               />
             </div>
           )}
+
+          {/* Pause Overlay Ad */}
+          <PauseOverlayAd
+            isVisible={videoPaused && !isLoading && !error}
+            onClose={() => setShowPauseAd(false)}
+            onResume={() => {
+              setVideoPaused(false);
+              setShowPauseAd(false);
+              // Send resume command to YouTube iframe
+              if (iframeRef.current) {
+                const message = {
+                  event: 'command',
+                  func: 'playVideo',
+                  args: []
+                };
+                iframeRef.current.contentWindow?.postMessage(JSON.stringify(message), '*');
+              }
+            }}
+            adConfigs={adConfigs}
+          />
         </>
       )}
     </div>

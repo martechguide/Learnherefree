@@ -58,6 +58,18 @@ Preferred communication style: Simple, everyday language.
 - **Timeline Scrubbing**: Interactive seek bar for precise video navigation
 - **Admin Features**: Admin dashboard for content and user management
 
+## Multi-Network Ad Monetization System
+- **Universal Ad Integration**: Comprehensive ad system supporting AdSense, Adsterra, and promotional ads
+- **Pause-Triggered Popup Ads**: Small popup ads appear when users pause videos (2-second delay)
+- **Pre-roll Video Ads**: Video advertisements before educational content with skip functionality
+- **Between-Videos Ads**: Native and banner ads displayed between video lessons
+- **Multi-Placement Support**: Header, sidebar, footer, pause-overlay, between-videos, and native placements
+- **Revenue Optimization**: Multi-network approach maximizes earnings with fast-approval alternatives
+- **Educational Content Premium**: Higher CPM rates for educational audiences ($2-12 CPM range)
+- **Instant Monetization**: Adsterra provides 2-10 minute approval for immediate revenue
+- **Advanced Ad Controls**: Complete admin dashboard for ad configuration and revenue tracking
+- **Responsive Ad System**: All ad formats adapt to mobile, tablet, and desktop layouts
+
 ## Development Environment
 - **Build System**: Vite for frontend bundling, esbuild for backend compilation
 - **Type Safety**: Full TypeScript implementation across frontend and backend
