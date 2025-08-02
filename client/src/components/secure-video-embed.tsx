@@ -205,8 +205,26 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
             onClick={handleIframeClick}
           />
           
-          {/* YouTube Protection System - allows video to play while blocking copy functionality */}
+          {/* Comprehensive YouTube Protection System */}
           <YouTubeProtectionOverlay containerRef={containerRef} />
+          
+          {/* Permanent blocking overlays - similar to "Watch on YouTube" blocker */}
+          <div className="absolute top-2 right-2 w-24 h-16 bg-black bg-opacity-95 rounded z-30 pointer-events-auto flex items-center justify-center text-white text-xs font-medium">
+            🔒 Protected
+          </div>
+          
+          {/* Block the area where copy notifications appear */}
+          <div className="absolute top-16 right-8 w-64 h-16 bg-black bg-opacity-95 rounded-lg z-30 pointer-events-auto flex items-center justify-center text-white text-xs font-medium border border-white/20">
+            🔒 CONTENT PROTECTED - NO LINKS
+          </div>
+          
+          {/* Block bottom right "Watch on YouTube" area */}
+          <div className="absolute bottom-2 right-2 w-40 h-12 bg-black bg-opacity-95 rounded z-30 pointer-events-auto flex items-center justify-center text-white text-xs font-medium">
+            🔒 Protected Content
+          </div>
+          
+          {/* Block bottom left YouTube branding */}
+          <div className="absolute bottom-2 left-2 w-32 h-12 bg-black bg-opacity-95 rounded z-30 pointer-events-auto" />
         </>
       )}
     </div>

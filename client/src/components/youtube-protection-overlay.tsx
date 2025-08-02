@@ -49,24 +49,29 @@ export default function YouTubeProtectionOverlay({ containerRef }: YouTubeProtec
     <div
       ref={overlayRef}
       className="absolute inset-0 pointer-events-none"
-      style={{ zIndex: 100 }}
+      style={{ zIndex: 50 }}
     >
-      {/* Targeted overlays - only block specific areas, not the entire video */}
+      {/* Comprehensive coverage areas to block ALL YouTube interactions */}
       
-      {/* Top right corner where copy link appears */}
-      <div className="absolute top-0 right-0 w-16 h-16 bg-transparent pointer-events-auto" />
+      {/* Top area - complete coverage */}
+      <div className="absolute top-0 left-0 w-full h-20 bg-transparent pointer-events-auto" 
+           onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+           onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }} />
       
-      {/* Specific copy link notification blocker - positioned at top center */}
-      <div 
-        className="absolute top-2 left-1/2 transform -translate-x-1/2 w-40 h-12 bg-black bg-opacity-95 rounded-lg border border-white border-opacity-20 backdrop-blur-md flex items-center justify-center text-white text-xs font-medium pointer-events-auto"
-        style={{ zIndex: 1000 }}
-      >
-        🔒 Content Protected
-      </div>
+      {/* Right side - complete coverage */}
+      <div className="absolute top-0 right-0 w-20 h-full bg-transparent pointer-events-auto"
+           onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+           onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }} />
       
-      {/* Bottom overlays to hide YouTube branding */}
-      <div className="absolute bottom-2 left-2 w-32 h-10 bg-black bg-opacity-90 rounded pointer-events-auto" />
-      <div className="absolute bottom-2 right-2 w-24 h-10 bg-black bg-opacity-90 rounded pointer-events-auto" />
+      {/* Bottom area - complete coverage */}
+      <div className="absolute bottom-0 left-0 w-full h-20 bg-transparent pointer-events-auto"
+           onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+           onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }} />
+      
+      {/* Left side edge */}
+      <div className="absolute top-0 left-0 w-20 h-full bg-transparent pointer-events-auto"
+           onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+           onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }} />
     </div>
   );
 }
