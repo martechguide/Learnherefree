@@ -45,14 +45,23 @@ export const defaultAdConfigs: AdConfig[] = [
     enabled: true
   },
 
-  // Adsterra Configurations
+  // Adsterra Video Configurations
   {
     id: 'adsterra-video-preroll',
     type: 'adsterra',
     format: 'video',
-    placement: 'between-videos',
+    placement: 'pre-roll',
     vastTag: 'https://www.videosprofitnetwork.com/watch.xml?key=YOUR_KEY&w=640&h=360&cb=[CACHE_BUSTER]&url=[PAGE_URL]',
     enabled: true,
+    dimensions: { width: 640, height: 360 }
+  },
+  {
+    id: 'propellerads-video',
+    type: 'propellerads',
+    format: 'video',
+    placement: 'pre-roll',
+    vastTag: 'https://nep.propellerads.com/ag/tags?key=YOUR_PROPELLER_KEY&w=640&h=360',
+    enabled: false,
     dimensions: { width: 640, height: 360 }
   },
   {

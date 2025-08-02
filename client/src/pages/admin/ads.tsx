@@ -18,6 +18,7 @@ export default function AdminAds() {
   const adsByType = {
     adsense: configs.filter(ad => ad.type === 'adsense'),
     adsterra: configs.filter(ad => ad.type === 'adsterra'),
+    propellerads: configs.filter(ad => ad.type === 'propellerads'),
     promotional: configs.filter(ad => ad.type === 'promotional')
   };
 
@@ -261,6 +262,82 @@ export default function AdminAds() {
                             className="bg-green-600 hover:bg-green-700"
                           >
                             Save Adsterra Code
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* PropellerAds */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <div className="w-4 h-4 bg-orange-500 rounded"></div>
+                <span>PropellerAds Network</span>
+                <Badge variant="outline">Video Ads</Badge>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {adsByType.propellerads.map(ad => (
+                  <div key={ad.id} className="space-y-4">
+                    <div className="flex items-center justify-between p-4 border rounded-lg">
+                      <div className="flex items-center space-x-4">
+                        <Switch
+                          checked={ad.enabled}
+                          onCheckedChange={() => toggleAd(ad.id)}
+                        />
+                        <div>
+                          <h4 className="font-medium">{ad.format.charAt(0).toUpperCase() + ad.format.slice(1)} Ad</h4>
+                          <p className="text-sm text-gray-600">{ad.placement}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Badge variant={ad.enabled ? "default" : "secondary"}>
+                          {ad.enabled ? "Active" : "Inactive"}
+                        </Badge>
+                        <Button 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => setSelectedAd(selectedAd === ad.id ? null : ad.id)}
+                        >
+                          <Settings className="h-4 w-4 mr-1" />
+                          {selectedAd === ad.id ? 'Close' : 'Edit Code'}
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    {selectedAd === ad.id && (
+                      <div className="ml-4 p-6 bg-orange-50 rounded-lg border-l-4 border-orange-500 space-y-4">
+                        <h5 className="font-semibold text-orange-900">🎬 PropellerAds Video Setup</h5>
+                        <div className="space-y-3">
+                          <Label htmlFor={`vastTag-${ad.id}`} className="text-orange-800">
+                            PropellerAds VAST Tag URL (Replace YOUR_PROPELLER_KEY)
+                          </Label>
+                          <Input
+                            id={`vastTag-${ad.id}`}
+                            value={ad.vastTag || ''}
+                            onChange={(e) => handleUpdateAd(ad.id, 'vastTag', e.target.value)}
+                            className="font-mono text-sm"
+                            placeholder="https://nep.propellerads.com/ag/tags?key=YOUR_PROPELLER_KEY&w=640&h=360"
+                          />
+                          <div className="text-sm text-orange-700 bg-orange-100 p-3 rounded">
+                            🎬 <strong>PropellerAds Video Ads (Best for Educational Content!):</strong><br/>
+                            1. Sign up at propellerads.com<br/>
+                            2. Go to Websites → Add Website → Video Ads<br/>
+                            3. Copy the VAST tag URL<br/>
+                            4. High-quality video ads perfect for education<br/>
+                            5. Better rates than many other networks!
+                          </div>
+                          <Button 
+                            onClick={() => setSelectedAd(null)} 
+                            className="bg-orange-600 hover:bg-orange-700"
+                          >
+                            Save PropellerAds Code
                           </Button>
                         </div>
                       </div>
