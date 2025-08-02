@@ -226,6 +226,7 @@
 .youtube-logo-blocker {
   position: relative;
   overflow: hidden;
+  z-index: 51 !important;
 }
 
 .youtube-logo-blocker::before {
@@ -237,6 +238,7 @@
   height: 100%;
   background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
   transition: left 0.5s ease;
+  z-index: 52;
 }
 
 .youtube-logo-blocker:hover::before {

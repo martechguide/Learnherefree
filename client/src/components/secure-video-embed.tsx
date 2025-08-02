@@ -237,7 +237,7 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
           
           {/* Interactive blocking area for bottom-left YouTube branding - extended length */}
           <div 
-            className="youtube-logo-blocker absolute bottom-1 left-1 w-36 h-8 sm:bottom-2 sm:left-2 sm:w-48 md:w-56 sm:h-10 md:h-12 bg-black rounded z-20 pointer-events-auto transition-all duration-200 cursor-pointer" 
+            className="youtube-logo-blocker absolute bottom-0 left-0 w-36 h-8 sm:bottom-1 sm:left-1 sm:w-48 md:w-56 sm:h-10 md:h-12 bg-black rounded z-50 pointer-events-auto transition-all duration-200 cursor-pointer" 
             onClick={(e) => { 
               e.preventDefault(); 
               e.stopPropagation(); 
