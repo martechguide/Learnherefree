@@ -8,87 +8,65 @@ export default function YouTubeProtectionOverlay({ containerRef }: YouTubeProtec
   const overlayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const preventAllInteractions = (e: Event) => {
+    const preventCopyOperations = (e: ClipboardEvent) => {
       e.preventDefault();
       e.stopPropagation();
-      e.stopImmediatePropagation();
       return false;
     };
 
     const preventKeyboardShortcuts = (e: KeyboardEvent) => {
-      // Block all copy, link sharing, and developer shortcuts
+      // Only block copy-related shortcuts, not all interactions
       if (
-        e.key === 'F12' || e.key === 'F11' ||
-        (e.ctrlKey && ['c', 'C', 'u', 'U', 'i', 'I', 'j', 'J', 'shift', 'Shift'].includes(e.key)) ||
-        (e.metaKey && ['c', 'C', 'u', 'U', 'i', 'I', 'j', 'J'].includes(e.key)) ||
-        (e.ctrlKey && e.shiftKey) ||
-        (e.metaKey && e.shiftKey)
+        (e.ctrlKey && (e.key === 'c' || e.key === 'C')) ||
+        (e.metaKey && (e.key === 'c' || e.key === 'C'))
       ) {
         e.preventDefault();
         e.stopPropagation();
-        e.stopImmediatePropagation();
         return false;
       }
     };
 
-    const overlay = overlayRef.current;
-    const container = containerRef.current;
+    const preventContextMenu = (e: MouseEvent) => {
+      e.preventDefault();
+      return false;
+    };
 
-    if (overlay && container) {
-      // Add comprehensive event blocking
-      const events = [
-        'click', 'dblclick', 'mousedown', 'mouseup', 'mousemove',
-        'contextmenu', 'selectstart', 'dragstart', 'drag', 'dragend',
-        'copy', 'cut', 'paste', 'keydown', 'keyup', 'keypress'
-      ];
+    // Only add targeted event blocking, not comprehensive blocking
+    document.addEventListener('copy', preventCopyOperations, true);
+    document.addEventListener('cut', preventCopyOperations, true);
+    document.addEventListener('keydown', preventKeyboardShortcuts, true);
+    document.addEventListener('contextmenu', preventContextMenu, true);
 
-      events.forEach(eventType => {
-        overlay.addEventListener(eventType, preventAllInteractions, true);
-        container.addEventListener(eventType, preventAllInteractions, true);
-      });
-
-      // Global keyboard protection
-      document.addEventListener('keydown', preventKeyboardShortcuts, true);
-      document.addEventListener('copy', preventAllInteractions, true);
-      document.addEventListener('cut', preventAllInteractions, true);
-
-      return () => {
-        events.forEach(eventType => {
-          overlay.removeEventListener(eventType, preventAllInteractions, true);
-          container.removeEventListener(eventType, preventAllInteractions, true);
-        });
-        document.removeEventListener('keydown', preventKeyboardShortcuts, true);
-        document.removeEventListener('copy', preventAllInteractions, true);
-        document.removeEventListener('cut', preventAllInteractions, true);
-      };
-    }
+    return () => {
+      document.removeEventListener('copy', preventCopyOperations, true);
+      document.removeEventListener('cut', preventCopyOperations, true);
+      document.removeEventListener('keydown', preventKeyboardShortcuts, true);
+      document.removeEventListener('contextmenu', preventContextMenu, true);
+    };
   }, [containerRef]);
 
   return (
     <div
       ref={overlayRef}
-      className="absolute inset-0 pointer-events-auto"
-      style={{ zIndex: 10000 }}
+      className="absolute inset-0 pointer-events-none"
+      style={{ zIndex: 100 }}
     >
-      {/* Complete coverage overlays */}
-      <div className="absolute inset-0 bg-transparent pointer-events-auto" />
+      {/* Targeted overlays - only block specific areas, not the entire video */}
       
-      {/* Specific area overlays */}
-      <div className="absolute top-0 right-0 w-full h-48 bg-transparent pointer-events-auto" />
-      <div className="absolute top-0 right-0 w-80 h-full bg-transparent pointer-events-auto" />
+      {/* Top right corner where copy link appears */}
+      <div className="absolute top-0 right-0 w-16 h-16 bg-transparent pointer-events-auto" />
       
-      {/* Visual notification blocker */}
+      {/* Specific copy link notification blocker - positioned at top center */}
       <div 
-        className="absolute top-24 right-12 w-72 h-20 bg-black bg-opacity-95 rounded-lg border-2 border-white border-opacity-20 backdrop-blur-md flex items-center justify-center text-white text-sm font-semibold pointer-events-auto"
-        style={{ zIndex: 10001 }}
+        className="absolute top-2 left-1/2 transform -translate-x-1/2 w-40 h-12 bg-black bg-opacity-95 rounded-lg border border-white border-opacity-20 backdrop-blur-md flex items-center justify-center text-white text-xs font-medium pointer-events-auto"
+        style={{ zIndex: 1000 }}
       >
-        🔒 PROTECTED EDUCATIONAL CONTENT
+        🔒 Content Protected
       </div>
       
-      {/* Additional coverage for mobile */}
-      <div className="absolute top-20 right-4 w-64 h-24 bg-black bg-opacity-90 rounded-lg flex items-center justify-center text-white text-xs pointer-events-auto" style={{ zIndex: 10001 }}>
-        Content Security Active
-      </div>
+      {/* Bottom overlays to hide YouTube branding */}
+      <div className="absolute bottom-2 left-2 w-32 h-10 bg-black bg-opacity-90 rounded pointer-events-auto" />
+      <div className="absolute bottom-2 right-2 w-24 h-10 bg-black bg-opacity-90 rounded pointer-events-auto" />
     </div>
   );
 }

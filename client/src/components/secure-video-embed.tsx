@@ -96,30 +96,11 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
       }
     };
 
-    // Block all selection and copy operations
-    const handleSelectStart = (e: Event) => {
-      e.preventDefault();
-      return false;
-    };
-
-    const handleCopy = (e: ClipboardEvent) => {
-      e.preventDefault();
-      return false;
-    };
-
     const container = containerRef.current;
     if (container) {
       container.addEventListener('contextmenu', handleContextMenu);
       container.addEventListener('keydown', handleKeyDown);
-      container.addEventListener('selectstart', handleSelectStart);
-      container.addEventListener('copy', handleCopy);
-      container.addEventListener('cut', handleCopy);
     }
-
-    // Also add global event listeners to prevent copy operations
-    document.addEventListener('copy', handleCopy);
-    document.addEventListener('cut', handleCopy);
-    document.addEventListener('selectstart', handleSelectStart);
 
     // Simulate progress tracking
     intervalRef.current = setInterval(() => {
@@ -134,15 +115,7 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
       if (container) {
         container.removeEventListener('contextmenu', handleContextMenu);
         container.removeEventListener('keydown', handleKeyDown);
-        container.removeEventListener('selectstart', handleSelectStart);
-        container.removeEventListener('copy', handleCopy);
-        container.removeEventListener('cut', handleCopy);
       }
-
-      // Remove global listeners
-      document.removeEventListener('copy', handleCopy);
-      document.removeEventListener('cut', handleCopy);
-      document.removeEventListener('selectstart', handleSelectStart);
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
       }
@@ -232,13 +205,8 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
             onClick={handleIframeClick}
           />
           
-          {/* Comprehensive YouTube Protection System */}
+          {/* YouTube Protection System - allows video to play while blocking copy functionality */}
           <YouTubeProtectionOverlay containerRef={containerRef} />
-
-          {/* Additional visual overlays to hide branding */}
-          <div className="absolute bottom-2 left-2 w-36 h-12 bg-black bg-opacity-90 rounded z-15 pointer-events-none" />
-          <div className="absolute bottom-2 right-2 w-28 h-12 bg-black bg-opacity-90 rounded z-15 pointer-events-none" />
-          <div className="absolute top-2 right-2 w-20 h-8 bg-black bg-opacity-80 rounded z-15 pointer-events-none" />
         </>
       )}
     </div>
