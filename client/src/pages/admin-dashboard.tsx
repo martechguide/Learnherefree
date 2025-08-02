@@ -26,7 +26,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft } from "lucide-react";
 import AdminAds from "./admin/ads";
 import BrandPromotions from "./admin/brand-promotions";
-import type { Batch, Subject, Video as VideoType, AdSettings, InsertBatch, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
+import type { Batch, Course, Subject, Video as VideoType, AdSettings, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 
 export default function AdminDashboard() {
@@ -34,17 +34,21 @@ export default function AdminDashboard() {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("batches");
   const [selectedBatch, setSelectedBatch] = useState<Batch | null>(null);
+  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [selectedSubject, setSelectedSubject] = useState<Subject | null>(null);
   
   // Dialog states
   const [isCreateBatchDialogOpen, setIsCreateBatchDialogOpen] = useState(false);
   const [isEditBatchDialogOpen, setIsEditBatchDialogOpen] = useState(false);
+  const [isCreateCourseDialogOpen, setIsCreateCourseDialogOpen] = useState(false);
+  const [isEditCourseDialogOpen, setIsEditCourseDialogOpen] = useState(false);
   const [isCreateSubjectDialogOpen, setIsCreateSubjectDialogOpen] = useState(false);
   const [isCreateVideoDialogOpen, setIsCreateVideoDialogOpen] = useState(false);
   const [isCreatePlatformVideoDialogOpen, setIsCreatePlatformVideoDialogOpen] = useState(false);
   
   // Form states
   const [editingBatch, setEditingBatch] = useState<Batch | null>(null);
+  const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [editingSubject, setEditingSubject] = useState<Subject | null>(null);
   const [editingVideo, setEditingVideo] = useState<VideoType | null>(null);
   const [isEditSubjectDialogOpen, setIsEditSubjectDialogOpen] = useState(false);
@@ -56,6 +60,14 @@ export default function AdminDashboard() {
     thumbnailUrl: "",
     isActive: true
   });
+  const [courseForm, setCourseForm] = useState({
+    name: "",
+    description: "",
+    thumbnailUrl: "",
+    orderIndex: 0,
+    isActive: true
+  });
+  
   const [subjectForm, setSubjectForm] = useState({
     name: "",
     description: "",
@@ -84,9 +96,14 @@ export default function AdminDashboard() {
     queryKey: ["/api/batches"],
   });
 
-  const { data: subjects = [], isLoading: subjectsLoading } = useQuery<Subject[]>({
-    queryKey: ["/api/batches", selectedBatch?.id, "subjects"],
+  const { data: courses = [], isLoading: coursesLoading } = useQuery<Course[]>({
+    queryKey: ["/api/batches", selectedBatch?.id, "courses"],
     enabled: !!selectedBatch?.id,
+  });
+
+  const { data: subjects = [], isLoading: subjectsLoading } = useQuery<Subject[]>({
+    queryKey: ["/api/courses", selectedCourse?.id, "subjects"],
+    enabled: !!selectedCourse?.id,
   });
 
   const { data: videos = [], isLoading: videosLoading } = useQuery<VideoType[]>({
@@ -201,13 +218,112 @@ export default function AdminDashboard() {
     },
   });
 
+  // Course mutations
+  const createCourseMutation = useMutation({
+    mutationFn: async (courseData: InsertCourse) => {
+      await apiRequest("POST", `/api/batches/${selectedBatch?.id}/courses`, courseData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/batches", selectedBatch?.id, "courses"] });
+      setIsCreateCourseDialogOpen(false);
+      setCourseForm({ name: "", description: "", thumbnailUrl: "", orderIndex: 0, isActive: true });
+      toast({
+        title: "Success",
+        description: "Course created successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to create course",
+          variant: "destructive",
+        });
+      }
+    },
+  });
+
+  const updateCourseMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: Partial<InsertCourse> }) => {
+      await apiRequest("PATCH", `/api/courses/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/batches", selectedBatch?.id, "courses"] });
+      setIsEditCourseDialogOpen(false);
+      setEditingCourse(null);
+      setCourseForm({ name: "", description: "", thumbnailUrl: "", orderIndex: 0, isActive: true });
+      toast({
+        title: "Success",
+        description: "Course updated successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to update course",
+          variant: "destructive",
+        });
+      }
+    },
+  });
+
+  const deleteCourseMutation = useMutation({
+    mutationFn: async (courseId: string) => {
+      await apiRequest("DELETE", `/api/courses/${courseId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/batches", selectedBatch?.id, "courses"] });
+      toast({
+        title: "Success",
+        description: "Course deleted successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to delete course",
+          variant: "destructive",
+        });
+      }
+    },
+  });
+
   // Subject mutations
   const createSubjectMutation = useMutation({
     mutationFn: async (subjectData: InsertSubject) => {
-      await apiRequest("POST", `/api/batches/${selectedBatch?.id}/subjects`, subjectData);
+      await apiRequest("POST", `/api/courses/${selectedCourse?.id}/subjects`, subjectData);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/batches", selectedBatch?.id, "subjects"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/courses", selectedCourse?.id, "subjects"] });
       setIsCreateSubjectDialogOpen(false);
       setSubjectForm({ name: "", description: "", orderIndex: 0 });
       toast({
@@ -241,7 +357,7 @@ export default function AdminDashboard() {
       await apiRequest("PATCH", `/api/subjects/${id}`, data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/batches", selectedBatch?.id, "subjects"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/courses", selectedCourse?.id, "subjects"] });
       setIsEditSubjectDialogOpen(false);
       setEditingSubject(null);
       setSubjectForm({ name: "", description: "", orderIndex: 0 });
@@ -275,7 +391,7 @@ export default function AdminDashboard() {
       await apiRequest("DELETE", `/api/subjects/${subjectId}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/batches", selectedBatch?.id, "subjects"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/courses", selectedCourse?.id, "subjects"] });
       toast({
         title: "Success",
         description: "Subject deleted successfully",
@@ -619,6 +735,47 @@ export default function AdminDashboard() {
     }
   };
 
+  // Course handler functions
+  const handleCreateCourse = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!courseForm.name.trim()) {
+      toast({
+        title: "Error",
+        description: "Course name is required",
+        variant: "destructive",
+      });
+      return;
+    }
+    createCourseMutation.mutate({
+      ...courseForm,
+      batchId: selectedBatch!.id
+    });
+  };
+
+  const handleEditCourse = (course: Course) => {
+    setEditingCourse(course);
+    setCourseForm({
+      name: course.name,
+      description: course.description || "",
+      thumbnailUrl: course.thumbnailUrl || "",
+      orderIndex: course.orderIndex,
+      isActive: course.isActive
+    });
+    setIsEditCourseDialogOpen(true);
+  };
+
+  const handleUpdateCourse = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingCourse) return;
+    updateCourseMutation.mutate({ id: editingCourse.id, data: courseForm });
+  };
+
+  const handleDeleteCourse = (courseId: string) => {
+    if (confirm("Are you sure you want to delete this course? This will also delete all subjects and videos in this course.")) {
+      deleteCourseMutation.mutate(courseId);
+    }
+  };
+
   const handleCreateSubject = () => {
     if (!subjectForm.name.trim()) {
       toast({
@@ -632,7 +789,8 @@ export default function AdminDashboard() {
     createSubjectMutation.mutate({
       name: subjectForm.name,
       description: subjectForm.description || null,
-      batchId: selectedBatch!.id,
+      batchId: selectedCourse?.batchId || selectedBatch!.id,
+      courseId: selectedCourse?.id || null,
       orderIndex: subjectForm.orderIndex,
     });
   };
@@ -782,7 +940,7 @@ export default function AdminDashboard() {
               <div className="flex items-center gap-2 mb-6 text-sm text-gray-600">
                 <button 
                   className={`hover:text-blue-600 ${!selectedBatch ? 'font-semibold text-gray-900' : ''}`}
-                  onClick={() => { setSelectedBatch(null); setSelectedSubject(null); }}
+                  onClick={() => { setSelectedBatch(null); setSelectedCourse(null); setSelectedSubject(null); }}
                 >
                   Batches
                 </button>
@@ -790,10 +948,21 @@ export default function AdminDashboard() {
                   <>
                     <span>/</span>
                     <button 
+                      className={`hover:text-blue-600 ${!selectedCourse ? 'font-semibold text-gray-900' : ''}`}
+                      onClick={() => { setSelectedCourse(null); setSelectedSubject(null); }}
+                    >
+                      {selectedBatch.name}
+                    </button>
+                  </>
+                )}
+                {selectedCourse && (
+                  <>
+                    <span>/</span>
+                    <button 
                       className={`hover:text-blue-600 ${!selectedSubject ? 'font-semibold text-gray-900' : ''}`}
                       onClick={() => setSelectedSubject(null)}
                     >
-                      {selectedBatch.name}
+                      {selectedCourse.name}
                     </button>
                   </>
                 )}
@@ -1020,8 +1189,8 @@ export default function AdminDashboard() {
                     </div>
                   )}
                 </div>
-              ) : !selectedSubject ? (
-                // Subject list view
+              ) : !selectedCourse ? (
+                // Course list view
                 <div>
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center gap-3">
@@ -1034,7 +1203,214 @@ export default function AdminDashboard() {
                         Back
                       </Button>
                       <h3 className="text-lg font-semibold text-gray-900">
-                        Subjects in {selectedBatch.name}
+                        Courses in {selectedBatch.name}
+                      </h3>
+                    </div>
+                    <div className="flex space-x-2">
+                      <Dialog open={isCreateCourseDialogOpen} onOpenChange={setIsCreateCourseDialogOpen}>
+                        <DialogTrigger asChild>
+                          <Button className="bg-primary hover:bg-blue-700">
+                            <Plus className="h-4 w-4 mr-2" />
+                            Create Course
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-[425px]">
+                          <DialogHeader>
+                            <DialogTitle>Create New Course</DialogTitle>
+                            <DialogDescription>
+                              Create a new course folder within {selectedBatch.name}.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <form onSubmit={handleCreateCourse}>
+                            <div className="grid gap-4 py-4">
+                              <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="course-name" className="text-right">
+                                  Name
+                                </Label>
+                                <Input
+                                  id="course-name"
+                                  value={courseForm.name}
+                                  onChange={(e) => setCourseForm({ ...courseForm, name: e.target.value })}
+                                  className="col-span-3"
+                                  placeholder="e.g., Advanced Mathematics"
+                                  required
+                                />
+                              </div>
+                              <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="course-description" className="text-right">
+                                  Description
+                                </Label>
+                                <Textarea
+                                  id="course-description"
+                                  value={courseForm.description}
+                                  onChange={(e) => setCourseForm({ ...courseForm, description: e.target.value })}
+                                  className="col-span-3"
+                                  placeholder="Brief description of the course..."
+                                />
+                              </div>
+                              <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="course-thumbnail" className="text-right">
+                                  Thumbnail URL
+                                </Label>
+                                <Input
+                                  id="course-thumbnail"
+                                  value={courseForm.thumbnailUrl}
+                                  onChange={(e) => setCourseForm({ ...courseForm, thumbnailUrl: e.target.value })}
+                                  className="col-span-3"
+                                  placeholder="https://example.com/image.jpg"
+                                />
+                              </div>
+                              <div className="grid grid-cols-4 items-center gap-4">
+                                <Label htmlFor="course-order" className="text-right">
+                                  Order
+                                </Label>
+                                <Input
+                                  id="course-order"
+                                  type="number"
+                                  value={courseForm.orderIndex}
+                                  onChange={(e) => setCourseForm({ ...courseForm, orderIndex: parseInt(e.target.value) || 0 })}
+                                  className="col-span-3"
+                                  placeholder="0"
+                                />
+                              </div>
+                            </div>
+                            <DialogFooter>
+                              <Button 
+                                type="submit" 
+                                disabled={createCourseMutation.isPending}
+                              >
+                                {createCourseMutation.isPending ? "Creating..." : "Create Course"}
+                              </Button>
+                            </DialogFooter>
+                          </form>
+                        </DialogContent>
+                      </Dialog>
+                    </div>
+                  </div>
+                  
+                  {coursesLoading ? (
+                    <div className="grid gap-4">
+                      {[...Array(3)].map((_, i) => (
+                        <Card key={i} className="border border-gray-200">
+                          <CardContent className="p-6">
+                            <div className="flex justify-between items-start">
+                              <div className="flex-1">
+                                <Skeleton className="h-6 w-48 mb-2" />
+                                <Skeleton className="h-4 w-64 mb-4" />
+                              </div>
+                              <div className="flex space-x-2">
+                                <Skeleton className="h-8 w-16" />
+                                <Skeleton className="h-8 w-16" />
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="grid gap-4">
+                      {courses.map((course: Course) => (
+                        <Card key={course.id} className="border border-gray-200 hover:shadow-md transition-shadow cursor-pointer">
+                          <CardContent className="p-6">
+                            <div className="flex justify-between items-start">
+                              <div className="flex space-x-4 flex-1">
+                                {course.thumbnailUrl && (
+                                  <div className="flex-shrink-0">
+                                    <img 
+                                      src={course.thumbnailUrl} 
+                                      alt={course.name}
+                                      className="w-20 h-20 object-cover rounded-lg border border-gray-200"
+                                      onError={(e) => {
+                                        e.currentTarget.style.display = 'none';
+                                      }}
+                                    />
+                                  </div>
+                                )}
+                                <div 
+                                  className="flex-1 cursor-pointer"
+                                  onClick={() => setSelectedCourse(course)}
+                                >
+                                  <div className="flex items-center space-x-2 mb-2">
+                                    <FolderOpen className="h-5 w-5 text-purple-600" />
+                                    <h4 className="text-lg font-medium text-gray-900">{course.name}</h4>
+                                  </div>
+                                  {course.description && (
+                                    <p className="text-gray-600 text-sm mb-3">{course.description}</p>
+                                  )}
+                                  <div className="flex items-center space-x-2">
+                                    <Badge variant={course.isActive ? "default" : "secondary"}>
+                                      {course.isActive ? "Active" : "Inactive"}
+                                    </Badge>
+                                    <span className="text-sm text-gray-500">
+                                      Order: {course.orderIndex}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="flex space-x-2 flex-wrap gap-2">
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedCourse(course);
+                                  }}
+                                >
+                                  <FolderOpen className="h-4 w-4 mr-1" />
+                                  View
+                                </Button>
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleEditCourse(course);
+                                  }}
+                                >
+                                  <Edit2 className="h-4 w-4 mr-1" />
+                                  Edit
+                                </Button>
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm" 
+                                  className="text-red-600 hover:text-red-700"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteCourse(course.id);
+                                  }}
+                                >
+                                  <Trash2 className="h-4 w-4 mr-1" />
+                                  Delete
+                                </Button>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                      {courses.length === 0 && (
+                        <div className="text-center py-8 text-gray-500">
+                          <FolderOpen className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                          <p>No courses found. Create the first course to get started.</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ) : !selectedSubject ? (
+                // Subject list view
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center gap-3">
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => setSelectedCourse(null)}
+                      >
+                        <ArrowLeft className="h-4 w-4 mr-1" />
+                        Back
+                      </Button>
+                      <h3 className="text-lg font-semibold text-gray-900">
+                        Subjects in {selectedCourse.name}
                       </h3>
                     </div>
                     <div className="flex space-x-2">
@@ -1049,7 +1425,7 @@ export default function AdminDashboard() {
                         <DialogHeader>
                           <DialogTitle>Create New Subject</DialogTitle>
                           <DialogDescription>
-                            Create a new subject folder within {selectedBatch.name}.
+                            Create a new subject folder within {selectedCourse.name}.
                           </DialogDescription>
                         </DialogHeader>
                         <div className="grid gap-4 py-4">
@@ -1740,6 +2116,90 @@ export default function AdminDashboard() {
                       {updateVideoMutation.isPending ? "Updating..." : "Update Video"}
                     </Button>
                   </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
+              {/* Edit Course Dialog */}
+              <Dialog open={isEditCourseDialogOpen} onOpenChange={setIsEditCourseDialogOpen}>
+                <DialogContent className="sm:max-w-[425px]">
+                  <DialogHeader>
+                    <DialogTitle>Edit Course</DialogTitle>
+                    <DialogDescription>
+                      Update the course information.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <form onSubmit={handleUpdateCourse}>
+                    <div className="grid gap-4 py-4">
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="edit-course-name" className="text-right">
+                          Name
+                        </Label>
+                        <Input
+                          id="edit-course-name"
+                          value={courseForm.name}
+                          onChange={(e) => setCourseForm({ ...courseForm, name: e.target.value })}
+                          className="col-span-3"
+                          placeholder="e.g., Advanced Mathematics"
+                          required
+                        />
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="edit-course-description" className="text-right">
+                          Description
+                        </Label>
+                        <Textarea
+                          id="edit-course-description"
+                          value={courseForm.description}
+                          onChange={(e) => setCourseForm({ ...courseForm, description: e.target.value })}
+                          className="col-span-3"
+                          placeholder="Brief description of the course..."
+                        />
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="edit-course-thumbnail" className="text-right">
+                          Thumbnail URL
+                        </Label>
+                        <Input
+                          id="edit-course-thumbnail"
+                          value={courseForm.thumbnailUrl}
+                          onChange={(e) => setCourseForm({ ...courseForm, thumbnailUrl: e.target.value })}
+                          className="col-span-3"
+                          placeholder="https://example.com/image.jpg"
+                        />
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="edit-course-order" className="text-right">
+                          Order
+                        </Label>
+                        <Input
+                          id="edit-course-order"
+                          type="number"
+                          value={courseForm.orderIndex}
+                          onChange={(e) => setCourseForm({ ...courseForm, orderIndex: parseInt(e.target.value) || 0 })}
+                          className="col-span-3"
+                          placeholder="0"
+                        />
+                      </div>
+                      <div className="grid grid-cols-4 items-center gap-4">
+                        <Label htmlFor="edit-course-active" className="text-right">
+                          Active
+                        </Label>
+                        <Switch
+                          id="edit-course-active"
+                          checked={courseForm.isActive}
+                          onCheckedChange={(checked) => setCourseForm({ ...courseForm, isActive: checked })}
+                        />
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <Button 
+                        type="submit" 
+                        disabled={updateCourseMutation.isPending}
+                      >
+                        {updateCourseMutation.isPending ? "Updating..." : "Update Course"}
+                      </Button>
+                    </DialogFooter>
+                  </form>
                 </DialogContent>
               </Dialog>
             </TabsContent>

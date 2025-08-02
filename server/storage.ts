@@ -1,6 +1,7 @@
 import {
   users,
   batches,
+  courses,
   subjects,
   videos,
   multiPlatformVideos,
@@ -13,6 +14,7 @@ import {
   type User,
   type UpsertUser,
   type Batch,
+  type Course,
   type Subject,
   type Video,
   type MultiPlatformVideo,
@@ -23,6 +25,7 @@ import {
   type BrandAdPlacement,
   type BrandPromotionAnalytics,
   type InsertBatch,
+  type InsertCourse,
   type InsertSubject,
   type InsertVideo,
   type InsertMultiPlatformVideo,
@@ -54,7 +57,15 @@ export interface IStorage {
   updateBatch(id: string, batch: Partial<InsertBatch>): Promise<Batch>;
   deleteBatch(id: string): Promise<void>;
   
+  // Course operations
+  getCoursesByBatch(batchId: string): Promise<Course[]>;
+  getCourse(id: string): Promise<Course | undefined>;
+  createCourse(course: InsertCourse): Promise<Course>;
+  updateCourse(id: string, course: Partial<InsertCourse>): Promise<Course>;
+  deleteCourse(id: string): Promise<void>;
+  
   // Subject operations
+  getSubjectsByCourse(courseId: string): Promise<Subject[]>;
   getSubjectsByBatch(batchId: string): Promise<Subject[]>;
   getSubject(id: string): Promise<Subject | undefined>;
   createSubject(subject: InsertSubject): Promise<Subject>;
@@ -180,7 +191,48 @@ export class DatabaseStorage implements IStorage {
       .where(eq(batches.id, id));
   }
 
+  // Course operations
+  async getCoursesByBatch(batchId: string): Promise<Course[]> {
+    return await db
+      .select()
+      .from(courses)
+      .where(eq(courses.batchId, batchId))
+      .orderBy(courses.orderIndex);
+  }
+
+  async getCourse(id: string): Promise<Course | undefined> {
+    const [course] = await db.select().from(courses).where(eq(courses.id, id));
+    return course;
+  }
+
+  async createCourse(courseData: InsertCourse): Promise<Course> {
+    const [course] = await db.insert(courses).values(courseData).returning();
+    return course;
+  }
+
+  async updateCourse(id: string, courseData: Partial<InsertCourse>): Promise<Course> {
+    const [course] = await db
+      .update(courses)
+      .set({ ...courseData, updatedAt: new Date() })
+      .where(eq(courses.id, id))
+      .returning();
+    return course;
+  }
+
+  async deleteCourse(id: string): Promise<void> {
+    await db.update(courses)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(courses.id, id));
+  }
+
   // Subject operations
+  async getSubjectsByCourse(courseId: string): Promise<Subject[]> {
+    return await db
+      .select()
+      .from(subjects)
+      .where(eq(subjects.courseId, courseId))
+      .orderBy(subjects.orderIndex);
+  }
   async getSubjectsByBatch(batchId: string): Promise<Subject[]> {
     return await db
       .select()

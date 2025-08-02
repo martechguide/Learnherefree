@@ -55,10 +55,24 @@ export const batches = pgTable("batches", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Subjects within batches (e.g., "Mathematics", "Physics")
+// Courses within batches (e.g., "JEE Main", "NEET Preparation")
+export const courses = pgTable("courses", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  batchId: varchar("batch_id").notNull().references(() => batches.id, { onDelete: "cascade" }),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  thumbnailUrl: varchar("thumbnail_url"),
+  orderIndex: integer("order_index").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Subjects within courses (e.g., "Mathematics", "Physics")
 export const subjects = pgTable("subjects", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   batchId: varchar("batch_id").notNull().references(() => batches.id, { onDelete: "cascade" }),
+  courseId: varchar("course_id").references(() => courses.id, { onDelete: "cascade" }),
   name: varchar("name").notNull(),
   description: text("description"),
   icon: varchar("icon").default("fas fa-book"),
@@ -173,6 +187,15 @@ export const brandPromotionAnalytics = pgTable("brand_promotion_analytics", {
 
 // Relations
 export const batchesRelations = relations(batches, ({ many }) => ({
+  courses: many(courses),
+  subjects: many(subjects),
+}));
+
+export const coursesRelations = relations(courses, ({ one, many }) => ({
+  batch: one(batches, {
+    fields: [courses.batchId],
+    references: [batches.id],
+  }),
   subjects: many(subjects),
 }));
 
@@ -180,6 +203,10 @@ export const subjectsRelations = relations(subjects, ({ one, many }) => ({
   batch: one(batches, {
     fields: [subjects.batchId],
     references: [batches.id],
+  }),
+  course: one(courses, {
+    fields: [subjects.courseId],
+    references: [courses.id],
   }),
   videos: many(videos),
   multiPlatformVideos: many(multiPlatformVideos),
@@ -245,6 +272,12 @@ export const insertBatchSchema = createInsertSchema(batches).omit({
   updatedAt: true,
 });
 
+export const insertCourseSchema = createInsertSchema(courses).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertSubjectSchema = createInsertSchema(subjects).omit({
   id: true,
   createdAt: true,
@@ -294,6 +327,7 @@ export const insertBrandPromotionAnalyticsSchema = createInsertSchema(brandPromo
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
 export type Batch = typeof batches.$inferSelect;
+export type Course = typeof courses.$inferSelect;
 export type Subject = typeof subjects.$inferSelect;
 export type Video = typeof videos.$inferSelect;
 export type MultiPlatformVideo = typeof multiPlatformVideos.$inferSelect;
@@ -305,6 +339,7 @@ export type BrandAdPlacement = typeof brandAdPlacements.$inferSelect;
 export type BrandPromotionAnalytics = typeof brandPromotionAnalytics.$inferSelect;
 
 export type InsertBatch = z.infer<typeof insertBatchSchema>;
+export type InsertCourse = z.infer<typeof insertCourseSchema>;
 export type InsertSubject = z.infer<typeof insertSubjectSchema>;
 export type InsertVideo = z.infer<typeof insertVideoSchema>;
 export type InsertMultiPlatformVideo = z.infer<typeof insertMultiPlatformVideoSchema>;
