@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, AlertCircle } from "lucide-react";
+import VideoProtectionSystem from "./video-protection-system";
 
 interface VideoEmbedProps {
   videoId: string;
@@ -195,44 +196,8 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
             loading="lazy"
             sandbox="allow-scripts allow-same-origin allow-presentation"
           />
-          {/* Interactive blocking area for top-left YouTube logo and channel info - extended length */}
-          <div 
-            className="youtube-logo-blocker absolute top-2 left-2 w-32 h-8 sm:w-36 sm:h-9 md:w-40 md:h-10 bg-black z-[999] pointer-events-auto transition-all duration-300 cursor-pointer hover:bg-gradient-to-r hover:from-gray-900 hover:to-gray-700 hover:scale-105 hover:shadow-lg"
-            onClick={(e) => { 
-              e.preventDefault(); 
-              e.stopPropagation(); 
-            }}
-            onMouseDown={(e) => { 
-              e.preventDefault(); 
-              e.stopPropagation(); 
-            }}
-            onMouseUp={(e) => { 
-              e.preventDefault(); 
-              e.stopPropagation(); 
-            }}
-            onContextMenu={(e) => { 
-              e.preventDefault(); 
-              e.stopPropagation(); 
-            }}
-            title="Protected YouTube branding area"
-          />
-          
-          {/* Hide bottom video ID area - responsive center positioning */}
-          <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none" />
-          
-          {/* Bottom-right corner YouTube logo blocker - absolute positioning */}
-          <div 
-            className="absolute bottom-0 right-0 w-20 h-12 bg-black z-[999] pointer-events-auto cursor-pointer hover:bg-gray-800 transition-colors duration-300"
-            onClick={(e) => { 
-              e.preventDefault(); 
-              e.stopPropagation(); 
-            }}
-            onContextMenu={(e) => { 
-              e.preventDefault(); 
-              e.stopPropagation(); 
-            }}
-            title="YouTube branding blocked"
-          />
+          {/* Universal Video Protection System - Applied to ALL embeds */}
+          <VideoProtectionSystem />
         </>
       )}
     </div>

@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, Shield } from "lucide-react";
 import YouTubeProtectionOverlay from "./youtube-protection-overlay";
+import VideoProtectionSystem from "./video-protection-system";
 
 interface SecureVideoEmbedProps {
   videoId: string;
@@ -209,50 +210,12 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
           
           {/* Responsive visual patches to hide YouTube branding elements across all devices */}
           
-          {/* Interactive blocking area for top-left YouTube logo and channel info - extended length */}
-          <div 
-            className="youtube-logo-blocker absolute top-1 left-1 w-36 h-8 sm:top-2 sm:left-2 sm:w-48 md:w-56 sm:h-10 md:h-12 bg-black rounded z-20 pointer-events-auto transition-all duration-200 cursor-pointer pl-[0px] pr-[0px] ml-[-25px] mr-[-25px]" 
-            onClick={(e) => { 
-              e.preventDefault(); 
-              e.stopPropagation(); 
-            }}
-            onMouseDown={(e) => { 
-              e.preventDefault(); 
-              e.stopPropagation(); 
-            }}
-            onMouseUp={(e) => { 
-              e.preventDefault(); 
-              e.stopPropagation(); 
-            }}
-            onContextMenu={(e) => { 
-              e.preventDefault(); 
-              e.stopPropagation(); 
-            }}
-            title="Protected YouTube branding area"
-          />
+          {/* Universal Video Protection System - Applied to ALL embeds */}
+          <VideoProtectionSystem />
           
-          {/* Hide top-right copy link area - responsive positioning and sizing */}
+          {/* Additional protection patches for secure video embed */}
           <div className="absolute top-0 right-0 w-20 h-10 sm:w-24 sm:h-12 md:w-32 md:h-16 bg-black z-20 pointer-events-none" />
-          
-          {/* Hide bottom-left YouTube branding - responsive sizing */}
           <div className="absolute bottom-1 left-1 w-24 h-8 sm:bottom-2 sm:left-2 sm:w-28 md:w-36 sm:h-10 md:h-12 bg-black rounded z-20 pointer-events-none" />
-          
-          {/* Hide bottom video ID area - responsive center positioning */}
-          <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none" />
-          
-          {/* Bottom-right corner YouTube logo blocker - absolute positioning */}
-          <div 
-            className="absolute bottom-0 right-0 w-20 h-12 bg-black z-[999] pointer-events-auto cursor-pointer hover:bg-gray-800 transition-colors duration-300"
-            onClick={(e) => { 
-              e.preventDefault(); 
-              e.stopPropagation(); 
-            }}
-            onContextMenu={(e) => { 
-              e.preventDefault(); 
-              e.stopPropagation(); 
-            }}
-            title="YouTube branding blocked"
-          />
         </>
       )}
     </div>

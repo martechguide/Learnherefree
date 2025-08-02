@@ -44,9 +44,11 @@ Preferred communication style: Simple, everyday language.
 ## Content Management
 - **Hierarchical Structure**: Batches → Subjects → Videos
 - **Video Integration**: YouTube video embedding with privacy-enhanced URLs and comprehensive protection system
-- **Video Protection**: Multi-layered security with visual patches, blocking overlays, and copy prevention
-- **Universal Blocking System**: Consistent YouTube branding blocking applied to ALL embedded videos across the platform
+- **Universal Protection System**: Standardized `VideoProtectionSystem` component applied to ALL video embeds automatically
+- **Mandatory Implementation**: Every video embed MUST use `VideoProtectionSystem` for consistent blocking functionality
+- **Standard Positioning**: Fixed positions and sizes across all embeds (top-left, bottom-right, bottom-center blockers)
 - **Interactive Protection**: Hover effects, event blocking, and UI feedback on all protection elements
+- **Future-Proof Design**: All new video components automatically inherit protection when using the universal system
 - **Responsive Design**: Protection patches adapt to mobile, tablet, and desktop viewports with percentage-based positioning
 - **Progress Tracking**: User watch time and completion status tracking
 - **Admin Features**: Admin dashboard for content and user management
