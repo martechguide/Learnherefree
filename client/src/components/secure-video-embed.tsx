@@ -132,19 +132,17 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
     setError("Video could not be loaded. Please check if the YouTube video ID is correct and accessible.");
   };
 
-  // Block iframe navigation attempts
+  // Minimal click handling for essential functionality
   const handleIframeClick = (e: React.MouseEvent) => {
-    // Allow clicks in the center area for play/pause
+    // Only block extreme corners where branding appears
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     
-    // Block clicks in corners and edges where YouTube branding appears
+    // Block only small corner areas
     if (
-      (x < 150 && y > rect.height - 60) || // Bottom left corner
-      (x > rect.width - 150 && y > rect.height - 60) || // Bottom right corner
-      (y < 50) || // Top area
-      (x > rect.width - 100 && y < rect.height / 2) // Right side
+      (x < 50 && y > rect.height - 30) || // Small bottom left corner
+      (x > rect.width - 50 && y > rect.height - 30) // Small bottom right corner
     ) {
       e.preventDefault();
       e.stopPropagation();
@@ -208,27 +206,16 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
           {/* Comprehensive YouTube Protection System */}
           <YouTubeProtectionOverlay containerRef={containerRef} />
           
-          {/* Comprehensive YouTube URL and branding blocking system */}
+          {/* Minimal YouTube branding protection that preserves video functionality */}
           
-          {/* Top patches for YouTube branding */}
-          <div className="absolute top-1 left-1 w-24 h-8 sm:top-2 sm:left-2 sm:w-32 md:w-40 sm:h-10 md:h-12 bg-black rounded z-20 pointer-events-none" />
-          <div className="absolute top-0 right-0 w-20 h-10 sm:w-24 sm:h-12 md:w-32 md:h-16 bg-black z-20 pointer-events-none" />
+          {/* Hide YouTube logo in top-left corner only */}
+          <div className="absolute top-2 left-2 w-20 h-6 sm:w-24 sm:h-8 bg-black rounded z-20 pointer-events-none" />
           
-          {/* Complete bottom overlay to block all YouTube URL exposure */}
-          <div className="absolute bottom-0 left-0 right-0 h-12 sm:h-16 md:h-20 bg-black z-30 pointer-events-none" />
+          {/* Hide bottom-left "Watch on YouTube" button only */}
+          <div className="absolute bottom-2 left-2 w-32 h-8 sm:w-36 sm:h-10 bg-black rounded z-20 pointer-events-none" />
           
-          {/* Additional targeted patches for complete coverage */}
-          <div className="absolute bottom-1 left-1 w-full h-8 sm:h-10 md:h-12 bg-black z-25 pointer-events-none" />
-          
-          {/* Extra security patch for hover areas */}
-          <div className="absolute bottom-0 left-0 right-0 h-16 sm:h-20 md:h-24 bg-transparent z-40 pointer-events-auto"
-               onMouseEnter={(e) => { e.preventDefault(); e.stopPropagation(); }}
-               onMouseOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
-               onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-               onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }} />
-          
-          {/* Ultimate CSS-based bottom URL blocker */}
-          <div className="bottom-url-blocker" />
+          {/* Hide bottom-right YouTube logo only */}
+          <div className="absolute bottom-2 right-2 w-16 h-6 sm:w-20 sm:h-8 bg-black rounded z-20 pointer-events-none" />
         </>
       )}
     </div>
