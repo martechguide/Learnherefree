@@ -74,7 +74,10 @@ export const videos = pgTable("videos", {
   subjectId: varchar("subject_id").notNull().references(() => subjects.id, { onDelete: "cascade" }),
   title: varchar("title").notNull(),
   description: text("description"),
-  youtubeVideoId: varchar("youtube_video_id").notNull(),
+  platform: varchar("platform", { length: 50 }).notNull().default("youtube"), // youtube, vimeo, facebook, dailymotion, twitch, peertube
+  videoUrl: varchar("video_url").notNull(), // universal field for all platforms
+  videoId: varchar("video_id"), // extracted video ID for embedding
+  youtubeVideoId: varchar("youtube_video_id"), // keep for backward compatibility
   duration: integer("duration_seconds"),
   orderIndex: integer("order_index").default(0),
   isActive: boolean("is_active").default(true),
