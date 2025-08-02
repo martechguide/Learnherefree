@@ -210,8 +210,27 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
           
           {/* Responsive visual patches to hide YouTube branding elements across all devices */}
           
-          {/* Hide top-left YouTube logo and channel info - responsive sizing */}
-          <div className="absolute top-1 left-1 w-24 h-8 sm:top-2 sm:left-2 sm:w-32 md:w-40 sm:h-10 md:h-12 bg-black rounded z-20 pointer-events-none" />
+          {/* Interactive blocking area for top-left YouTube logo and channel info - responsive sizing */}
+          <div 
+            className="youtube-logo-blocker absolute top-1 left-1 w-24 h-8 sm:top-2 sm:left-2 sm:w-32 md:w-40 sm:h-10 md:h-12 bg-black rounded z-20 pointer-events-auto transition-all duration-200 cursor-pointer" 
+            onClick={(e) => { 
+              e.preventDefault(); 
+              e.stopPropagation(); 
+            }}
+            onMouseDown={(e) => { 
+              e.preventDefault(); 
+              e.stopPropagation(); 
+            }}
+            onMouseUp={(e) => { 
+              e.preventDefault(); 
+              e.stopPropagation(); 
+            }}
+            onContextMenu={(e) => { 
+              e.preventDefault(); 
+              e.stopPropagation(); 
+            }}
+            title="Protected YouTube branding area"
+          />
           
           {/* Hide top-right copy link area - responsive positioning and sizing */}
           <div className="absolute top-0 right-0 w-20 h-10 sm:w-24 sm:h-12 md:w-32 md:h-16 bg-black z-20 pointer-events-none" />

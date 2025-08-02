@@ -222,6 +222,38 @@
   border-radius: 8px;
 }
 
+/* YouTube logo blocking area hover effects */
+.youtube-logo-blocker {
+  position: relative;
+  overflow: hidden;
+}
+
+.youtube-logo-blocker::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.5s ease;
+}
+
+.youtube-logo-blocker:hover::before {
+  left: 100%;
+}
+
+.youtube-logo-blocker:hover {
+  background: rgba(64, 64, 64, 0.9) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  transform: scale(1.02);
+}
+
+.youtube-logo-blocker:active {
+  transform: scale(0.98);
+  background: rgba(32, 32, 32, 0.95) !important;
+}
+
 /* Disable text selection and context menu on secure videos */
 .secure-video-container * {
   user-select: none !important;
