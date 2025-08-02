@@ -60,8 +60,12 @@ Preferred communication style: Simple, everyday language.
 
 ## Multi-Network Ad Monetization System
 - **Universal Ad Integration**: Comprehensive ad system supporting AdSense, Adsterra, and promotional ads
+- **Promotional Video Ads**: Custom brand partner video advertisements with full video player controls
+- **Pre-roll Video System**: Brand promotional videos play before educational content with 5-second skip functionality  
+- **Interactive Video Controls**: Full video player with play/pause, volume, progress bar, and click-to-website
+- **Brand Partnership Management**: Complete admin dashboard for managing brand video campaigns and analytics
+- **Analytics Tracking**: Detailed tracking for video ad impressions, clicks, completion rates, and user engagement
 - **Pause-Triggered Popup Ads**: Small popup ads appear when users pause videos (2-second delay)
-- **Pre-roll Video Ads**: Video advertisements before educational content with skip functionality
 - **Between-Videos Ads**: Native and banner ads displayed between video lessons
 - **Multi-Placement Support**: Header, sidebar, footer, pause-overlay, between-videos, and native placements
 - **Revenue Optimization**: Multi-network approach maximizes earnings with fast-approval alternatives
