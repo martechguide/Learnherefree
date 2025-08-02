@@ -216,6 +216,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Subject update and delete routes
+  app.patch("/api/subjects/:subjectId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Admin access required" });
+      // }
+
+      const { subjectId } = req.params;
+      const subjectData = insertSubjectSchema.partial().parse(req.body);
+      const subject = await storage.updateSubject(subjectId, subjectData);
+      res.json(subject);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid subject data", errors: error.errors });
+      }
+      console.error("Error updating subject:", error);
+      res.status(500).json({ message: "Failed to update subject" });
+    }
+  });
+
+  app.delete("/api/subjects/:subjectId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Admin access required" });
+      // }
+
+      const { subjectId } = req.params;
+      await storage.deleteSubject(subjectId);
+      res.json({ message: "Subject deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting subject:", error);
+      res.status(500).json({ message: "Failed to delete subject" });
+    }
+  });
+
   // Video routes
   app.get("/api/videos/:videoId", isAuthenticated, async (req: any, res) => {
     try {
@@ -283,6 +326,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       console.error("Error creating video:", error);
       res.status(500).json({ message: "Failed to create video" });
+    }
+  });
+
+  // Video update and delete routes
+  app.patch("/api/videos/:videoId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Admin access required" });
+      // }
+
+      const { videoId } = req.params;
+      const videoData = insertVideoSchema.partial().parse(req.body);
+      const video = await storage.updateVideo(videoId, videoData);
+      res.json(video);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid video data", errors: error.errors });
+      }
+      console.error("Error updating video:", error);
+      res.status(500).json({ message: "Failed to update video" });
+    }
+  });
+
+  app.delete("/api/videos/:videoId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Admin access required" });
+      // }
+
+      const { videoId } = req.params;
+      await storage.deleteVideo(videoId);
+      res.json({ message: "Video deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting video:", error);
+      res.status(500).json({ message: "Failed to delete video" });
     }
   });
 

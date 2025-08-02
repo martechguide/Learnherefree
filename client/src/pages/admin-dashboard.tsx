@@ -24,6 +24,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft } from "lucide-react";
 import type { Batch, Subject, Video as VideoType, AdSettings, InsertBatch, InsertSubject, InsertVideo } from "@shared/schema";
+import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -40,9 +41,15 @@ export default function AdminDashboard() {
   
   // Form states
   const [editingBatch, setEditingBatch] = useState<Batch | null>(null);
+  const [editingSubject, setEditingSubject] = useState<Subject | null>(null);
+  const [editingVideo, setEditingVideo] = useState<VideoType | null>(null);
+  const [isEditSubjectDialogOpen, setIsEditSubjectDialogOpen] = useState(false);
+  const [isEditVideoDialogOpen, setIsEditVideoDialogOpen] = useState(false);
+  
   const [batchForm, setBatchForm] = useState({
     name: "",
     description: "",
+    thumbnailUrl: "",
     isActive: true
   });
   const [subjectForm, setSubjectForm] = useState({
@@ -85,7 +92,7 @@ export default function AdminDashboard() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/batches"] });
       setIsCreateBatchDialogOpen(false);
-      setBatchForm({ name: "", description: "", isActive: true });
+      setBatchForm({ name: "", description: "", thumbnailUrl: "", isActive: true });
       toast({
         title: "Success",
         description: "Batch created successfully",
@@ -119,7 +126,7 @@ export default function AdminDashboard() {
       queryClient.invalidateQueries({ queryKey: ["/api/batches"] });
       setIsEditBatchDialogOpen(false);
       setEditingBatch(null);
-      setBatchForm({ name: "", description: "", isActive: true });
+      setBatchForm({ name: "", description: "", thumbnailUrl: "", isActive: true });
       toast({
         title: "Success",
         description: "Batch updated successfully",
@@ -210,6 +217,72 @@ export default function AdminDashboard() {
     },
   });
 
+  // Subject edit/delete mutations
+  const updateSubjectMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: Partial<InsertSubject> }) => {
+      await apiRequest("PATCH", `/api/subjects/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/batches", selectedBatch?.id, "subjects"] });
+      setIsEditSubjectDialogOpen(false);
+      setEditingSubject(null);
+      setSubjectForm({ name: "", description: "", orderIndex: 0 });
+      toast({
+        title: "Success",
+        description: "Subject updated successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to update subject",
+          variant: "destructive",
+        });
+      }
+    },
+  });
+
+  const deleteSubjectMutation = useMutation({
+    mutationFn: async (subjectId: string) => {
+      await apiRequest("DELETE", `/api/subjects/${subjectId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/batches", selectedBatch?.id, "subjects"] });
+      toast({
+        title: "Success",
+        description: "Subject deleted successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to delete subject",
+          variant: "destructive",
+        });
+      }
+    },
+  });
+
   // Video mutations
   const createVideoMutation = useMutation({
     mutationFn: async (videoData: InsertVideo) => {
@@ -238,6 +311,71 @@ export default function AdminDashboard() {
         toast({
           title: "Error",
           description: "Failed to create video",
+          variant: "destructive",
+        });
+      }
+    },
+  });
+
+  const updateVideoMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: Partial<InsertVideo> }) => {
+      await apiRequest("PATCH", `/api/videos/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/subjects", selectedSubject?.id, "videos"] });
+      setIsEditVideoDialogOpen(false);
+      setEditingVideo(null);
+      setVideoForm({ title: "", description: "", youtubeVideoId: "", duration: 0, orderIndex: 0 });
+      toast({
+        title: "Success",
+        description: "Video updated successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to update video",
+          variant: "destructive",
+        });
+      }
+    },
+  });
+
+  const deleteVideoMutation = useMutation({
+    mutationFn: async (videoId: string) => {
+      await apiRequest("DELETE", `/api/videos/${videoId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/subjects", selectedSubject?.id, "videos"] });
+      toast({
+        title: "Success",
+        description: "Video deleted successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to delete video",
           variant: "destructive",
         });
       }
@@ -290,6 +428,7 @@ export default function AdminDashboard() {
     createBatchMutation.mutate({
       name: batchForm.name,
       description: batchForm.description || null,
+      thumbnailUrl: batchForm.thumbnailUrl || null,
       isActive: batchForm.isActive,
     });
   };
@@ -299,6 +438,7 @@ export default function AdminDashboard() {
     setBatchForm({
       name: batch.name,
       description: batch.description || "",
+      thumbnailUrl: batch.thumbnailUrl || "",
       isActive: batch.isActive,
     });
     setIsEditBatchDialogOpen(true);
@@ -319,9 +459,98 @@ export default function AdminDashboard() {
       data: {
         name: batchForm.name,
         description: batchForm.description || null,
+        thumbnailUrl: batchForm.thumbnailUrl || null,
         isActive: batchForm.isActive,
       },
     });
+  };
+
+  const handleEditSubject = (subject: Subject) => {
+    setEditingSubject(subject);
+    setSubjectForm({
+      name: subject.name,
+      description: subject.description || "",
+      orderIndex: subject.orderIndex || 0,
+    });
+    setIsEditSubjectDialogOpen(true);
+  };
+
+  const handleUpdateSubject = () => {
+    if (!editingSubject || !subjectForm.name.trim()) {
+      toast({
+        title: "Error",
+        description: "Please enter a subject name",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    updateSubjectMutation.mutate({
+      id: editingSubject.id,
+      data: {
+        name: subjectForm.name,
+        description: subjectForm.description || null,
+        orderIndex: subjectForm.orderIndex,
+      },
+    });
+  };
+
+  const handleDeleteSubject = (subjectId: string) => {
+    if (confirm("Are you sure you want to delete this subject? This will also delete all videos in this subject.")) {
+      deleteSubjectMutation.mutate(subjectId);
+    }
+  };
+
+  const handleEditVideo = (video: VideoType) => {
+    setEditingVideo(video);
+    setVideoForm({
+      title: video.title,
+      description: video.description || "",
+      youtubeVideoId: video.youtubeVideoId,
+      duration: video.duration || 0,
+      orderIndex: video.orderIndex || 0,
+    });
+    setIsEditVideoDialogOpen(true);
+  };
+
+  const handleUpdateVideo = () => {
+    if (!editingVideo || !videoForm.title.trim() || !videoForm.youtubeVideoId.trim()) {
+      toast({
+        title: "Error",
+        description: "Please enter video title and YouTube video ID",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Extract video ID from URL if needed
+    const { videoId, isValid } = extractYouTubeVideoId(videoForm.youtubeVideoId);
+    
+    if (!isValid || !videoId) {
+      toast({
+        title: "Invalid YouTube URL",
+        description: "Please enter a valid YouTube URL or video ID",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    updateVideoMutation.mutate({
+      id: editingVideo.id,
+      data: {
+        title: videoForm.title,
+        description: videoForm.description || null,
+        youtubeVideoId: videoId,
+        duration: videoForm.duration || null,
+        orderIndex: videoForm.orderIndex,
+      },
+    });
+  };
+
+  const handleDeleteVideo = (videoId: string) => {
+    if (confirm("Are you sure you want to delete this video?")) {
+      deleteVideoMutation.mutate(videoId);
+    }
   };
 
   const handleDeleteBatch = (batchId: string) => {
@@ -357,11 +586,23 @@ export default function AdminDashboard() {
       });
       return;
     }
+
+    // Extract video ID from URL if needed
+    const { videoId, isValid } = extractYouTubeVideoId(videoForm.youtubeVideoId);
+    
+    if (!isValid || !videoId) {
+      toast({
+        title: "Invalid YouTube URL",
+        description: "Please enter a valid YouTube URL or video ID",
+        variant: "destructive",
+      });
+      return;
+    }
     
     createVideoMutation.mutate({
       title: videoForm.title,
       description: videoForm.description || null,
-      youtubeVideoId: videoForm.youtubeVideoId,
+      youtubeVideoId: videoId,
       duration: videoForm.duration || null,
       subjectId: selectedSubject!.id,
       orderIndex: videoForm.orderIndex,
@@ -408,7 +649,7 @@ export default function AdminDashboard() {
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-2">
                 <Badge variant="secondary">Admin</Badge>
-                <span className="text-sm text-gray-600">{user?.email || 'Admin User'}</span>
+                <span className="text-sm text-gray-600">{(user as any)?.email || 'Admin User'}</span>
               </div>
             </div>
           </div>
@@ -513,6 +754,18 @@ export default function AdminDashboard() {
                             />
                           </div>
                           <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="thumbnailUrl" className="text-right">
+                              Thumbnail URL
+                            </Label>
+                            <Input
+                              id="thumbnailUrl"
+                              value={batchForm.thumbnailUrl}
+                              onChange={(e) => setBatchForm({ ...batchForm, thumbnailUrl: e.target.value })}
+                              className="col-span-3"
+                              placeholder="https://example.com/image.jpg"
+                            />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="isActive" className="text-right">
                               Active
                             </Label>
@@ -565,24 +818,38 @@ export default function AdminDashboard() {
                         <Card key={batch.id} className="border border-gray-200 hover:shadow-md transition-shadow cursor-pointer">
                           <CardContent className="p-6">
                             <div className="flex justify-between items-start">
-                              <div 
-                                className="flex-1"
-                                onClick={() => setSelectedBatch(batch)}
-                              >
-                                <div className="flex items-center space-x-2 mb-2">
-                                  <FolderOpen className="h-5 w-5 text-blue-600" />
-                                  <h4 className="text-lg font-medium text-gray-900">{batch.name}</h4>
-                                </div>
-                                {batch.description && (
-                                  <p className="text-gray-600 text-sm mb-3">{batch.description}</p>
+                              <div className="flex space-x-4 flex-1">
+                                {batch.thumbnailUrl && (
+                                  <div className="flex-shrink-0">
+                                    <img 
+                                      src={batch.thumbnailUrl} 
+                                      alt={batch.name}
+                                      className="w-20 h-20 object-cover rounded-lg border border-gray-200"
+                                      onError={(e) => {
+                                        e.currentTarget.style.display = 'none';
+                                      }}
+                                    />
+                                  </div>
                                 )}
-                                <div className="flex items-center space-x-2">
-                                  <Badge variant={batch.isActive ? "default" : "secondary"}>
-                                    {batch.isActive ? "Active" : "Inactive"}
-                                  </Badge>
-                                  <span className="text-sm text-gray-500">
-                                    Created {new Date(batch.createdAt!).toLocaleDateString()}
-                                  </span>
+                                <div 
+                                  className="flex-1 cursor-pointer"
+                                  onClick={() => setSelectedBatch(batch)}
+                                >
+                                  <div className="flex items-center space-x-2 mb-2">
+                                    <FolderOpen className="h-5 w-5 text-blue-600" />
+                                    <h4 className="text-lg font-medium text-gray-900">{batch.name}</h4>
+                                  </div>
+                                  {batch.description && (
+                                    <p className="text-gray-600 text-sm mb-3">{batch.description}</p>
+                                  )}
+                                  <div className="flex items-center space-x-2">
+                                    <Badge variant={batch.isActive ? "default" : "secondary"}>
+                                      {batch.isActive ? "Active" : "Inactive"}
+                                    </Badge>
+                                    <span className="text-sm text-gray-500">
+                                      Created {new Date(batch.createdAt!).toLocaleDateString()}
+                                    </span>
+                                  </div>
                                 </div>
                               </div>
                               <div className="flex space-x-2">
@@ -746,7 +1013,7 @@ export default function AdminDashboard() {
                                   size="sm"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    // handleEditSubject(subject);
+                                    handleEditSubject(subject);
                                   }}
                                 >
                                   <Edit2 className="h-4 w-4 mr-1" />
@@ -758,7 +1025,7 @@ export default function AdminDashboard() {
                                   className="text-red-600 hover:text-red-700"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    // handleDeleteSubject(subject.id);
+                                    handleDeleteSubject(subject.id);
                                   }}
                                 >
                                   <Trash2 className="h-4 w-4 mr-1" />
@@ -836,15 +1103,19 @@ export default function AdminDashboard() {
                           </div>
                           <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="video-id" className="text-right">
-                              YouTube Video ID
+                              YouTube URL/ID
                             </Label>
-                            <Input
-                              id="video-id"
-                              value={videoForm.youtubeVideoId}
-                              onChange={(e) => setVideoForm({ ...videoForm, youtubeVideoId: e.target.value })}
-                              className="col-span-3"
-                              placeholder="e.g., dQw4w9WgXcQ"
-                            />
+                            <div className="col-span-3 space-y-2">
+                              <Input
+                                id="video-id"
+                                value={videoForm.youtubeVideoId}
+                                onChange={(e) => setVideoForm({ ...videoForm, youtubeVideoId: e.target.value })}
+                                placeholder="Paste any YouTube URL or Video ID"
+                              />
+                              <p className="text-xs text-gray-500">
+                                Accepts: youtube.com/watch?v=..., youtu.be/..., youtube.com/embed/..., or just the video ID
+                              </p>
+                            </div>
                           </div>
                           <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="video-duration" className="text-right">
@@ -930,7 +1201,7 @@ export default function AdminDashboard() {
                                   variant="ghost" 
                                   size="sm"
                                   onClick={() => {
-                                    // handleEditVideo(video);
+                                    handleEditVideo(video);
                                   }}
                                 >
                                   <Edit2 className="h-4 w-4 mr-1" />
@@ -941,7 +1212,7 @@ export default function AdminDashboard() {
                                   size="sm" 
                                   className="text-red-600 hover:text-red-700"
                                   onClick={() => {
-                                    // handleDeleteVideo(video.id);
+                                    handleDeleteVideo(video.id);
                                   }}
                                 >
                                   <Trash2 className="h-4 w-4 mr-1" />
@@ -998,12 +1269,24 @@ export default function AdminDashboard() {
                       />
                     </div>
                     <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="edit-thumbnailUrl" className="text-right">
+                        Thumbnail URL
+                      </Label>
+                      <Input
+                        id="edit-thumbnailUrl"
+                        value={batchForm.thumbnailUrl}
+                        onChange={(e) => setBatchForm({ ...batchForm, thumbnailUrl: e.target.value })}
+                        className="col-span-3"
+                        placeholder="https://example.com/image.jpg"
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
                       <Label htmlFor="edit-isActive" className="text-right">
                         Active
                       </Label>
                       <Switch
                         id="edit-isActive"
-                        checked={batchForm.isActive}
+                        checked={batchForm.isActive || false}
                         onCheckedChange={(checked) => setBatchForm({ ...batchForm, isActive: checked })}
                       />
                     </div>
@@ -1015,6 +1298,155 @@ export default function AdminDashboard() {
                       disabled={updateBatchMutation.isPending}
                     >
                       {updateBatchMutation.isPending ? "Updating..." : "Update Batch"}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
+              {/* Edit Subject Dialog */}
+              <Dialog open={isEditSubjectDialogOpen} onOpenChange={setIsEditSubjectDialogOpen}>
+                <DialogContent className="sm:max-w-[425px]">
+                  <DialogHeader>
+                    <DialogTitle>Edit Subject</DialogTitle>
+                    <DialogDescription>
+                      Update the subject information.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="edit-subject-name" className="text-right">
+                        Name
+                      </Label>
+                      <Input
+                        id="edit-subject-name"
+                        value={subjectForm.name}
+                        onChange={(e) => setSubjectForm({ ...subjectForm, name: e.target.value })}
+                        className="col-span-3"
+                        placeholder="e.g., Calculus Basics"
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="edit-subject-description" className="text-right">
+                        Description
+                      </Label>
+                      <Textarea
+                        id="edit-subject-description"
+                        value={subjectForm.description}
+                        onChange={(e) => setSubjectForm({ ...subjectForm, description: e.target.value })}
+                        className="col-span-3"
+                        placeholder="Brief description of the subject..."
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="edit-subject-order" className="text-right">
+                        Order
+                      </Label>
+                      <Input
+                        id="edit-subject-order"
+                        type="number"
+                        value={subjectForm.orderIndex}
+                        onChange={(e) => setSubjectForm({ ...subjectForm, orderIndex: parseInt(e.target.value) || 0 })}
+                        className="col-span-3"
+                        placeholder="0"
+                      />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button 
+                      type="submit" 
+                      onClick={handleUpdateSubject}
+                      disabled={updateSubjectMutation.isPending}
+                    >
+                      {updateSubjectMutation.isPending ? "Updating..." : "Update Subject"}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
+              {/* Edit Video Dialog */}
+              <Dialog open={isEditVideoDialogOpen} onOpenChange={setIsEditVideoDialogOpen}>
+                <DialogContent className="sm:max-w-[525px]">
+                  <DialogHeader>
+                    <DialogTitle>Edit Video</DialogTitle>
+                    <DialogDescription>
+                      Update the video information.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="edit-video-title" className="text-right">
+                        Title
+                      </Label>
+                      <Input
+                        id="edit-video-title"
+                        value={videoForm.title}
+                        onChange={(e) => setVideoForm({ ...videoForm, title: e.target.value })}
+                        className="col-span-3"
+                        placeholder="e.g., Introduction to Functions"
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="edit-video-description" className="text-right">
+                        Description
+                      </Label>
+                      <Textarea
+                        id="edit-video-description"
+                        value={videoForm.description}
+                        onChange={(e) => setVideoForm({ ...videoForm, description: e.target.value })}
+                        className="col-span-3"
+                        placeholder="Brief description of the video content..."
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="edit-video-id" className="text-right">
+                        YouTube URL/ID
+                      </Label>
+                      <div className="col-span-3 space-y-2">
+                        <Input
+                          id="edit-video-id"
+                          value={videoForm.youtubeVideoId}
+                          onChange={(e) => setVideoForm({ ...videoForm, youtubeVideoId: e.target.value })}
+                          placeholder="Paste any YouTube URL or Video ID"
+                        />
+                        <p className="text-xs text-gray-500">
+                          Accepts: youtube.com/watch?v=..., youtu.be/..., youtube.com/embed/..., or just the video ID
+                        </p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="edit-video-duration" className="text-right">
+                        Duration (min)
+                      </Label>
+                      <Input
+                        id="edit-video-duration"
+                        type="number"
+                        value={videoForm.duration}
+                        onChange={(e) => setVideoForm({ ...videoForm, duration: parseInt(e.target.value) || 0 })}
+                        className="col-span-3"
+                        placeholder="0"
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="edit-video-order" className="text-right">
+                        Order
+                      </Label>
+                      <Input
+                        id="edit-video-order"
+                        type="number"
+                        value={videoForm.orderIndex}
+                        onChange={(e) => setVideoForm({ ...videoForm, orderIndex: parseInt(e.target.value) || 0 })}
+                        className="col-span-3"
+                        placeholder="0"
+                      />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button 
+                      type="submit" 
+                      onClick={handleUpdateVideo}
+                      disabled={updateVideoMutation.isPending}
+                    >
+                      {updateVideoMutation.isPending ? "Updating..." : "Update Video"}
                     </Button>
                   </DialogFooter>
                 </DialogContent>
