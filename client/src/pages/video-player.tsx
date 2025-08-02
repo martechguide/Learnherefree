@@ -161,10 +161,11 @@ export default function VideoPlayer() {
   return (
     <>
       {/* Promotional Video Ad (Pre-roll) */}
-      {showPromotionalVideoAd && !videoStarted && (
+      {showPromotionalVideoAd && !videoStarted && video && (
         <PromotionalVideoAd
+          key={`promo-${videoId}`}
           videoId={videoId}
-          subjectId={video?.subjectId}
+          subjectId={video.subjectId}
           batchId={subject?.batchId}
           placement="pre-roll"
           onAdComplete={() => {

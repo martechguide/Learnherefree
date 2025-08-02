@@ -32,6 +32,17 @@ export default function PromotionalVideoAd({
 
   useEffect(() => {
     loadPromotion();
+    
+    // Cleanup function
+    return () => {
+      if (videoRef.current) {
+        videoRef.current.pause();
+        videoRef.current.src = "";
+      }
+      if (skipIntervalRef.current) {
+        clearInterval(skipIntervalRef.current);
+      }
+    };
   }, [videoId, subjectId, batchId, placement]);
 
   useEffect(() => {
@@ -147,10 +158,11 @@ export default function PromotionalVideoAd({
   };
 
   const closeAd = () => {
-    setIsVisible(false);
     if (videoRef.current) {
       videoRef.current.pause();
+      videoRef.current.src = "";
     }
+    setIsVisible(false);
     onAdComplete?.();
   };
 
@@ -171,14 +183,22 @@ export default function PromotionalVideoAd({
     if (videoRef.current) {
       setDuration(videoRef.current.duration);
       // Auto-play if allowed
-      videoRef.current.play().catch(() => {
-        // Auto-play prevented, show play button
-        setIsPlaying(false);
-      });
+      const playPromise = videoRef.current.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          // Auto-play prevented, show play button
+          setIsPlaying(false);
+        });
+      }
     }
   };
 
   if (!isVisible || !promotion || !promotion.videoUrl) {
+    return null;
+  }
+
+  // Additional safety check to prevent React DOM errors
+  if (typeof window === 'undefined') {
     return null;
   }
 
@@ -216,8 +236,15 @@ export default function PromotionalVideoAd({
             onLoadedMetadata={handleLoadedMetadata}
             onEnded={handleVideoEnd}
             onClick={handleAdClick}
+            onError={(e) => {
+              console.error("Video load error:", e);
+              // Skip the ad if video fails to load
+              handleSkip();
+            }}
             muted={isMuted}
             playsInline
+            preload="metadata"
+            crossOrigin="anonymous"
           />
 
           {/* Video Controls Overlay */}
