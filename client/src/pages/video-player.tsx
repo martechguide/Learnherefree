@@ -14,6 +14,7 @@ import { BetweenVideosAds, NativeAds } from "@/components/ads/ad-placements";
 import { useAdSystem } from "@/hooks/use-ad-system";
 import VideoAds from "@/components/ads/video-ads";
 import BetweenVideosAd from "@/components/ads/between-videos-ad";
+import PromotionalVideoAd from "@/components/ads/promotional-video-ad";
 import { ArrowLeft, ChevronLeft, ChevronRight, Expand, Play, Pause } from "lucide-react";
 import type { Video, Subject, UserProgress } from "@shared/schema";
 
@@ -24,6 +25,8 @@ export default function VideoPlayer() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showPreRollAd, setShowPreRollAd] = useState(true);
   const [showBetweenAd, setShowBetweenAd] = useState(false);
+  const [showPromotionalVideoAd, setShowPromotionalVideoAd] = useState(true);
+  const [videoStarted, setVideoStarted] = useState(false);
   
   // Ad system integration
   const { configs: adConfigs } = useAdSystem();
@@ -157,8 +160,22 @@ export default function VideoPlayer() {
 
   return (
     <>
-      {/* Pre-roll ad system */}
-      {showPreRollAd && (
+      {/* Promotional Video Ad (Pre-roll) */}
+      {showPromotionalVideoAd && !videoStarted && (
+        <PromotionalVideoAd
+          videoId={videoId}
+          subjectId={video?.subjectId}
+          batchId={subject?.batchId}
+          placement="pre-roll"
+          onAdComplete={() => {
+            setShowPromotionalVideoAd(false);
+            setVideoStarted(true);
+          }}
+        />
+      )}
+
+      {/* Fallback Pre-roll ad system */}
+      {!showPromotionalVideoAd && showPreRollAd && videoStarted && (
         <VideoAds
           type="pre-roll"
           adConfigs={adConfigs}
