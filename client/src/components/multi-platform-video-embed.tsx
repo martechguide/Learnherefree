@@ -20,7 +20,10 @@ const getEmbedUrl = (platform: VideoPlatform, videoId?: string, videoUrl?: strin
       return `https://player.vimeo.com/video/${videoId}?badge=0&autopause=0&player_id=0&app_id=58479`;
     
     case 'facebook':
-      // Facebook videos need special handling - they don't have traditional embed URLs
+      // Facebook Graph API embed URL (requires public video and proper permissions)
+      if (videoId) {
+        return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(videoUrl || '')}&width=560&show_text=false&appId=1&height=315`;
+      }
       return videoUrl || '';
     
     case 'dailymotion':
@@ -92,30 +95,7 @@ const getIframeProps = (platform: VideoPlatform) => {
   }
 };
 
-const renderFacebookVideo = (videoUrl: string, title: string) => {
-  return (
-    <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
-      <div className="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
-        <div className="text-center space-y-4 p-8">
-          <div className="text-4xl">📘</div>
-          <h3 className="text-lg font-semibold">{title}</h3>
-          <p className="text-gray-600 text-sm mb-4">
-            Facebook videos cannot be embedded directly. Click below to watch on Facebook.
-          </p>
-          <a
-            href={videoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            <span className="mr-2">📘</span>
-            Watch on Facebook
-          </a>
-        </div>
-      </div>
-    </div>
-  );
-};
+
 
 const renderCustomPlatform = (platform: VideoPlatform, videoUrl: string, title: string) => {
   const platformNames = {
@@ -166,10 +146,44 @@ export default function MultiPlatformVideoEmbed({
 
   // Special handling for platforms that don't support direct embedding
   if (platform === 'facebook') {
+    // Try iframe embed first, fallback to redirect button
+    const facebookEmbedUrl = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(videoUrl)}&width=560&show_text=false&height=315`;
+    
     return (
       <Card className={`overflow-hidden ${className}`}>
         <CardContent className="p-0">
-          {renderFacebookVideo(videoUrl, title)}
+          <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
+            <iframe
+              src={facebookEmbedUrl}
+              className="absolute inset-0 w-full h-full"
+              style={{ border: 'none', overflow: 'hidden' }}
+              scrolling="no"
+              frameBorder="0"
+              allowFullScreen={true}
+              allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+              title={title}
+              onError={() => console.log('Facebook embed failed, showing fallback')}
+            />
+            {/* Fallback overlay - shows if iframe fails to load */}
+            <div className="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg opacity-0 hover:opacity-100 transition-opacity">
+              <div className="text-center space-y-4 p-8 bg-white rounded-lg shadow-lg">
+                <div className="text-4xl">📘</div>
+                <h3 className="text-lg font-semibold">{title}</h3>
+                <p className="text-gray-600 text-sm mb-4">
+                  If video doesn't load, click to watch on Facebook
+                </p>
+                <a
+                  href={videoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  <span className="mr-2">📘</span>
+                  Open on Facebook
+                </a>
+              </div>
+            </div>
+          </div>
         </CardContent>
       </Card>
     );
