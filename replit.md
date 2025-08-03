@@ -33,7 +33,6 @@ Preferred communication style: Simple, everyday language.
   - Subjects table nested under batches
   - Videos table nested under subjects
   - User progress tracking table
-  - Ad settings table for admin configuration
 
 ## Authentication & Authorization
 - **Primary Auth**: Replit OAuth integration with Google Sign-In
@@ -58,21 +57,7 @@ Preferred communication style: Simple, everyday language.
 - **Timeline Scrubbing**: Interactive seek bar for precise video navigation
 - **Admin Features**: Admin dashboard for content and user management
 
-## Multi-Network Ad Monetization System
-- **Universal Ad Integration**: Comprehensive ad system supporting AdSense, Adsterra, and promotional ads
-- **Promotional Video Ads**: Custom brand partner video advertisements with full video player controls
-- **Pre-roll Video System**: Brand promotional videos play before educational content with 5-second skip functionality  
-- **Interactive Video Controls**: Full video player with play/pause, volume, progress bar, and click-to-website
-- **Brand Partnership Management**: Complete admin dashboard for managing brand video campaigns and analytics
-- **Analytics Tracking**: Detailed tracking for video ad impressions, clicks, completion rates, and user engagement
-- **Pause-Triggered Popup Ads**: Small popup ads appear when users pause videos (2-second delay)
-- **Between-Videos Ads**: Native and banner ads displayed between video lessons
-- **Multi-Placement Support**: Header, sidebar, footer, pause-overlay, between-videos, and native placements
-- **Revenue Optimization**: Multi-network approach maximizes earnings with fast-approval alternatives
-- **Educational Content Premium**: Higher CPM rates for educational audiences ($2-12 CPM range)
-- **Instant Monetization**: Adsterra provides 2-10 minute approval for immediate revenue
-- **Advanced Ad Controls**: Complete admin dashboard for ad configuration and revenue tracking
-- **Responsive Ad System**: All ad formats adapt to mobile, tablet, and desktop layouts
+
 
 ## Development Environment
 - **Build System**: Vite for frontend bundling, esbuild for backend compilation

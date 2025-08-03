@@ -24,9 +24,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft } from "lucide-react";
-import AdminAds from "./admin/ads";
-import BrandPromotions from "./admin/brand-promotions";
-import type { Batch, Course, Subject, Video as VideoType, AdSettings, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
+import type { Batch, Course, Subject, Video as VideoType, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 
 export default function AdminDashboard() {
@@ -111,9 +109,7 @@ export default function AdminDashboard() {
     enabled: !!selectedSubject?.id,
   });
 
-  const { data: adSettings, isLoading: adSettingsLoading } = useQuery<AdSettings>({
-    queryKey: ["/api/admin/ads"],
-  });
+
 
   const { data: platformVideos = [], isLoading: platformVideosLoading } = useQuery<MultiPlatformVideo[]>({
     queryKey: ["/api/multi-platform-videos"],
@@ -559,36 +555,7 @@ export default function AdminDashboard() {
   });
 
   // Ad settings mutation
-  const updateAdSettingsMutation = useMutation({
-    mutationFn: async (settings: Partial<AdSettings>) => {
-      await apiRequest("PATCH", "/api/admin/ads", settings);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/ads"] });
-      toast({
-        title: "Success",
-        description: "Ad settings updated successfully",
-      });
-    },
-    onError: (error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-      } else {
-        toast({
-          title: "Error",
-          description: "Failed to update ad settings",
-          variant: "destructive",
-        });
-      }
-    },
-  });
+
 
   // Handler functions
   const handleCreateBatch = () => {
@@ -830,25 +797,7 @@ export default function AdminDashboard() {
     });
   };
 
-  const handleAdToggle = (setting: keyof AdSettings, enabled: boolean) => {
-    updateAdSettingsMutation.mutate({ [setting]: enabled });
-  };
 
-  const disableAllAds = () => {
-    updateAdSettingsMutation.mutate({
-      rewardedAdsEnabled: false,
-      bannerAdsEnabled: false,
-      interstitialAdsEnabled: false,
-    });
-  };
-
-  const enableAllAds = () => {
-    updateAdSettingsMutation.mutate({
-      rewardedAdsEnabled: true,
-      bannerAdsEnabled: true,
-      interstitialAdsEnabled: true,
-    });
-  };
 
   const handleCreatePlatformVideo = () => {
     if (!platformVideoForm.title.trim() || !platformVideoForm.videoUrl.trim()) {
@@ -921,20 +870,7 @@ export default function AdminDashboard() {
                     <Video className="h-4 w-4 mr-2" />
                     Multi-Platform Videos
                   </TabsTrigger>
-                  <TabsTrigger 
-                    value="ads" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
-                  >
-                    <DollarSign className="h-4 w-4 mr-2" />
-                    Advertisement Settings
-                  </TabsTrigger>
-                  <TabsTrigger 
-                    value="brand-promotions" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
-                  >
-                    <PlayCircle className="h-4 w-4 mr-2" />
-                    Brand Partnerships
-                  </TabsTrigger>
+
                 </div>
               </TabsList>
             </div>
@@ -2238,13 +2174,7 @@ export default function AdminDashboard() {
               </Dialog>
             </TabsContent>
 
-            <TabsContent value="ads" className="p-6 mt-0">
-              <AdminAds />
-            </TabsContent>
 
-            <TabsContent value="brand-promotions" className="p-6 mt-0">
-              <BrandPromotions />
-            </TabsContent>
 
             <TabsContent value="multi-platform" className="p-6 mt-0">
               <div className="space-y-6">

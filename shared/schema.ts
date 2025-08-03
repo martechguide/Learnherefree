@@ -128,66 +128,7 @@ export const userProgress = pgTable("user_progress", {
   lastWatchedAt: timestamp("last_watched_at").defaultNow(),
 });
 
-// Ad settings for admin control
-export const adSettings = pgTable("ad_settings", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  rewardedAdsEnabled: boolean("rewarded_ads_enabled").default(true),
-  bannerAdsEnabled: boolean("banner_ads_enabled").default(true),
-  interstitialAdsEnabled: boolean("interstitial_ads_enabled").default(false),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
 
-// Brand promotions table for custom brand video ads
-export const brandPromotions = pgTable("brand_promotions", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  brandName: varchar("brand_name").notNull(),
-  brandLogo: varchar("brand_logo"), // URL to brand logo
-  contactEmail: varchar("contact_email").notNull(),
-  contactPhone: varchar("contact_phone"),
-  productName: varchar("product_name").notNull(),
-  productDescription: text("product_description"),
-  targetAudience: varchar("target_audience"), // e.g., "Students", "Professionals", "All"
-  campaignBudget: integer("campaign_budget"), // in rupees
-  campaignDuration: integer("campaign_duration_days").default(30),
-  videoUrl: varchar("video_url"), // Brand's promotional video URL
-  websiteUrl: varchar("website_url"), // Brand's website
-  callToAction: varchar("call_to_action").default("Learn More"), // "Buy Now", "Visit Website", etc.
-  isActive: boolean("is_active").default(false),
-  isApproved: boolean("is_approved").default(false),
-  priority: integer("priority").default(1), // 1-5, higher = more priority
-  impressions: integer("impressions").default(0), // Track views
-  clicks: integer("clicks").default(0), // Track clicks
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-// Brand ad placements - where to show brand ads
-export const brandAdPlacements = pgTable("brand_ad_placements", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  promotionId: varchar("promotion_id").notNull().references(() => brandPromotions.id, { onDelete: "cascade" }),
-  placementType: varchar("placement_type").notNull(), // "pre-roll", "mid-roll", "post-roll", "banner", "overlay"
-  targetVideos: text("target_videos").array(), // Array of video IDs where this ad should show
-  targetSubjects: text("target_subjects").array(), // Array of subject IDs
-  targetBatches: text("target_batches").array(), // Array of batch IDs
-  showFrequency: integer("show_frequency").default(3), // Show every X videos
-  maxDailyShows: integer("max_daily_shows").default(50), // Maximum shows per day
-  startDate: timestamp("start_date"),
-  endDate: timestamp("end_date"),
-  isActive: boolean("is_active").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
-// Brand promotion analytics
-export const brandPromotionAnalytics = pgTable("brand_promotion_analytics", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  promotionId: varchar("promotion_id").notNull().references(() => brandPromotions.id, { onDelete: "cascade" }),
-  userId: varchar("user_id").references(() => users.id, { onDelete: "set null" }),
-  videoId: varchar("video_id").references(() => videos.id, { onDelete: "set null" }),
-  actionType: varchar("action_type").notNull(), // "view", "click", "skip", "complete"
-  timestamp: timestamp("timestamp").defaultNow(),
-  deviceType: varchar("device_type"), // "mobile", "desktop", "tablet"
-  userAgent: text("user_agent"),
-});
 
 // Relations
 export const batchesRelations = relations(batches, ({ many }) => ({
@@ -242,32 +183,7 @@ export const userProgressRelations = relations(userProgress, ({ one }) => ({
   }),
 }));
 
-export const brandPromotionsRelations = relations(brandPromotions, ({ many }) => ({
-  placements: many(brandAdPlacements),
-  analytics: many(brandPromotionAnalytics),
-}));
 
-export const brandAdPlacementsRelations = relations(brandAdPlacements, ({ one }) => ({
-  promotion: one(brandPromotions, {
-    fields: [brandAdPlacements.promotionId],
-    references: [brandPromotions.id],
-  }),
-}));
-
-export const brandPromotionAnalyticsRelations = relations(brandPromotionAnalytics, ({ one }) => ({
-  promotion: one(brandPromotions, {
-    fields: [brandPromotionAnalytics.promotionId],
-    references: [brandPromotions.id],
-  }),
-  user: one(users, {
-    fields: [brandPromotionAnalytics.userId],
-    references: [users.id],
-  }),
-  video: one(videos, {
-    fields: [brandPromotionAnalytics.videoId],
-    references: [videos.id],
-  }),
-}));
 
 // Schemas for validation
 export const insertBatchSchema = createInsertSchema(batches).omit({
@@ -309,23 +225,7 @@ export const insertUserProgressSchema = createInsertSchema(userProgress).omit({
   id: true,
 });
 
-export const insertBrandPromotionSchema = createInsertSchema(brandPromotions).omit({
-  id: true,
-  impressions: true,
-  clicks: true,
-  createdAt: true,
-  updatedAt: true,
-});
 
-export const insertBrandAdPlacementSchema = createInsertSchema(brandAdPlacements).omit({
-  id: true,
-  createdAt: true,
-});
-
-export const insertBrandPromotionAnalyticsSchema = createInsertSchema(brandPromotionAnalytics).omit({
-  id: true,
-  timestamp: true,
-});
 
 // Types
 export type UpsertUser = typeof users.$inferInsert;
@@ -336,11 +236,7 @@ export type Subject = typeof subjects.$inferSelect;
 export type Video = typeof videos.$inferSelect;
 export type MultiPlatformVideo = typeof multiPlatformVideos.$inferSelect;
 export type UserProgress = typeof userProgress.$inferSelect;
-export type AdSettings = typeof adSettings.$inferSelect;
 export type WhitelistedEmail = typeof whitelistedEmails.$inferSelect;
-export type BrandPromotion = typeof brandPromotions.$inferSelect;
-export type BrandAdPlacement = typeof brandAdPlacements.$inferSelect;
-export type BrandPromotionAnalytics = typeof brandPromotionAnalytics.$inferSelect;
 
 export type InsertBatch = z.infer<typeof insertBatchSchema>;
 export type InsertCourse = z.infer<typeof insertCourseSchema>;
@@ -349,6 +245,3 @@ export type InsertVideo = z.infer<typeof insertVideoSchema>;
 export type InsertMultiPlatformVideo = z.infer<typeof insertMultiPlatformVideoSchema>;
 export type InsertWhitelistedEmail = z.infer<typeof insertWhitelistedEmailSchema>;
 export type InsertUserProgress = z.infer<typeof insertUserProgressSchema>;
-export type InsertBrandPromotion = z.infer<typeof insertBrandPromotionSchema>;
-export type InsertBrandAdPlacement = z.infer<typeof insertBrandAdPlacementSchema>;
-export type InsertBrandPromotionAnalytics = z.infer<typeof insertBrandPromotionAnalyticsSchema>;
