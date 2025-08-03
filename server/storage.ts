@@ -69,6 +69,7 @@ export interface IStorage {
   deleteVideo(id: string): Promise<void>;
   
   // Multi-platform video operations
+  getAllMultiPlatformVideos(): Promise<MultiPlatformVideo[]>;
   getMultiPlatformVideosBySubject(subjectId: string): Promise<MultiPlatformVideo[]>;
   getMultiPlatformVideo(id: string): Promise<MultiPlatformVideo | undefined>;
   createMultiPlatformVideo(video: InsertMultiPlatformVideo): Promise<MultiPlatformVideo>;
@@ -301,6 +302,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Multi-platform video operations
+  async getAllMultiPlatformVideos(): Promise<MultiPlatformVideo[]> {
+    return await db
+      .select()
+      .from(multiPlatformVideos)
+      .where(eq(multiPlatformVideos.isActive, true))
+      .orderBy(multiPlatformVideos.createdAt);
+  }
+
   async getMultiPlatformVideosBySubject(subjectId: string): Promise<MultiPlatformVideo[]> {
     return await db
       .select()

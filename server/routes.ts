@@ -485,6 +485,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Multi-platform video routes
+  app.get("/api/multi-platform-videos", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Access denied" });
+      // }
+
+      const videos = await storage.getAllMultiPlatformVideos();
+      res.json(videos);
+    } catch (error) {
+      console.error("Error fetching multi-platform videos:", error);
+      res.status(500).json({ message: "Failed to fetch multi-platform videos" });
+    }
+  });
+
+  app.post("/api/multi-platform-videos", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Admin access required" });
+      // }
+
+      const videoData = insertMultiPlatformVideoSchema.parse(req.body);
+      const video = await storage.createMultiPlatformVideo(videoData);
+      res.json(video);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid video data", errors: error.errors });
+      }
+      console.error("Error creating multi-platform video:", error);
+      res.status(500).json({ message: "Failed to create multi-platform video" });
+    }
+  });
+
   app.get("/api/subjects/:subjectId/multi-platform-videos", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
