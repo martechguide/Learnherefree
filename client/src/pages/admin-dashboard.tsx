@@ -56,6 +56,604 @@ import BannerAdsControl from "@/components/admin/banner-ads-control";
 import type { Batch, Course, Subject, Video as VideoType, AdSettings, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo, Pdf, Ppt, InsertPdf, InsertPpt } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 
+// Course Management Component
+function CourseManagement({ batch, onBack, onSelectCourse }: { 
+  batch: Batch; 
+  onBack: () => void; 
+  onSelectCourse: (course: Course) => void; 
+}) {
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [courseForm, setCourseForm] = useState({ name: "", description: "" });
+
+  const { data: courses = [], isLoading: coursesLoading } = useQuery({
+    queryKey: ["/api/courses", batch.id],
+    enabled: !!batch.id,
+  });
+
+  const createCourseMutation = useMutation({
+    mutationFn: async (data: { name: string; description: string; batchId: string }) => {
+      return await apiRequest("POST", "/api/courses", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/courses", batch.id] });
+      setShowCreateDialog(false);
+      setCourseForm({ name: "", description: "" });
+    },
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-4">
+          <Button variant="outline" onClick={onBack}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to Batches
+          </Button>
+          <div>
+            <h2 className="text-2xl font-bold">Courses in {batch.name}</h2>
+            <p className="text-gray-600">Manage courses within this batch</p>
+          </div>
+        </div>
+        <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="h-4 w-4 mr-2" />
+              Add Course
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Create New Course</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="course-name" className="text-right">Name</Label>
+                <Input
+                  id="course-name"
+                  value={courseForm.name}
+                  onChange={(e) => setCourseForm({ ...courseForm, name: e.target.value })}
+                  className="col-span-3"
+                  placeholder="Course name..."
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="course-description" className="text-right">Description</Label>
+                <Textarea
+                  id="course-description"
+                  value={courseForm.description}
+                  onChange={(e) => setCourseForm({ ...courseForm, description: e.target.value })}
+                  className="col-span-3"
+                  placeholder="Course description..."
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button 
+                onClick={() => createCourseMutation.mutate({ ...courseForm, batchId: batch.id })}
+                disabled={createCourseMutation.isPending}
+              >
+                {createCourseMutation.isPending ? "Creating..." : "Create Course"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {coursesLoading ? (
+          Array.from({ length: 6 }).map((_, index) => (
+            <Card key={index} className="cursor-pointer hover:shadow-lg transition-shadow">
+              <CardContent className="p-6">
+                <Skeleton className="h-6 w-3/4 mb-2" />
+                <Skeleton className="h-4 w-full mb-4" />
+              </CardContent>
+            </Card>
+          ))
+        ) : (
+          courses.map((course: Course) => (
+            <Card
+              key={course.id}
+              className="cursor-pointer hover:shadow-lg transition-shadow"
+              onClick={() => onSelectCourse(course)}
+            >
+              <CardContent className="p-6">
+                <h3 className="text-lg font-semibold mb-2">{course.name}</h3>
+                <p className="text-gray-600 text-sm mb-4 line-clamp-2">
+                  {course.description || "No description"}
+                </p>
+                <div className="flex justify-between items-center">
+                  <Badge variant="outline">Course</Badge>
+                  <Button variant="outline" size="sm">
+                    <FolderOpen className="h-4 w-4 mr-1" />
+                    Open
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Subject Management Component
+function SubjectManagement({ batch, course, onBack, onSelectSubject }: {
+  batch: Batch;
+  course: Course;
+  onBack: () => void;
+  onSelectSubject: (subject: Subject) => void;
+}) {
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [subjectForm, setSubjectForm] = useState({ name: "", description: "" });
+
+  const { data: subjects = [], isLoading: subjectsLoading } = useQuery({
+    queryKey: ["/api/subjects", course.id],
+    enabled: !!course.id,
+  });
+
+  const createSubjectMutation = useMutation({
+    mutationFn: async (data: { name: string; description: string; batchId: string; courseId: string }) => {
+      return await apiRequest("POST", "/api/subjects", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/subjects", course.id] });
+      setShowCreateDialog(false);
+      setSubjectForm({ name: "", description: "" });
+    },
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-4">
+          <Button variant="outline" onClick={onBack}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to Courses
+          </Button>
+          <div>
+            <h2 className="text-2xl font-bold">Subjects in {course.name}</h2>
+            <p className="text-gray-600">Manage subjects within this course</p>
+          </div>
+        </div>
+        <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="h-4 w-4 mr-2" />
+              Add Subject
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Create New Subject</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="subject-name" className="text-right">Name</Label>
+                <Input
+                  id="subject-name"
+                  value={subjectForm.name}
+                  onChange={(e) => setSubjectForm({ ...subjectForm, name: e.target.value })}
+                  className="col-span-3"
+                  placeholder="Subject name..."
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="subject-description" className="text-right">Description</Label>
+                <Textarea
+                  id="subject-description"
+                  value={subjectForm.description}
+                  onChange={(e) => setSubjectForm({ ...subjectForm, description: e.target.value })}
+                  className="col-span-3"
+                  placeholder="Subject description..."
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button 
+                onClick={() => createSubjectMutation.mutate({ 
+                  ...subjectForm, 
+                  batchId: batch.id,
+                  courseId: course.id 
+                })}
+                disabled={createSubjectMutation.isPending}
+              >
+                {createSubjectMutation.isPending ? "Creating..." : "Create Subject"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {subjectsLoading ? (
+          Array.from({ length: 6 }).map((_, index) => (
+            <Card key={index} className="cursor-pointer hover:shadow-lg transition-shadow">
+              <CardContent className="p-6">
+                <Skeleton className="h-6 w-3/4 mb-2" />
+                <Skeleton className="h-4 w-full mb-4" />
+              </CardContent>
+            </Card>
+          ))
+        ) : (
+          subjects.map((subject: Subject) => (
+            <Card
+              key={subject.id}
+              className="cursor-pointer hover:shadow-lg transition-shadow"
+              onClick={() => onSelectSubject(subject)}
+            >
+              <CardContent className="p-6">
+                <h3 className="text-lg font-semibold mb-2">{subject.name}</h3>
+                <p className="text-gray-600 text-sm mb-4 line-clamp-2">
+                  {subject.description || "No description"}
+                </p>
+                <div className="flex justify-between items-center">
+                  <Badge variant="outline">Subject</Badge>
+                  <Button variant="outline" size="sm">
+                    <Video className="h-4 w-4 mr-1" />
+                    Videos
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Video Management Component
+function VideoManagement({ batch, course, subject, onBack }: {
+  batch: Batch;
+  course: Course;
+  subject: Subject;
+  onBack: () => void;
+}) {
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [videoForm, setVideoForm] = useState({ 
+    title: "", 
+    description: "", 
+    youtubeUrl: "",
+    thumbnailUrl: "",
+    duration: ""
+  });
+
+  const { data: videos = [], isLoading: videosLoading } = useQuery({
+    queryKey: ["/api/videos", subject.id],
+    enabled: !!subject.id,
+  });
+
+  const createVideoMutation = useMutation({
+    mutationFn: async (data: InsertVideo) => {
+      return await apiRequest("POST", "/api/videos", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/videos", subject.id] });
+      setShowCreateDialog(false);
+      setVideoForm({ title: "", description: "", youtubeUrl: "", thumbnailUrl: "", duration: "" });
+    },
+  });
+
+  const deleteVideoMutation = useMutation({
+    mutationFn: async (videoId: string) => {
+      return await apiRequest("DELETE", `/api/videos/${videoId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/videos", subject.id] });
+    },
+  });
+
+  const handleCreateVideo = () => {
+    const videoId = extractYouTubeVideoId(videoForm.youtubeUrl);
+    if (!videoId) {
+      alert("Please enter a valid YouTube URL");
+      return;
+    }
+
+    createVideoMutation.mutate({
+      ...videoForm,
+      subjectId: subject.id,
+      youtubeVideoId: videoId || "",
+      orderIndex: (videos as VideoType[]).length,
+    });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-4">
+          <Button variant="outline" onClick={onBack}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to Subjects
+          </Button>
+          <div>
+            <h2 className="text-2xl font-bold">Videos in {subject.name}</h2>
+            <p className="text-gray-600">{course.name} • {batch.name}</p>
+          </div>
+        </div>
+        <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="h-4 w-4 mr-2" />
+              Add Video
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Add New Video</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="video-title" className="text-right">Title</Label>
+                <Input
+                  id="video-title"
+                  value={videoForm.title}
+                  onChange={(e) => setVideoForm({ ...videoForm, title: e.target.value })}
+                  className="col-span-3"
+                  placeholder="Video title..."
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="video-url" className="text-right">YouTube URL</Label>
+                <Input
+                  id="video-url"
+                  value={videoForm.youtubeUrl}
+                  onChange={(e) => setVideoForm({ ...videoForm, youtubeUrl: e.target.value })}
+                  className="col-span-3"
+                  placeholder="https://www.youtube.com/watch?v=..."
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="video-description" className="text-right">Description</Label>
+                <Textarea
+                  id="video-description"
+                  value={videoForm.description}
+                  onChange={(e) => setVideoForm({ ...videoForm, description: e.target.value })}
+                  className="col-span-3"
+                  placeholder="Video description..."
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="video-duration" className="text-right">Duration</Label>
+                <Input
+                  id="video-duration"
+                  value={videoForm.duration}
+                  onChange={(e) => setVideoForm({ ...videoForm, duration: e.target.value })}
+                  className="col-span-3"
+                  placeholder="10:30"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button onClick={handleCreateVideo} disabled={createVideoMutation.isPending}>
+                {createVideoMutation.isPending ? "Adding..." : "Add Video"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {videosLoading ? (
+          Array.from({ length: 6 }).map((_, index) => (
+            <Card key={index}>
+              <CardContent className="p-4">
+                <Skeleton className="h-32 w-full mb-4" />
+                <Skeleton className="h-6 w-3/4 mb-2" />
+                <Skeleton className="h-4 w-full" />
+              </CardContent>
+            </Card>
+          ))
+        ) : (
+          (videos as VideoType[]).map((video: VideoType) => (
+            <Card key={video.id}>
+              <CardContent className="p-4">
+                <div className="aspect-video bg-gray-100 rounded-lg mb-4 flex items-center justify-center">
+                  <img
+                    src={video.thumbnailUrl || `https://img.youtube.com/vi/${video.youtubeVideoId}/maxresdefault.jpg`}
+                    alt={video.title}
+                    className="w-full h-full object-cover rounded-lg"
+                  />
+                </div>
+                <h3 className="font-semibold mb-2 line-clamp-2">{video.title}</h3>
+                <p className="text-sm text-gray-600 mb-4 line-clamp-2">
+                  {video.description || "No description"}
+                </p>
+                <div className="flex justify-between items-center">
+                  <Badge variant="outline">{video.duration || "N/A"}</Badge>
+                  <div className="flex space-x-2">
+                    <Button variant="outline" size="sm">
+                      <Edit2 className="h-4 w-4" />
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => deleteVideoMutation.mutate(video.id)}
+                      disabled={deleteVideoMutation.isPending}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Multi-Platform Video Manager Component
+function MultiPlatformVideoManager() {
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [videoForm, setVideoForm] = useState({
+    title: "",
+    description: "",
+    platform: "youtube",
+    videoUrl: "",
+    embedCode: "",
+  });
+
+  const { data: videos = [], isLoading } = useQuery({
+    queryKey: ["/api/multi-platform-videos"],
+  });
+
+  const { data: subjects = [] } = useQuery({
+    queryKey: ["/api/subjects"],
+  });
+
+  const createVideoMutation = useMutation({
+    mutationFn: async (data: InsertMultiPlatformVideo) => {
+      return await apiRequest("POST", "/api/multi-platform-videos", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/multi-platform-videos"] });
+      setShowCreateDialog(false);
+      setVideoForm({ title: "", description: "", platform: "youtube", videoUrl: "", embedCode: "" });
+    },
+  });
+
+  const deleteVideoMutation = useMutation({
+    mutationFn: async (videoId: string) => {
+      return await apiRequest("DELETE", `/api/multi-platform-videos/${videoId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/multi-platform-videos"] });
+    },
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold">Multi-Platform Videos</h2>
+          <p className="text-gray-600">Manage videos from various platforms (YouTube, Vimeo, etc.)</p>
+        </div>
+        <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="h-4 w-4 mr-2" />
+              Add Video
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Add Multi-Platform Video</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="mp-title" className="text-right">Title</Label>
+                <Input
+                  id="mp-title"
+                  value={videoForm.title}
+                  onChange={(e) => setVideoForm({ ...videoForm, title: e.target.value })}
+                  className="col-span-3"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="mp-platform" className="text-right">Platform</Label>
+                <Select
+                  value={videoForm.platform}
+                  onValueChange={(value) => setVideoForm({ ...videoForm, platform: value })}
+                >
+                  <SelectTrigger className="col-span-3">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="youtube">YouTube</SelectItem>
+                    <SelectItem value="vimeo">Vimeo</SelectItem>
+                    <SelectItem value="dailymotion">Dailymotion</SelectItem>
+                    <SelectItem value="custom">Custom</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="mp-url" className="text-right">Video URL</Label>
+                <Input
+                  id="mp-url"
+                  value={videoForm.videoUrl}
+                  onChange={(e) => setVideoForm({ ...videoForm, videoUrl: e.target.value })}
+                  className="col-span-3"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="mp-embed" className="text-right">Embed Code</Label>
+                <Textarea
+                  id="mp-embed"
+                  value={videoForm.embedCode}
+                  onChange={(e) => setVideoForm({ ...videoForm, embedCode: e.target.value })}
+                  className="col-span-3"
+                  placeholder="<iframe src=...></iframe>"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button 
+                onClick={() => createVideoMutation.mutate({
+              ...videoForm,
+              batchId: "default",
+              videoId: videoForm.videoUrl,
+            })}
+                disabled={createVideoMutation.isPending}
+              >
+                {createVideoMutation.isPending ? "Adding..." : "Add Video"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {isLoading ? (
+          Array.from({ length: 6 }).map((_, index) => (
+            <Card key={index}>
+              <CardContent className="p-4">
+                <Skeleton className="h-32 w-full mb-4" />
+                <Skeleton className="h-6 w-3/4 mb-2" />
+                <Skeleton className="h-4 w-full" />
+              </CardContent>
+            </Card>
+          ))
+        ) : (
+          (videos as MultiPlatformVideo[]).map((video: MultiPlatformVideo) => (
+            <Card key={video.id}>
+              <CardContent className="p-4">
+                <div className="aspect-video bg-gray-100 rounded-lg mb-4 flex items-center justify-center">
+                  <Video className="h-12 w-12 text-gray-400" />
+                </div>
+                <h3 className="font-semibold mb-2">{video.title}</h3>
+                <div className="flex justify-between items-center mb-2">
+                  <Badge variant="outline">{video.platform}</Badge>
+                  <Badge variant="secondary">{video.quality || "HD"}</Badge>
+                </div>
+                <p className="text-sm text-gray-600 mb-4 line-clamp-2">
+                  {video.description || "No description"}
+                </p>
+                <div className="flex justify-between items-center">
+                  <Button variant="outline" size="sm">
+                    <ExternalLink className="h-4 w-4 mr-1" />
+                    View
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => deleteVideoMutation.mutate(video.id)}
+                    disabled={deleteVideoMutation.isPending}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
 // Hierarchical Content Manager Component - PDF/PPT Management
 function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
   return (
@@ -444,39 +1042,32 @@ export default function AdminDashboard() {
                       )}
                     </div>
                   </div>
+                ) : !selectedCourse ? (
+                  <CourseManagement
+                    batch={selectedBatch}
+                    onBack={() => setSelectedBatch(null)}
+                    onSelectCourse={setSelectedCourse}
+                  />
+                ) : !selectedSubject ? (
+                  <SubjectManagement
+                    batch={selectedBatch}
+                    course={selectedCourse}
+                    onBack={() => setSelectedCourse(null)}
+                    onSelectSubject={setSelectedSubject}
+                  />
                 ) : (
-                  <div className="space-y-4">
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        setSelectedBatch(null);
-                        setSelectedCourse(null);
-                        setSelectedSubject(null);
-                      }}
-                    >
-                      <ArrowLeft className="h-4 w-4 mr-2" />
-                      Back to Batches
-                    </Button>
-                    <Card>
-                      <CardContent className="p-6">
-                        <h3 className="text-lg font-semibold mb-4">
-                          Selected Batch: {selectedBatch.name}
-                        </h3>
-                        <p className="text-gray-600">
-                          Courses and content management will be implemented here following the hierarchical structure.
-                        </p>
-                      </CardContent>
-                    </Card>
-                  </div>
+                  <VideoManagement
+                    batch={selectedBatch}
+                    course={selectedCourse}
+                    subject={selectedSubject}
+                    onBack={() => setSelectedSubject(null)}
+                  />
                 )}
               </div>
             </TabsContent>
 
             <TabsContent value="multi-platform" className="p-6">
-              <div className="space-y-6">
-                <h3 className="text-lg font-semibold text-gray-900">Multi-Platform Videos</h3>
-                <p className="text-gray-600">Manage videos from various platforms beyond YouTube.</p>
-              </div>
+              <MultiPlatformVideoManager />
             </TabsContent>
 
             <TabsContent value="pdf-contents" className="p-6">
