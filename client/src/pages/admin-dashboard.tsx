@@ -7,6 +7,8 @@ import { useAuth } from "@/hooks/useAuth";
 import AdminAds from "./admin/ads";
 import BrandPromotions from "@/components/ads/promotional-video-ad";
 import BannerAdsControl from "@/components/admin/banner-ads-control";
+import ContentManagement from "@/components/admin/content-management";
+import MultiPlatformVideoManagement from "@/components/admin/multi-platform-video-management";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -84,17 +86,11 @@ export default function AdminDashboard() {
             </div>
 
             <TabsContent value="batches" className="p-6 mt-0">
-              <div className="space-y-6">
-                <h3 className="text-lg font-semibold text-gray-900">Content Management</h3>
-                <p className="text-gray-600">Content management features will be restored after JSX fix.</p>
-              </div>
+              <ContentManagement />
             </TabsContent>
 
             <TabsContent value="multi-platform" className="p-6 mt-0">
-              <div className="space-y-6">
-                <h3 className="text-lg font-semibold text-gray-900">Multi-Platform Video Management</h3>
-                <p className="text-gray-600">Multi-platform video features will be restored after JSX fix.</p>
-              </div>
+              <MultiPlatformVideoManagement />
             </TabsContent>
 
             <TabsContent value="ads" className="p-6 mt-0">
@@ -102,7 +98,7 @@ export default function AdminDashboard() {
             </TabsContent>
 
             <TabsContent value="brand-promotions" className="p-6 mt-0">
-              <BrandPromotions />
+              <BrandPromotions placement="between-videos" />
             </TabsContent>
 
             <TabsContent value="banner-ads" className="p-6 mt-0">
