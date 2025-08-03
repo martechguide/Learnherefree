@@ -1,58 +1,40 @@
-import { ReactNode } from "react";
-import { ResponsiveBannerAd } from "@/components/responsive-banner-ad";
-import { MobileResponsiveAd } from "@/components/mobile-responsive-ad";
+import React from 'react';
+import { HeaderAds, SidebarAds, FooterAds } from '@/components/ads/ad-placements';
+import { useAdSystem } from '@/hooks/use-ad-system';
 
 interface AppLayoutProps {
-  children: ReactNode;
-  pageType?: string;
-  showBannerAds?: boolean;
-  className?: string;
+  children: React.ReactNode;
+  showSidebar?: boolean;
 }
 
-export function AppLayout({ 
-  children, 
-  pageType = "default", 
-  showBannerAds = true,
-  className = "" 
-}: AppLayoutProps) {
+export default function AppLayout({ children, showSidebar = true }: AppLayoutProps) {
+  const { configs } = useAdSystem();
+
   return (
-    <div className={`min-h-screen pb-20 ${className}`}> {/* Extra padding for multiple ads */}
-      {/* Main Content */}
-      <main className="relative">
-        {children}
-      </main>
-      
-      {/* Page-specific banner ads */}
-      {showBannerAds && (
-        <>
-          {/* Primary bottom banner ad */}
-          <ResponsiveBannerAd 
-            placement={`${pageType}-bottom-primary`}
-            pageType={pageType}
-            className="z-50"
-          />
-          
-          {/* Secondary banner ad (for high-traffic pages) */}
-          {(pageType === 'home' || pageType === 'video' || pageType === 'subject') && (
-            <div className="fixed bottom-16 left-0 right-0 z-40">
-              <ResponsiveBannerAd 
-                placement={`${pageType}-bottom-secondary`}
-                pageType={pageType}
-                className="bg-gray-100 dark:bg-gray-800"
-                dismissible={true}
-              />
-            </div>
-          )}
-          
-          {/* Mobile-optimized ad */}
-          <MobileResponsiveAd 
-            placement={`${pageType}-mobile`}
-            pageType={pageType}
-            position="bottom"
-            minimizable={true}
-          />
-        </>
-      )}
+    <div className="min-h-screen bg-background">
+      {/* Header Ads */}
+      <div className="border-b border-border">
+        <HeaderAds adConfigs={configs} />
+      </div>
+
+      <div className="flex">
+        {/* Main Content */}
+        <main className={`flex-1 ${showSidebar ? 'pr-4' : ''}`}>
+          {children}
+        </main>
+
+        {/* Sidebar with Ads */}
+        {showSidebar && (
+          <aside className="w-80 flex-shrink-0 p-4 border-l border-border">
+            <SidebarAds adConfigs={configs} />
+          </aside>
+        )}
+      </div>
+
+      {/* Footer Ads */}
+      <footer className="border-t border-border mt-8">
+        <FooterAds adConfigs={configs} />
+      </footer>
     </div>
   );
 }

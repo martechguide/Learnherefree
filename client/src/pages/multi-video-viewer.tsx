@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft, GraduationCap } from "lucide-react";
 import MultiPlatformVideoEmbed from "@/components/multi-platform-video-embed";
-import { AppLayout } from "@/components/layout/app-layout";
 
 import type { MultiPlatformVideo, Subject } from "@shared/schema";
 
@@ -69,7 +68,7 @@ export default function MultiVideoViewer() {
   }
 
   return (
-    <AppLayout pageType="multi-video" showBannerAds={true} className="bg-gray-50">
+    <div className="min-h-screen bg-gray-50">
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
@@ -196,6 +195,6 @@ export default function MultiVideoViewer() {
           </div>
         </div>
       </main>
-    </AppLayout>
+    </div>
   );
 }

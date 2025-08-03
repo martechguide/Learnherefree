@@ -9,8 +9,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import BatchCard from "@/components/batch-card";
 import GridViewToggle, { getGridClassName } from "@/components/grid-view-toggle";
-import { AppLayout } from "@/components/layout/app-layout";
-import { ResponsiveBannerAd } from "@/components/responsive-banner-ad";
 
 import { useViewMode } from "@/hooks/use-view-mode";
 import { GraduationCap, LogOut, Settings } from "lucide-react";
@@ -87,7 +85,7 @@ export default function Home() {
   }
 
   return (
-    <AppLayout pageType="home" showBannerAds={true} className="bg-gray-50">
+    <div className="min-h-screen bg-gray-50">
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
@@ -157,6 +155,6 @@ export default function Home() {
           </Card>
         )}
       </main>
-    </AppLayout>
+    </div>
   );
 }
