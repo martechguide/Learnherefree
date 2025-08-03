@@ -32,7 +32,7 @@ import {
   Users,
   BarChart3
 } from "lucide-react";
-import type { Batch, DocumentFolder } from "@shared/schema";
+import type { Batch } from "@shared/schema";
 
 export default function Home() {
   const { user } = useAuth();
