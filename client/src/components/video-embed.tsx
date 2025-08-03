@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ExternalLink, AlertCircle } from "lucide-react";
 import VideoProtectionSystem from "./video-protection-system";
 import VideoSeekControls, { useVideoSeekControls } from "./video-seek-controls";
+import { useYouTubeAPI } from './youtube-api-helper';
 // Ads system completely removed
 
 interface VideoEmbedProps {
@@ -44,6 +45,9 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
+  // Enhanced YouTube API integration for better control functionality
+  const youtubeAPI = useYouTubeAPI(videoId, iframeRef);
+  
   // Video seeking controls
   const seekControls = useVideoSeekControls(iframeRef);
 
@@ -73,17 +77,24 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
           setIsLoading(false);
           setError(null);
           
-          // Initialize YouTube API communication
+          // Initialize YouTube API communication with enhanced setup
           if (iframeRef.current) {
-            const initMessage = {
-              event: 'listening',
-              id: videoId
-            };
-            iframeRef.current.contentWindow?.postMessage(JSON.stringify(initMessage), '*');
+            const messages = [
+              { event: 'listening', id: videoId },
+              { event: 'command', func: 'addEventListener', args: ['onStateChange'] },
+              { event: 'command', func: 'addEventListener', args: ['onReady'] }
+            ];
+            
+            messages.forEach(message => {
+              setTimeout(() => {
+                iframeRef.current?.contentWindow?.postMessage(JSON.stringify(message), '*');
+              }, 100);
+            });
           }
         } else if (data.event === "onStateChange") {
           // Handle player state changes for proper control integration
           // 1 = playing, 2 = paused, 3 = buffering, 5 = cued
+          console.log('YouTube State Change:', data.info);
         } else if (data.event === "video-progress") {
           const currentTime = data.info || data.currentTime || 0;
           if (currentTime > 0) {
@@ -227,17 +238,17 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
           {showControls && !isLoading && error !== "primary_failed" && (
             <div className="absolute bottom-4 left-4 right-4 z-[1000]">
               <VideoSeekControls
-                isPlaying={seekControls.isPlaying}
-                currentTime={seekControls.currentTime}
-                duration={seekControls.duration}
-                onSeek={seekControls.handleSeek}
-                onPlayPause={seekControls.handlePlayPause}
-                onSkipBackward={seekControls.handleSkipBackward}
-                onSkipForward={seekControls.handleSkipForward}
+                isPlaying={youtubeAPI.isPlaying || seekControls.isPlaying}
+                currentTime={youtubeAPI.currentTime || seekControls.currentTime}
+                duration={youtubeAPI.duration || seekControls.duration}
+                onSeek={youtubeAPI.controls.seek}
+                onPlayPause={youtubeAPI.controls.playPause}
+                onSkipBackward={youtubeAPI.controls.skipBackward}
+                onSkipForward={youtubeAPI.controls.skipForward}
                 onQualityChange={seekControls.handleQualityChange}
-                onVolumeChange={seekControls.handleVolumeChange}
-                onMute={seekControls.handleMute}
-                onUnmute={seekControls.handleUnmute}
+                onVolumeChange={youtubeAPI.controls.setVolume}
+                onMute={youtubeAPI.controls.mute}
+                onUnmute={youtubeAPI.controls.unmute}
                 className="animate-in slide-in-from-bottom-2 duration-300"
               />
             </div>

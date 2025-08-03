@@ -244,8 +244,15 @@ export function useVideoSeekControls(iframeRef: React.RefObject<HTMLIFrameElemen
   };
 
   const handleSeek = (time: number) => {
-    sendCommand('seekTo', [time, true]);
-    setCurrentTime(time);
+    // Ensure time is within valid bounds
+    const boundedTime = Math.max(0, Math.min(duration || Number.MAX_SAFE_INTEGER, time));
+    sendCommand('seekTo', [boundedTime, true]);
+    setCurrentTime(boundedTime);
+    
+    // Request updated time after seeking
+    setTimeout(() => {
+      sendCommand('getCurrentTime');
+    }, 500);
   };
 
   const handlePlayPause = () => {
@@ -258,13 +265,23 @@ export function useVideoSeekControls(iframeRef: React.RefObject<HTMLIFrameElemen
   };
 
   const handleSkipBackward = () => {
-    const newTime = Math.max(0, currentTime - 10);
-    handleSeek(newTime);
+    // Get current time before calculating new position
+    sendCommand('getCurrentTime');
+    setTimeout(() => {
+      const newTime = Math.max(0, currentTime - 10);
+      handleSeek(newTime);
+    }, 100);
   };
 
   const handleSkipForward = () => {
-    const newTime = Math.min(duration, currentTime + 10);
-    handleSeek(newTime);
+    // Get current time and duration before calculating new position
+    sendCommand('getCurrentTime');
+    sendCommand('getDuration');
+    setTimeout(() => {
+      const safeDuration = duration > 0 ? duration : Number.MAX_SAFE_INTEGER;
+      const newTime = Math.min(safeDuration, currentTime + 10);
+      handleSeek(newTime);
+    }, 100);
   };
 
   const handleQualityChange = (quality: string) => {
@@ -297,7 +314,7 @@ export function useVideoSeekControls(iframeRef: React.RefObject<HTMLIFrameElemen
     sendCommand('unMute');
   };
 
-  // Listen for YouTube player events
+  // Enhanced message handling for proper YouTube API integration
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       if (event.origin !== "https://www.youtube-nocookie.com" && event.origin !== "https://www.youtube.com") return;
@@ -306,20 +323,40 @@ export function useVideoSeekControls(iframeRef: React.RefObject<HTMLIFrameElemen
         const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
         
         if (data.event === "onStateChange") {
-          setIsPlaying(data.info === 1); // 1 = playing
-        } else if (data.event === "onDurationChange") {
-          setDuration(data.info || 0);
-        } else if (data.event === "onCurrentTimeUpdate") {
-          setCurrentTime(data.info || 0);
+          setIsPlaying(data.info === 1); // 1 = playing, 2 = paused
+        } else if (data.event === "onReady") {
+          // Request duration and current time when player is ready
+          sendCommand('getDuration');
+          sendCommand('getCurrentTime');
+        } else if (data.event === "infoDelivery") {
+          // Handle info delivery from YouTube API
+          if (data.info && typeof data.info === 'object') {
+            if (data.info.duration !== undefined) {
+              setDuration(data.info.duration);
+            }
+            if (data.info.currentTime !== undefined) {
+              setCurrentTime(data.info.currentTime);
+            }
+          }
         }
       } catch (e) {
         // Ignore parsing errors
       }
     };
 
+    // Continuous time update polling for better accuracy
+    const timeUpdateInterval = setInterval(() => {
+      if (isPlaying) {
+        sendCommand('getCurrentTime');
+      }
+    }, 1000);
+
     window.addEventListener("message", handleMessage);
-    return () => window.removeEventListener("message", handleMessage);
-  }, []);
+    return () => {
+      window.removeEventListener("message", handleMessage);
+      clearInterval(timeUpdateInterval);
+    };
+  }, [isPlaying]);
 
   return {
     isPlaying,
