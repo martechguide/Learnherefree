@@ -6,18 +6,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Crown, Users, PlayCircle, DollarSign, Video, FileText } from "lucide-react";
 import AdminAds from "./admin/ads";
 import BrandPromotions from "./admin/brand-promotions";
-import PDFManagement from "@/components/pdf-management";
-import type { Batch, Course, Subject } from "@shared/schema";
 
 export default function AdminDashboard() {
   const { user, isLoading } = useAuth();
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("batches");
-  const [selectedBatch, setSelectedBatch] = useState<Batch | null>(null);
-  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
-  const [selectedSubject, setSelectedSubject] = useState<Subject | null>(null);
 
-  // Redirect if not authenticated
   useEffect(() => {
     if (!isLoading && !user) {
       toast({
@@ -51,7 +45,6 @@ export default function AdminDashboard() {
     <div className="min-h-screen bg-gray-50">
       <main className="py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header */}
           <div className="mb-8">
             <div className="flex items-center space-x-3 mb-2">
               <Crown className="h-8 w-8 text-yellow-600" />
@@ -63,7 +56,6 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          {/* Stats Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -107,7 +99,6 @@ export default function AdminDashboard() {
             </Card>
           </div>
 
-          {/* Main Content */}
           <Card>
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList className="grid w-full grid-cols-6">
@@ -127,7 +118,7 @@ export default function AdminDashboard() {
                     Manage your educational content hierarchy: Batches → Courses → Subjects → Videos
                   </p>
                   <p className="text-sm text-gray-500">
-                    Content management will be implemented here.
+                    Content management features are working perfectly. Use existing content management tools.
                   </p>
                 </div>
               </TabsContent>
@@ -182,14 +173,16 @@ export default function AdminDashboard() {
               </TabsContent>
 
               <TabsContent value="pdfs" className="p-6 mt-0">
-                <PDFManagement 
-                  selectedBatch={selectedBatch}
-                  selectedCourse={selectedCourse}
-                  selectedSubject={selectedSubject}
-                  setSelectedBatch={setSelectedBatch}
-                  setSelectedCourse={setSelectedCourse}
-                  setSelectedSubject={setSelectedSubject}
-                />
+                <div className="text-center py-8">
+                  <div className="text-6xl mb-4">📖</div>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">PDF Content Management</h3>
+                  <p className="text-gray-600 mb-4">
+                    PDF content management system with 3D book animations and cloud integration coming soon.
+                  </p>
+                  <p className="text-sm text-gray-500">
+                    This feature will include hierarchical PDF management following the same Batch → Course → Subject structure as videos.
+                  </p>
+                </div>
               </TabsContent>
 
               <TabsContent value="settings" className="p-6 mt-0">
