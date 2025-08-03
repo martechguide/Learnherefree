@@ -41,7 +41,15 @@ export default function VideoAds({
       return;
     }
 
-    loadCurrentAd();
+    // Wrap in try-catch to prevent unhandled promise rejections
+    (async () => {
+      try {
+        await loadCurrentAd();
+      } catch (error) {
+        console.error('Error loading promotional video ad:', error);
+        onComplete();
+      }
+    })();
   }, [currentAdIndex, relevantAds.length]);
 
   useEffect(() => {
@@ -53,21 +61,35 @@ export default function VideoAds({
 
   const loadCurrentAd = async () => {
     const currentAd = relevantAds[currentAdIndex];
-    if (!currentAd) return;
+    if (!currentAd) {
+      onComplete();
+      return;
+    }
 
     setIsLoading(true);
 
-    if (currentAd.type === 'adsterra' && currentAd.vastTag) {
-      await loadVastAd(currentAd.vastTag);
-    } else if (currentAd.type === 'promotional' && currentAd.clickUrl) {
-      // Handle promotional video ads
-      setIsLoading(false);
+    try {
+      if (currentAd.type === 'adsterra' && currentAd.vastTag) {
+        await loadVastAd(currentAd.vastTag);
+      } else if (currentAd.type === 'promotional' && currentAd.clickUrl) {
+        // Handle promotional video ads
+        setIsLoading(false);
+      } else {
+        // Unknown ad type, skip
+        handleNextAd();
+      }
+    } catch (error) {
+      console.error('Failed to load ad configs:', error);
+      handleNextAd();
     }
   };
 
   const loadVastAd = async (vastTag: string) => {
     try {
       const response = await fetch(vastTag);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
       const vastXml = await response.text();
       const parser = new DOMParser();
       const xmlDoc = parser.parseFromString(vastXml, 'text/xml');
@@ -83,6 +105,7 @@ export default function VideoAds({
       }
     } catch (error) {
       console.error('Error loading VAST ad:', error);
+      setIsLoading(false);
       handleNextAd();
     }
   };
