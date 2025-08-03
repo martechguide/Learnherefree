@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, AlertCircle } from "lucide-react";
 import VideoProtectionSystem from "./video-protection-system";
-import SimpleYouTubeControls from "./simple-youtube-controls";
+import DirectYouTubePlayer from "./direct-youtube-player";
 // Ads system completely removed
 
 interface VideoEmbedProps {
@@ -38,7 +38,7 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
-  const [showControls, setShowControls] = useState(false);
+  const [showControls] = useState(false); // Not needed for DirectYouTubePlayer
   // Ads system removed
   const progressRef = useRef<number>(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -159,8 +159,6 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
     <div 
       className="relative bg-black video-embed-container rounded-lg overflow-hidden" 
       style={{ paddingBottom: "56.25%", height: 0 }}
-      onMouseEnter={() => setShowControls(true)}
-      onMouseLeave={() => setShowControls(false)}
     >
       {isLoading && (
         <div className="absolute inset-0 bg-black flex items-center justify-center z-10">
@@ -214,31 +212,14 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
         </div>
       ) : (
         <>
-          <iframe
-            ref={iframeRef}
-            src={currentEmbedUrl}
-            title={title}
-            className="absolute top-0 left-0 w-full h-full border-0 youtube-embed-iframe"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            onLoad={handleLoad}
-            onError={handleError}
-            loading="lazy"
-            sandbox="allow-scripts allow-same-origin allow-presentation"
+          {/* Direct YouTube Player with full API access - No iframe limitations */}
+          <DirectYouTubePlayer 
+            videoId={videoId}
+            className="absolute top-0 left-0 w-full h-full"
           />
+          
           {/* Universal Video Protection System - Applied to ALL embeds */}
           <VideoProtectionSystem />
-
-          {/* Simple YouTube controls - Direct API communication */}
-          {showControls && !isLoading && error !== "primary_failed" && (
-            <div className="absolute bottom-4 left-4 right-4 z-[1000]">
-              <SimpleYouTubeControls
-                videoId={videoId}
-                iframeRef={iframeRef}
-                className="animate-in slide-in-from-bottom-2 duration-300"
-              />
-            </div>
-          )}
 
           {/* Ads system completely removed */}
         </>
