@@ -109,7 +109,10 @@ export default function AdminDashboard() {
     enabled: !!selectedSubject?.id,
   });
 
-
+  const { data: subjectPlatformVideos = [], isLoading: subjectPlatformVideosLoading } = useQuery<MultiPlatformVideo[]>({
+    queryKey: ["/api/subjects", selectedSubject?.id, "multi-platform-videos"],
+    enabled: !!selectedSubject?.id,
+  });
 
   const { data: platformVideos = [], isLoading: platformVideosLoading } = useQuery<MultiPlatformVideo[]>({
     queryKey: ["/api/multi-platform-videos"],
@@ -519,6 +522,7 @@ export default function AdminDashboard() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/multi-platform-videos"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/subjects", selectedSubject?.id, "multi-platform-videos"] });
       setIsCreatePlatformVideoDialogOpen(false);
       setPlatformVideoForm({ 
         title: "", 
@@ -817,7 +821,6 @@ export default function AdminDashboard() {
       videoUrl: platformVideoForm.videoUrl,
       duration: platformVideoForm.duration || null,
       subjectId: selectedSubject?.id || null,
-      courseId: selectedCourse?.id || null,
       batchId: selectedBatch?.id || "",
       orderIndex: platformVideoForm.orderIndex,
       isActive: true,
@@ -1794,7 +1797,7 @@ export default function AdminDashboard() {
                     </div>
                   </div>
                   
-                  {videosLoading ? (
+                  {videosLoading || subjectPlatformVideosLoading ? (
                     <div className="grid gap-4">
                       {[...Array(3)].map((_, i) => (
                         <Card key={i} className="border border-gray-200">
@@ -1815,14 +1818,16 @@ export default function AdminDashboard() {
                     </div>
                   ) : (
                     <div className="grid gap-4">
+                      {/* YouTube Videos */}
                       {videos.map((video: VideoType) => (
-                        <Card key={video.id} className="border border-gray-200 hover:shadow-md transition-shadow">
+                        <Card key={`youtube-${video.id}`} className="border border-gray-200 hover:shadow-md transition-shadow">
                           <CardContent className="p-6">
                             <div className="flex justify-between items-start">
                               <div className="flex-1">
                                 <div className="flex items-center space-x-2 mb-2">
                                   <Video className="h-5 w-5 text-red-600" />
                                   <h4 className="text-lg font-medium text-gray-900">{video.title}</h4>
+                                  <Badge variant="outline" className="text-red-600 border-red-200">YouTube</Badge>
                                 </div>
                                 {video.description && (
                                   <p className="text-gray-600 text-sm mb-3">{video.description}</p>
@@ -1860,10 +1865,54 @@ export default function AdminDashboard() {
                           </CardContent>
                         </Card>
                       ))}
-                      {videos.length === 0 && (
+                      
+                      {/* Multi-Platform Videos */}
+                      {subjectPlatformVideos.map((video: MultiPlatformVideo) => (
+                        <Card key={`platform-${video.id}`} className="border border-gray-200 hover:shadow-md transition-shadow">
+                          <CardContent className="p-6">
+                            <div className="flex justify-between items-start">
+                              <div className="flex-1">
+                                <div className="flex items-center space-x-2 mb-2">
+                                  <div className="w-5 h-5 bg-blue-100 rounded flex items-center justify-center">
+                                    <span className="text-blue-600 font-bold text-xs">
+                                      {video.platform === 'vimeo' ? 'V' : 
+                                       video.platform === 'facebook' ? 'F' : 
+                                       video.platform === 'dailymotion' ? 'D' : 
+                                       video.platform === 'twitch' ? 'T' : 
+                                       video.platform === 'telegram' ? 'T' : '?'}
+                                    </span>
+                                  </div>
+                                  <h4 className="text-lg font-medium text-gray-900">{video.title}</h4>
+                                  <Badge variant="outline" className="text-blue-600 border-blue-200 capitalize">
+                                    {video.platform}
+                                  </Badge>
+                                </div>
+                                {video.description && (
+                                  <p className="text-gray-600 text-sm mb-3">{video.description}</p>
+                                )}
+                                <div className="flex items-center space-x-4 text-sm text-gray-500">
+                                  <span>Order: {video.orderIndex}</span>
+                                  {video.duration && <span>Duration: {video.duration}s</span>}
+                                  <span className="truncate max-w-xs">URL: {video.videoUrl}</span>
+                                </div>
+                              </div>
+                              <div className="flex space-x-2">
+                                <Button variant="outline" size="sm">
+                                  <Edit2 className="h-3 w-3" />
+                                </Button>
+                                <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700">
+                                  <Trash2 className="h-3 w-3" />
+                                </Button>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                      
+                      {videos.length === 0 && subjectPlatformVideos.length === 0 && (
                         <div className="text-center py-12">
                           <Video className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-                          <p className="text-gray-600">No videos added yet. Add your first unlisted YouTube video to get started.</p>
+                          <p className="text-gray-600">No videos added yet. Add your first YouTube video or multi-platform video to get started.</p>
                         </div>
                       )}
                     </div>
