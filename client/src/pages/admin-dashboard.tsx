@@ -26,6 +26,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft } from "lucide-react";
 import AdminAds from "./admin/ads";
 import BrandPromotions from "./admin/brand-promotions";
+import PDFManagement from "@/components/pdf-management";
 import type { Batch, Course, Subject, Video as VideoType, AdSettings, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 
@@ -84,7 +85,7 @@ export default function AdminDashboard() {
   const [platformVideoForm, setPlatformVideoForm] = useState({
     title: "",
     description: "",
-    platform: "vimeo" as const,
+    platform: "vimeo" as "facebook" | "vimeo" | "dailymotion" | "twitch" | "telegram",
     videoId: "",
     videoUrl: "",
     duration: 0,
@@ -866,7 +867,7 @@ export default function AdminDashboard() {
       platform: platformVideoForm.platform,
       videoId: platformVideoForm.videoId || "",
       videoUrl: platformVideoForm.videoUrl,
-      durationSeconds: platformVideoForm.duration || null,
+      duration: platformVideoForm.duration || null,
       subjectId: selectedSubject?.id || null,
       courseId: selectedCourse?.id || null,
       batchId: selectedBatch!.id,
@@ -913,6 +914,12 @@ export default function AdminDashboard() {
                   >
                     <Users className="h-4 w-4 mr-2" />
                     Content Management
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="pdfs" 
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
+                  >
+                    <div className="flex items-center">📖 PDF Content</div>
                   </TabsTrigger>
                   <TabsTrigger 
                     value="multi-platform" 
@@ -2525,6 +2532,22 @@ export default function AdminDashboard() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        
+        {/* PDF Content Tab */}
+        <TabsContent value="pdfs" className="p-6 mt-0">
+          <PDFManagement 
+            selectedBatch={selectedBatch}
+            selectedCourse={selectedCourse}
+            selectedSubject={selectedSubject}
+            setSelectedBatch={setSelectedBatch}
+            setSelectedCourse={setSelectedCourse}
+            setSelectedSubject={setSelectedSubject}
+          />
+        </TabsContent>
+
+        <TabsContent value="brand-promotions" className="p-6 mt-0">
+          <BrandPromotions />
+        </TabsContent>
       </main>
     </div>
   );

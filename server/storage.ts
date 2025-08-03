@@ -34,6 +34,12 @@ import {
   type InsertBrandPromotion,
   type InsertBrandAdPlacement,
   type InsertBrandPromotionAnalytics,
+  pdfDocuments,
+  type PdfDocument,
+  type InsertPdfDocument,
+  pdfProgress,
+  type PdfProgress,
+  type InsertPdfProgress,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, isNull, sql } from "drizzle-orm";
@@ -519,6 +525,85 @@ export class DatabaseStorage implements IStorage {
     // Note: Date range filtering would be implemented here when needed
 
     return await query.orderBy(desc(brandPromotionAnalytics.timestamp));
+  }
+
+  // PDF operations
+  async createPdfDocument(pdfData: InsertPdfDocument): Promise<PdfDocument> {
+    const [pdf] = await db.insert(pdfDocuments).values(pdfData).returning();
+    return pdf;
+  }
+
+  async getPdfDocumentsBySubject(subjectId: string): Promise<PdfDocument[]> {
+    return await db
+      .select()
+      .from(pdfDocuments)
+      .where(and(eq(pdfDocuments.subjectId, subjectId), eq(pdfDocuments.isActive, true)))
+      .orderBy(pdfDocuments.orderIndex);
+  }
+
+  async getPdfDocumentsByCourse(courseId: string): Promise<PdfDocument[]> {
+    return await db
+      .select()
+      .from(pdfDocuments)
+      .where(and(eq(pdfDocuments.courseId, courseId), eq(pdfDocuments.isActive, true)))
+      .orderBy(pdfDocuments.orderIndex);
+  }
+
+  async getPdfDocumentsByBatch(batchId: string): Promise<PdfDocument[]> {
+    return await db
+      .select()
+      .from(pdfDocuments)
+      .where(and(eq(pdfDocuments.batchId, batchId), eq(pdfDocuments.isActive, true)))
+      .orderBy(pdfDocuments.orderIndex);
+  }
+
+  async getPdfDocument(id: string): Promise<PdfDocument | undefined> {
+    const [pdf] = await db
+      .select()
+      .from(pdfDocuments)
+      .where(eq(pdfDocuments.id, id));
+    return pdf;
+  }
+
+  async updatePdfDocument(id: string, updates: Partial<InsertPdfDocument>): Promise<PdfDocument> {
+    const [pdf] = await db
+      .update(pdfDocuments)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(pdfDocuments.id, id))
+      .returning();
+    return pdf;
+  }
+
+  async deletePdfDocument(id: string): Promise<void> {
+    await db
+      .update(pdfDocuments)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(pdfDocuments.id, id));
+  }
+
+  // PDF progress operations
+  async getPdfProgress(userId: string, pdfId: string): Promise<PdfProgress | undefined> {
+    const [progress] = await db
+      .select()
+      .from(pdfProgress)
+      .where(and(eq(pdfProgress.userId, userId), eq(pdfProgress.pdfId, pdfId)));
+    return progress;
+  }
+
+  async updatePdfProgress(progressData: InsertPdfProgress): Promise<PdfProgress> {
+    const existingProgress = await this.getPdfProgress(progressData.userId!, progressData.pdfId!);
+    
+    if (existingProgress) {
+      const [progress] = await db
+        .update(pdfProgress)
+        .set({ ...progressData, lastReadAt: new Date() })
+        .where(and(eq(pdfProgress.userId, progressData.userId!), eq(pdfProgress.pdfId, progressData.pdfId!)))
+        .returning();
+      return progress;
+    } else {
+      const [progress] = await db.insert(pdfProgress).values(progressData).returning();
+      return progress;
+    }
   }
 }
 

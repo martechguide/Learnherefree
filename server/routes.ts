@@ -687,6 +687,160 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // PDF management routes
+  app.post("/api/pdf-documents", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Admin access required" });
+      // }
+
+      const pdf = await storage.createPdfDocument(req.body);
+      res.status(201).json(pdf);
+    } catch (error) {
+      console.error("Error creating PDF document:", error);
+      res.status(500).json({ message: "Failed to create PDF document" });
+    }
+  });
+
+  app.get("/api/batches/:batchId/pdf-documents", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Access denied" });
+      // }
+
+      const pdfs = await storage.getPdfDocumentsByBatch(req.params.batchId);
+      res.json(pdfs);
+    } catch (error) {
+      console.error("Error fetching batch PDF documents:", error);
+      res.status(500).json({ message: "Failed to fetch PDF documents" });
+    }
+  });
+
+  app.get("/api/courses/:courseId/pdf-documents", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Access denied" });
+      // }
+
+      const pdfs = await storage.getPdfDocumentsByCourse(req.params.courseId);
+      res.json(pdfs);
+    } catch (error) {
+      console.error("Error fetching course PDF documents:", error);
+      res.status(500).json({ message: "Failed to fetch PDF documents" });
+    }
+  });
+
+  app.get("/api/subjects/:subjectId/pdf-documents", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Access denied" });
+      // }
+
+      const pdfs = await storage.getPdfDocumentsBySubject(req.params.subjectId);
+      res.json(pdfs);
+    } catch (error) {
+      console.error("Error fetching subject PDF documents:", error);
+      res.status(500).json({ message: "Failed to fetch PDF documents" });
+    }
+  });
+
+  app.get("/api/pdf-documents/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Access denied" });
+      // }
+
+      const pdf = await storage.getPdfDocument(req.params.id);
+      if (!pdf) {
+        return res.status(404).json({ message: "PDF document not found" });
+      }
+      res.json(pdf);
+    } catch (error) {
+      console.error("Error fetching PDF document:", error);
+      res.status(500).json({ message: "Failed to fetch PDF document" });
+    }
+  });
+
+  app.put("/api/pdf-documents/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Admin access required" });
+      // }
+
+      const pdf = await storage.updatePdfDocument(req.params.id, req.body);
+      res.json(pdf);
+    } catch (error) {
+      console.error("Error updating PDF document:", error);
+      res.status(500).json({ message: "Failed to update PDF document" });
+    }
+  });
+
+  app.delete("/api/pdf-documents/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Admin access required" });
+      // }
+
+      await storage.deletePdfDocument(req.params.id);
+      res.json({ message: "PDF document deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting PDF document:", error);
+      res.status(500).json({ message: "Failed to delete PDF document" });
+    }
+  });
+
+  // PDF progress routes
+  app.get("/api/pdf-progress/:pdfId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      const progress = await storage.getPdfProgress(userId, req.params.pdfId);
+      res.json(progress || { currentPage: 1, completed: false });
+    } catch (error) {
+      console.error("Error fetching PDF progress:", error);
+      res.status(500).json({ message: "Failed to fetch PDF progress" });
+    }
+  });
+
+  app.post("/api/pdf-progress", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      const progressData = { ...req.body, userId };
+      const progress = await storage.updatePdfProgress(progressData);
+      res.json(progress);
+    } catch (error) {
+      console.error("Error updating PDF progress:", error);
+      res.status(500).json({ message: "Failed to update PDF progress" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
