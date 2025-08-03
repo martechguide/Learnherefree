@@ -51,8 +51,8 @@ function AppContent() {
       {/* Show banner ads only on main website pages (not admin) */}
       {isAuthenticated && !window.location.pathname.startsWith('/admin') && (
         <>
-          <ResponsiveBannerAd placement="global-bottom" />
-          <MobileResponsiveAd placement="global-mobile" position="bottom" />
+          <ResponsiveBannerAd placement="global-bottom" pageType="global" />
+          <MobileResponsiveAd placement="global-mobile" pageType="global" position="bottom" />
         </>
       )}
     </div>

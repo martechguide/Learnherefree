@@ -1,19 +1,23 @@
 import { useState, useEffect } from "react";
 import { X } from "lucide-react";
+import { useBannerSettings } from "@/hooks/use-banner-settings";
 
 interface ResponsiveBannerAdProps {
   placement?: string;
   className?: string;
   dismissible?: boolean;
+  pageType?: string;
 }
 
 export function ResponsiveBannerAd({ 
   placement = "bottom-banner", 
   className = "",
-  dismissible = true 
+  dismissible = true,
+  pageType = "global"
 }: ResponsiveBannerAdProps) {
   const [isVisible, setIsVisible] = useState(true);
   const [adContent, setAdContent] = useState<any>(null);
+  const { shouldShowAds, shouldShowOnPage, settings } = useBannerSettings();
 
   useEffect(() => {
     // Load ad content based on placement
@@ -112,7 +116,8 @@ export function ResponsiveBannerAd({
     setIsVisible(false);
   };
 
-  if (!isVisible || !adContent) {
+  // Check banner settings before rendering
+  if (!shouldShowAds() || !shouldShowOnPage(pageType) || !isVisible || !adContent) {
     return null;
   }
 
@@ -177,7 +182,7 @@ export function ResponsiveBannerAd({
         {(adContent.type === 'programmatic' || adContent.type === 'fallback') && renderProgrammaticAd(adContent.data)}
         
         {/* Dismiss Button */}
-        {dismissible && (
+        {(dismissible && !!settings.dismissible && !!settings.showCloseButton) && (
           <button
             onClick={handleDismiss}
             className="absolute top-2 right-2 p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"

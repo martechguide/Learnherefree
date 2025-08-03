@@ -28,6 +28,7 @@ export function AppLayout({
           {/* Primary bottom banner ad */}
           <ResponsiveBannerAd 
             placement={`${pageType}-bottom-primary`}
+            pageType={pageType}
             className="z-50"
           />
           
@@ -36,6 +37,7 @@ export function AppLayout({
             <div className="fixed bottom-16 left-0 right-0 z-40">
               <ResponsiveBannerAd 
                 placement={`${pageType}-bottom-secondary`}
+                pageType={pageType}
                 className="bg-gray-100 dark:bg-gray-800"
                 dismissible={true}
               />
@@ -45,6 +47,7 @@ export function AppLayout({
           {/* Mobile-optimized ad */}
           <MobileResponsiveAd 
             placement={`${pageType}-mobile`}
+            pageType={pageType}
             position="bottom"
             minimizable={true}
           />

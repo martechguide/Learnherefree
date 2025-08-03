@@ -1,21 +1,25 @@
 import { useState, useEffect } from "react";
 import { X, ChevronUp } from "lucide-react";
+import { useBannerSettings } from "@/hooks/use-banner-settings";
 
 interface MobileResponsiveAdProps {
   placement?: string;
   position?: 'bottom' | 'top';
   minimizable?: boolean;
+  pageType?: string;
 }
 
 export function MobileResponsiveAd({ 
   placement = "mobile-banner", 
   position = "bottom",
-  minimizable = true 
+  minimizable = true,
+  pageType = "global"
 }: MobileResponsiveAdProps) {
   const [isVisible, setIsVisible] = useState(true);
   const [isMinimized, setIsMinimized] = useState(false);
   const [adContent, setAdContent] = useState<any>(null);
   const [isMobile, setIsMobile] = useState(false);
+  const { shouldShowMobileAds, shouldShowOnPage, settings } = useBannerSettings();
 
   useEffect(() => {
     // Check if device is mobile
@@ -106,8 +110,8 @@ export function MobileResponsiveAd({
     }
   };
 
-  // Only show on mobile devices
-  if (!isMobile || !isVisible || !adContent) {
+  // Only show on mobile devices if banner settings allow
+  if (!isMobile || !shouldShowMobileAds() || !shouldShowOnPage(pageType) || !isVisible || !adContent) {
     return null;
   }
 
@@ -119,7 +123,7 @@ export function MobileResponsiveAd({
     <div className={`fixed left-0 right-0 z-50 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 shadow-lg ${positionClasses} transition-transform duration-300 ${isMinimized ? 'transform translate-y-[calc(100%-2rem)]' : ''}`}>
       <div className="relative">
         {/* Minimize/Maximize button */}
-        {minimizable && (
+        {(minimizable && !!settings.minimizable) && (
           <button
             onClick={() => setIsMinimized(!isMinimized)}
             className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-t-lg px-3 py-1 shadow-sm"
