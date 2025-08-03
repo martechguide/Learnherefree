@@ -823,6 +823,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create document folder (Admin only)
+  app.post("/api/admin/document-folders", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const folderData = insertDocumentFolderSchema.parse(req.body);
+      const folder = await storage.createDocumentFolder(folderData);
+      res.json(folder);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid folder data", errors: error.errors });
+      }
+      console.error("Error creating document folder:", error);
+      res.status(500).json({ message: "Failed to create document folder" });
+    }
+  });
+
+  // Update document folder (Admin only)
+  app.put("/api/admin/document-folders/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { id } = req.params;
+      const folderData = insertDocumentFolderSchema.partial().parse(req.body);
+      const folder = await storage.updateDocumentFolder(id, folderData);
+      res.json(folder);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid folder data", errors: error.errors });
+      }
+      console.error("Error updating document folder:", error);
+      res.status(500).json({ message: "Failed to update document folder" });
+    }
+  });
+
+  // Delete document folder (Admin only)
+  app.delete("/api/admin/document-folders/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { id } = req.params;
+      await storage.deleteDocumentFolder(id);
+      res.json({ message: "Document folder deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting document folder:", error);
+      res.status(500).json({ message: "Failed to delete document folder" });
+    }
+  });
+
   // Get all documents
   app.get("/api/documents", isAuthenticated, async (req: any, res) => {
     try {

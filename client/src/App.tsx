@@ -9,6 +9,8 @@ import { MobileResponsiveAd } from "@/components/mobile-responsive-ad";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
 import Home from "@/pages/home";
+import ReadHere from "@/pages/read-here";
+import PresentationsHere from "@/pages/presentations-here";
 import BatchSubjects from "@/pages/batch-subjects";
 import SubjectVideos from "@/pages/subject-videos";
 import VideoPlayer from "@/pages/video-player";
@@ -30,6 +32,8 @@ function Router() {
       ) : (
         <>
           <Route path="/" component={Home} />
+          <Route path="/read-here" component={ReadHere} />
+          <Route path="/presentations" component={PresentationsHere} />
           <Route path="/batch/:batchId" component={BatchSubjects} />
           <Route path="/batch/:batchId/course/:courseId" component={BatchSubjects} />
           <Route path="/batch/:batchId/subject/:subjectId" component={SubjectVideos} />
@@ -37,7 +41,6 @@ function Router() {
           <Route path="/video/:videoId" component={VideoPlayer} />
           <Route path="/multi-video/:videoId" component={MultiVideoViewer} />
           <Route path="/pdfs" component={PDFFolders} />
-          <Route path="/presentations" component={PPTFolders} />
           <Route path="/documents/pdf" component={PDFDocuments} />
           <Route path="/documents/ppt" component={PPTDocuments} />
           <Route path="/documents/:type/:id" component={DocumentViewer} />
