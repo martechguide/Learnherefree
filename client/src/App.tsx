@@ -14,6 +14,9 @@ import SubjectVideos from "@/pages/subject-videos";
 import VideoPlayer from "@/pages/video-player";
 import MultiVideoViewer from "@/pages/multi-video-viewer";
 import AdminDashboard from "@/pages/admin-dashboard";
+import PDFDocuments from "@/pages/pdf-documents";
+import PPTDocuments from "@/pages/ppt-presentations";
+import DocumentViewer from "@/pages/document-viewer";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -31,6 +34,9 @@ function Router() {
           <Route path="/batch/:batchId/course/:courseId/subject/:subjectId" component={SubjectVideos} />
           <Route path="/video/:videoId" component={VideoPlayer} />
           <Route path="/multi-video/:videoId" component={MultiVideoViewer} />
+          <Route path="/documents/pdf" component={PDFDocuments} />
+          <Route path="/documents/ppt" component={PPTDocuments} />
+          <Route path="/documents/:type/:id" component={DocumentViewer} />
           <Route path="/admin" component={AdminDashboard} />
           <Route path="/admin-dashboard" component={AdminDashboard} />
         </>

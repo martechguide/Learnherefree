@@ -14,7 +14,10 @@ import {
   insertBrandPromotionSchema,
   insertBrandAdPlacementSchema,
   insertBrandPromotionAnalyticsSchema,
-  insertBannerAdSettingsSchema
+  insertBannerAdSettingsSchema,
+  insertDocumentSchema,
+  insertDocumentCategorySchema,
+  insertDocumentProgressSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -770,6 +773,173 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       res.status(500).json({ message: "Failed to update banner ad settings" });
+    }
+  });
+
+  // Document Routes
+  // Get all documents
+  app.get("/api/documents", isAuthenticated, async (req: any, res) => {
+    try {
+      const { type } = req.query;
+      let documents;
+      
+      if (type && (type === 'pdf' || type === 'ppt')) {
+        documents = await storage.getDocumentsByType(type);
+      } else {
+        documents = await storage.getDocuments();
+      }
+      
+      res.json(documents);
+    } catch (error) {
+      console.error("Error fetching documents:", error);
+      res.status(500).json({ message: "Failed to fetch documents" });
+    }
+  });
+
+  // Get single document
+  app.get("/api/documents/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const document = await storage.getDocument(id);
+      
+      if (!document) {
+        return res.status(404).json({ message: "Document not found" });
+      }
+      
+      res.json(document);
+    } catch (error) {
+      console.error("Error fetching document:", error);
+      res.status(500).json({ message: "Failed to fetch document" });
+    }
+  });
+
+  // Create new document (Admin only)
+  app.post("/api/admin/documents", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const documentData = insertDocumentSchema.parse(req.body);
+      const document = await storage.createDocument(documentData);
+      res.json(document);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid document data", errors: error.errors });
+      }
+      console.error("Error creating document:", error);
+      res.status(500).json({ message: "Failed to create document" });
+    }
+  });
+
+  // Update document (Admin only)
+  app.put("/api/admin/documents/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { id } = req.params;
+      const documentData = insertDocumentSchema.partial().parse(req.body);
+      const document = await storage.updateDocument(id, documentData);
+      res.json(document);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid document data", errors: error.errors });
+      }
+      console.error("Error updating document:", error);
+      res.status(500).json({ message: "Failed to update document" });
+    }
+  });
+
+  // Delete document (Admin only)
+  app.delete("/api/admin/documents/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { id } = req.params;
+      await storage.deleteDocument(id);
+      res.json({ message: "Document deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting document:", error);
+      res.status(500).json({ message: "Failed to delete document" });
+    }
+  });
+
+  // Document Categories Routes
+  app.get("/api/document-categories", isAuthenticated, async (req: any, res) => {
+    try {
+      const categories = await storage.getDocumentCategories();
+      res.json(categories);
+    } catch (error) {
+      console.error("Error fetching document categories:", error);
+      res.status(500).json({ message: "Failed to fetch document categories" });
+    }
+  });
+
+  app.get("/api/document-categories/:id/documents", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const documents = await storage.getDocumentsByCategory(id);
+      res.json(documents);
+    } catch (error) {
+      console.error("Error fetching documents by category:", error);
+      res.status(500).json({ message: "Failed to fetch documents by category" });
+    }
+  });
+
+  // Document Progress Routes
+  app.get("/api/document-progress/:documentId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { documentId } = req.params;
+      
+      const progress = await storage.getDocumentProgress(userId, documentId);
+      res.json(progress);
+    } catch (error) {
+      console.error("Error fetching document progress:", error);
+      res.status(500).json({ message: "Failed to fetch document progress" });
+    }
+  });
+
+  app.post("/api/document-progress", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const progressData = insertDocumentProgressSchema.parse({
+        ...req.body,
+        userId
+      });
+      
+      const progress = await storage.updateDocumentProgress(progressData);
+      res.json(progress);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid progress data", errors: error.errors });
+      }
+      console.error("Error updating document progress:", error);
+      res.status(500).json({ message: "Failed to update document progress" });
+    }
+  });
+
+  app.get("/api/user/document-progress", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const progress = await storage.getUserDocumentProgress(userId);
+      res.json(progress);
+    } catch (error) {
+      console.error("Error fetching user document progress:", error);
+      res.status(500).json({ message: "Failed to fetch user document progress" });
     }
   });
 

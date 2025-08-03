@@ -12,6 +12,10 @@ import {
   brandAdPlacements,
   brandPromotionAnalytics,
   bannerAdSettings,
+  documents,
+  documentCategories,
+  documentCategoryAssignments,
+  documentProgress,
   type User,
   type UpsertUser,
   type Batch,
@@ -26,6 +30,9 @@ import {
   type BrandAdPlacement,
   type BrandPromotionAnalytics,
   type BannerAdSettings,
+  type Document,
+  type DocumentCategory,
+  type DocumentProgress,
   type InsertBatch,
   type InsertCourse,
   type InsertSubject,
@@ -37,6 +44,9 @@ import {
   type InsertBrandAdPlacement,
   type InsertBrandPromotionAnalytics,
   type InsertBannerAdSettings,
+  type InsertDocument,
+  type InsertDocumentCategory,
+  type InsertDocumentProgress,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, isNull, sql } from "drizzle-orm";
@@ -119,6 +129,24 @@ export interface IStorage {
   // Banner ad settings operations
   getBannerAdSettings(): Promise<BannerAdSettings | undefined>;
   updateBannerAdSettings(settings: Partial<InsertBannerAdSettings>): Promise<BannerAdSettings>;
+
+  // Document operations
+  getDocuments(): Promise<Document[]>;
+  getDocument(id: string): Promise<Document | undefined>;
+  getDocumentsByType(type: 'pdf' | 'ppt'): Promise<Document[]>;
+  createDocument(document: InsertDocument): Promise<Document>;
+  updateDocument(id: string, document: Partial<InsertDocument>): Promise<Document>;
+  deleteDocument(id: string): Promise<void>;
+
+  // Document category operations
+  getDocumentCategories(): Promise<DocumentCategory[]>;
+  createDocumentCategory(category: InsertDocumentCategory): Promise<DocumentCategory>;
+  getDocumentsByCategory(categoryId: string): Promise<Document[]>;
+
+  // Document progress operations
+  getDocumentProgress(userId: string, documentId: string): Promise<DocumentProgress | undefined>;
+  updateDocumentProgress(progress: InsertDocumentProgress): Promise<DocumentProgress>;
+  getUserDocumentProgress(userId: string): Promise<DocumentProgress[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -554,6 +582,107 @@ export class DatabaseStorage implements IStorage {
         .returning();
       return created;
     }
+  }
+
+  // Document operations
+  async getDocuments(): Promise<Document[]> {
+    return await db.select().from(documents).where(eq(documents.isActive, true)).orderBy(desc(documents.createdAt));
+  }
+
+  async getDocument(id: string): Promise<Document | undefined> {
+    const [document] = await db.select().from(documents).where(eq(documents.id, id));
+    return document;
+  }
+
+  async getDocumentsByType(type: 'pdf' | 'ppt'): Promise<Document[]> {
+    return await db.select().from(documents).where(and(eq(documents.type, type), eq(documents.isActive, true))).orderBy(desc(documents.createdAt));
+  }
+
+  async createDocument(documentData: InsertDocument): Promise<Document> {
+    const [document] = await db.insert(documents).values(documentData).returning();
+    return document;
+  }
+
+  async updateDocument(id: string, documentData: Partial<InsertDocument>): Promise<Document> {
+    const [document] = await db
+      .update(documents)
+      .set({ ...documentData, updatedAt: new Date() })
+      .where(eq(documents.id, id))
+      .returning();
+    return document;
+  }
+
+  async deleteDocument(id: string): Promise<void> {
+    await db.update(documents)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(documents.id, id));
+  }
+
+  // Document category operations
+  async getDocumentCategories(): Promise<DocumentCategory[]> {
+    return await db.select().from(documentCategories).where(eq(documentCategories.isActive, true));
+  }
+
+  async createDocumentCategory(categoryData: InsertDocumentCategory): Promise<DocumentCategory> {
+    const [category] = await db.insert(documentCategories).values(categoryData).returning();
+    return category;
+  }
+
+  async getDocumentsByCategory(categoryId: string): Promise<Document[]> {
+    const result = await db
+      .select({
+        id: documents.id,
+        title: documents.title,
+        description: documents.description,
+        type: documents.type,
+        fileUrl: documents.fileUrl,
+        embedUrl: documents.embedUrl,
+        platform: documents.platform,
+        thumbnailUrl: documents.thumbnailUrl,
+        pageCount: documents.pageCount,
+        fileSize: documents.fileSize,
+        isActive: documents.isActive,
+        createdAt: documents.createdAt,
+        updatedAt: documents.updatedAt,
+      })
+      .from(documents)
+      .innerJoin(documentCategoryAssignments, eq(documentCategoryAssignments.documentId, documents.id))
+      .where(and(eq(documentCategoryAssignments.categoryId, categoryId), eq(documents.isActive, true)));
+    
+    return result;
+  }
+
+  // Document progress operations
+  async getDocumentProgress(userId: string, documentId: string): Promise<DocumentProgress | undefined> {
+    const [progress] = await db
+      .select()
+      .from(documentProgress)
+      .where(and(eq(documentProgress.userId, userId), eq(documentProgress.documentId, documentId)));
+    return progress;
+  }
+
+  async updateDocumentProgress(progressData: InsertDocumentProgress): Promise<DocumentProgress> {
+    const [progress] = await db
+      .insert(documentProgress)
+      .values(progressData)
+      .onConflictDoUpdate({
+        target: [documentProgress.userId, documentProgress.documentId],
+        set: {
+          ...progressData,
+          lastViewedAt: new Date(),
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return progress;
+  }
+
+  async getUserDocumentProgress(userId: string): Promise<DocumentProgress[]> {
+    return await db
+      .select()
+      .from(documentProgress)
+      .where(eq(documentProgress.userId, userId))
+      .orderBy(desc(documentProgress.lastViewedAt));
   }
 }
 

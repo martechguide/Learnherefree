@@ -289,6 +289,55 @@ export const bannerAdSettings = pgTable("banner_ad_settings", {
   updatedAt: timestamp("updated_at").default(sql`now()`),
 });
 
+// Documents table for PDF and PPT management
+export const documents = pgTable("documents", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  type: varchar("type").notNull(), // 'pdf' or 'ppt'
+  fileUrl: varchar("file_url"),
+  embedUrl: varchar("embed_url"),
+  platform: varchar("platform"), // 'google_drive', 'onedrive', 'upload'
+  thumbnailUrl: varchar("thumbnail_url"),
+  pageCount: integer("page_count"),
+  fileSize: integer("file_size"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Document categories for organization
+export const documentCategories = pgTable("document_categories", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  icon: varchar("icon"),
+  color: varchar("color"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Document-Category relationship table
+export const documentCategoryAssignments = pgTable("document_category_assignments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  documentId: varchar("document_id").notNull().references(() => documents.id, { onDelete: "cascade" }),
+  categoryId: varchar("category_id").notNull().references(() => documentCategories.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// User document progress tracking
+export const documentProgress = pgTable("document_progress", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  documentId: varchar("document_id").notNull().references(() => documents.id, { onDelete: "cascade" }),
+  currentPage: integer("current_page").default(1),
+  totalPages: integer("total_pages"),
+  completionPercentage: integer("completion_percentage").default(0),
+  lastViewedAt: timestamp("last_viewed_at").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Schemas for validation
 export const insertBatchSchema = createInsertSchema(batches).omit({
   id: true,
@@ -359,6 +408,55 @@ export const insertBannerAdSettingsSchema = createInsertSchema(bannerAdSettings)
   updatedAt: true,
 });
 
+export const insertDocumentSchema = createInsertSchema(documents).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertDocumentCategorySchema = createInsertSchema(documentCategories).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertDocumentProgressSchema = createInsertSchema(documentProgress).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// Document relations
+export const documentsRelations = relations(documents, ({ many }) => ({
+  categoryAssignments: many(documentCategoryAssignments),
+  progress: many(documentProgress),
+}));
+
+export const documentCategoriesRelations = relations(documentCategories, ({ many }) => ({
+  assignments: many(documentCategoryAssignments),
+}));
+
+export const documentCategoryAssignmentsRelations = relations(documentCategoryAssignments, ({ one }) => ({
+  document: one(documents, {
+    fields: [documentCategoryAssignments.documentId],
+    references: [documents.id],
+  }),
+  category: one(documentCategories, {
+    fields: [documentCategoryAssignments.categoryId],
+    references: [documentCategories.id],
+  }),
+}));
+
+export const documentProgressRelations = relations(documentProgress, ({ one }) => ({
+  user: one(users, {
+    fields: [documentProgress.userId],
+    references: [users.id],
+  }),
+  document: one(documents, {
+    fields: [documentProgress.documentId],
+    references: [documents.id],
+  }),
+}));
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -374,6 +472,9 @@ export type BrandPromotion = typeof brandPromotions.$inferSelect;
 export type BrandAdPlacement = typeof brandAdPlacements.$inferSelect;
 export type BrandPromotionAnalytics = typeof brandPromotionAnalytics.$inferSelect;
 export type BannerAdSettings = typeof bannerAdSettings.$inferSelect;
+export type Document = typeof documents.$inferSelect;
+export type DocumentCategory = typeof documentCategories.$inferSelect;
+export type DocumentProgress = typeof documentProgress.$inferSelect;
 
 export type InsertBatch = z.infer<typeof insertBatchSchema>;
 export type InsertCourse = z.infer<typeof insertCourseSchema>;
@@ -387,3 +488,6 @@ export type InsertBrandAdPlacement = z.infer<typeof insertBrandAdPlacementSchema
 export type InsertBrandPromotionAnalytics = z.infer<typeof insertBrandPromotionAnalyticsSchema>;
 export type InsertAdSettings = z.infer<typeof insertAdSettingsSchema>;
 export type InsertBannerAdSettings = z.infer<typeof insertBannerAdSettingsSchema>;
+export type InsertDocument = z.infer<typeof insertDocumentSchema>;
+export type InsertDocumentCategory = z.infer<typeof insertDocumentCategorySchema>;
+export type InsertDocumentProgress = z.infer<typeof insertDocumentProgressSchema>;
