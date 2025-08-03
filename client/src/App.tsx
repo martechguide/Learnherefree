@@ -4,6 +4,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
+import { ResponsiveBannerAd } from "@/components/responsive-banner-ad";
+import { MobileResponsiveAd } from "@/components/mobile-responsive-ad";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
 import Home from "@/pages/home";
@@ -38,12 +40,30 @@ function Router() {
   );
 }
 
+function AppContent() {
+  const { isAuthenticated } = useAuth();
+
+  return (
+    <div className="min-h-screen pb-16"> {/* Add padding bottom for banner ad */}
+      <Toaster />
+      <Router />
+      
+      {/* Show banner ads on all authenticated pages */}
+      {isAuthenticated && (
+        <>
+          <ResponsiveBannerAd placement="global-bottom" />
+          <MobileResponsiveAd placement="global-mobile" position="bottom" />
+        </>
+      )}
+    </div>
+  );
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Toaster />
-        <Router />
+        <AppContent />
       </TooltipProvider>
     </QueryClientProvider>
   );

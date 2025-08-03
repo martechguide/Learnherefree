@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { GraduationCap, ArrowLeft, Play, Clock } from "lucide-react";
 import GridViewToggle, { getGridClassName } from "@/components/grid-view-toggle";
+import { AppLayout } from "@/components/layout/app-layout";
 
 import { useViewMode } from "@/hooks/use-view-mode";
 import PlatformVideoTabs from "@/components/platform-video-tabs";
@@ -100,7 +101,7 @@ export default function SubjectVideos() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <AppLayout pageType="subject" showBannerAds={true} className="bg-gray-50">
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
@@ -157,6 +158,6 @@ export default function SubjectVideos() {
           multiPlatformVideos={multiPlatformVideos || []}
         />
       </main>
-    </div>
+    </AppLayout>
   );
 }

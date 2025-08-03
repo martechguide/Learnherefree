@@ -11,6 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import SecureVideoEmbed from "@/components/secure-video-embed";
 import { BetweenVideosAds, NativeAds } from "@/components/ads/ad-placements";
+import { AppLayout } from "@/components/layout/app-layout";
 
 import { useAdSystem } from "@/hooks/use-ad-system";
 import VideoAds from "@/components/ads/video-ads";
