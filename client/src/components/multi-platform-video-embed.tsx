@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 
 export type VideoPlatform = 'youtube' | 'vimeo' | 'facebook' | 'dailymotion' | 'twitch' | 'peertube' | 'rumble' | 'telegram';
@@ -20,11 +20,12 @@ const getEmbedUrl = (platform: VideoPlatform, videoId?: string, videoUrl?: strin
       return `https://player.vimeo.com/video/${videoId}?badge=0&autopause=0&player_id=0&app_id=58479`;
     
     case 'facebook':
-      // Facebook Graph API embed URL (requires public video and proper permissions)
-      if (videoId) {
-        return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(videoUrl || '')}&width=560&show_text=false&appId=1&height=315`;
+      // Facebook embed URL with multiple fallback options
+      if (videoUrl) {
+        // Try Facebook's embed plugin first
+        return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(videoUrl)}&width=560&show_text=false&height=315&auto_play=false&allowfullscreen=true`;
       }
-      return videoUrl || '';
+      return '';
     
     case 'dailymotion':
       return `https://www.dailymotion.com/embed/video/${videoId}`;
@@ -95,7 +96,99 @@ const getIframeProps = (platform: VideoPlatform) => {
   }
 };
 
+// Advanced Facebook Video Embed Component
+const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: string }) => {
+  const [embedFailed, setEmbedFailed] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
+  // Multiple Facebook embed URL strategies
+  const getFacebookEmbedUrls = (url: string) => {
+    const encodedUrl = encodeURIComponent(url);
+    return [
+      // Strategy 1: Official Facebook plugin
+      `https://www.facebook.com/plugins/video.php?href=${encodedUrl}&width=560&show_text=false&height=315&auto_play=false&allowfullscreen=true`,
+      // Strategy 2: Facebook embed with different parameters
+      `https://www.facebook.com/plugins/video.php?href=${encodedUrl}&width=100%25&show_text=false&height=315&appId`,
+      // Strategy 3: Direct video ID extraction (if possible)
+      url.includes('/videos/') ? `https://www.facebook.com/video/embed?video_id=${url.split('/videos/')[1]?.split('/')[0]}` : null
+    ].filter(Boolean);
+  };
+
+  const embedUrls = getFacebookEmbedUrls(videoUrl);
+  const [currentUrlIndex, setCurrentUrlIndex] = useState(0);
+
+  useEffect(() => {
+    setIsLoading(true);
+    setEmbedFailed(false);
+  }, [videoUrl]);
+
+  const handleIframeLoad = () => {
+    setIsLoading(false);
+  };
+
+  const handleIframeError = () => {
+    if (currentUrlIndex < embedUrls.length - 1) {
+      // Try next embed URL
+      setCurrentUrlIndex(prev => prev + 1);
+    } else {
+      // All strategies failed
+      setEmbedFailed(true);
+      setIsLoading(false);
+    }
+  };
+
+  if (embedFailed) {
+    return (
+      <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
+        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg">
+          <div className="text-center space-y-4 p-8">
+            <div className="text-5xl">📘</div>
+            <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
+            <p className="text-gray-600 text-sm mb-4 max-w-md">
+              यह Facebook video आपकी website पर directly embed नहीं हो सकता। Facebook पर देखने के लिए नीचे click करें।
+            </p>
+            <a
+              href={videoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors shadow-md"
+            >
+              <span className="mr-2">📘</span>
+              Facebook पर देखें
+            </a>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
+      {isLoading && (
+        <div className="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg">
+          <div className="text-center space-y-2">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+            <p className="text-sm text-gray-600">Video लोड हो रहा है...</p>
+          </div>
+        </div>
+      )}
+      <iframe
+        key={currentUrlIndex} // Force re-render when URL changes
+        src={embedUrls[currentUrlIndex]}
+        className="absolute inset-0 w-full h-full rounded-lg"
+        style={{ border: 'none', overflow: 'hidden' }}
+        scrolling="no"
+        frameBorder="0"
+        allowFullScreen={true}
+        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen"
+        title={title}
+        onLoad={handleIframeLoad}
+        onError={handleIframeError}
+        sandbox="allow-scripts allow-same-origin allow-popups allow-presentation"
+      />
+    </div>
+  );
+};
 
 const renderCustomPlatform = (platform: VideoPlatform, videoUrl: string, title: string) => {
   const platformNames = {
@@ -144,46 +237,12 @@ export default function MultiPlatformVideoEmbed({
   const embedUrl = getEmbedUrl(platform, videoId, videoUrl);
   const iframeProps = getIframeProps(platform);
 
-  // Special handling for platforms that don't support direct embedding
+  // Enhanced Facebook video embedding with multiple fallback strategies
   if (platform === 'facebook') {
-    // Try iframe embed first, fallback to redirect button
-    const facebookEmbedUrl = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(videoUrl)}&width=560&show_text=false&height=315`;
-    
     return (
       <Card className={`overflow-hidden ${className}`}>
         <CardContent className="p-0">
-          <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
-            <iframe
-              src={facebookEmbedUrl}
-              className="absolute inset-0 w-full h-full"
-              style={{ border: 'none', overflow: 'hidden' }}
-              scrolling="no"
-              frameBorder="0"
-              allowFullScreen={true}
-              allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-              title={title}
-              onError={() => console.log('Facebook embed failed, showing fallback')}
-            />
-            {/* Fallback overlay - shows if iframe fails to load */}
-            <div className="absolute inset-0 flex items-center justify-center bg-gray-100 rounded-lg opacity-0 hover:opacity-100 transition-opacity">
-              <div className="text-center space-y-4 p-8 bg-white rounded-lg shadow-lg">
-                <div className="text-4xl">📘</div>
-                <h3 className="text-lg font-semibold">{title}</h3>
-                <p className="text-gray-600 text-sm mb-4">
-                  If video doesn't load, click to watch on Facebook
-                </p>
-                <a
-                  href={videoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                >
-                  <span className="mr-2">📘</span>
-                  Open on Facebook
-                </a>
-              </div>
-            </div>
-          </div>
+          <FacebookVideoEmbed videoUrl={videoUrl} title={title} />
         </CardContent>
       </Card>
     );
