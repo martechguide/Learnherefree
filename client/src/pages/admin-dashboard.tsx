@@ -23,9 +23,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft } from "lucide-react";
+import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft, Settings as SettingsIcon } from "lucide-react";
 import AdminAds from "./admin/ads";
 import BrandPromotions from "./admin/brand-promotions";
+import BannerAdsControl from "@/components/admin/banner-ads-control";
 import type { Batch, Course, Subject, Video as VideoType, AdSettings, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 
@@ -934,6 +935,13 @@ export default function AdminDashboard() {
                   >
                     <PlayCircle className="h-4 w-4 mr-2" />
                     Brand Partnerships
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="banner-ads" 
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
+                  >
+                    <SettingsIcon className="h-4 w-4 mr-2" />
+                    Banner Ads
                   </TabsTrigger>
                 </div>
               </TabsList>
@@ -2244,6 +2252,10 @@ export default function AdminDashboard() {
 
             <TabsContent value="brand-promotions" className="p-6 mt-0">
               <BrandPromotions />
+            </TabsContent>
+
+            <TabsContent value="banner-ads" className="p-6 mt-0">
+              <BannerAdsControl />
             </TabsContent>
 
             <TabsContent value="multi-platform" className="p-6 mt-0">

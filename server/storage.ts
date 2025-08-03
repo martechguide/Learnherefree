@@ -11,6 +11,7 @@ import {
   brandPromotions,
   brandAdPlacements,
   brandPromotionAnalytics,
+  bannerAdSettings,
   type User,
   type UpsertUser,
   type Batch,
@@ -24,6 +25,7 @@ import {
   type BrandPromotion,
   type BrandAdPlacement,
   type BrandPromotionAnalytics,
+  type BannerAdSettings,
   type InsertBatch,
   type InsertCourse,
   type InsertSubject,
@@ -34,6 +36,7 @@ import {
   type InsertBrandPromotion,
   type InsertBrandAdPlacement,
   type InsertBrandPromotionAnalytics,
+  type InsertBannerAdSettings,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, isNull, sql } from "drizzle-orm";
@@ -112,6 +115,10 @@ export interface IStorage {
   // Brand promotion analytics operations
   trackBrandPromotionView(analytics: InsertBrandPromotionAnalytics): Promise<void>;
   getBrandPromotionAnalytics(promotionId: string, startDate?: Date, endDate?: Date): Promise<BrandPromotionAnalytics[]>;
+
+  // Banner ad settings operations
+  getBannerAdSettings(): Promise<BannerAdSettings | undefined>;
+  updateBannerAdSettings(settings: Partial<InsertBannerAdSettings>): Promise<BannerAdSettings>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -519,6 +526,34 @@ export class DatabaseStorage implements IStorage {
     // Note: Date range filtering would be implemented here when needed
 
     return await query.orderBy(desc(brandPromotionAnalytics.timestamp));
+  }
+
+  // Banner ad settings operations
+  async getBannerAdSettings(): Promise<BannerAdSettings | undefined> {
+    const [settings] = await db.select().from(bannerAdSettings).limit(1);
+    return settings;
+  }
+
+  async updateBannerAdSettings(settingsData: Partial<InsertBannerAdSettings>): Promise<BannerAdSettings> {
+    // Check if settings exist
+    const existing = await this.getBannerAdSettings();
+    
+    if (existing) {
+      // Update existing settings
+      const [updated] = await db
+        .update(bannerAdSettings)
+        .set({ ...settingsData, updatedAt: new Date() })
+        .where(eq(bannerAdSettings.id, existing.id))
+        .returning();
+      return updated;
+    } else {
+      // Create new settings
+      const [created] = await db
+        .insert(bannerAdSettings)
+        .values(settingsData as InsertBannerAdSettings)
+        .returning();
+      return created;
+    }
   }
 }
 

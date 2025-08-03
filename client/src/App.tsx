@@ -48,8 +48,8 @@ function AppContent() {
       <Toaster />
       <Router />
       
-      {/* Show banner ads on all authenticated pages */}
-      {isAuthenticated && (
+      {/* Show banner ads only on main website pages (not admin) */}
+      {isAuthenticated && !window.location.pathname.startsWith('/admin') && (
         <>
           <ResponsiveBannerAd placement="global-bottom" />
           <MobileResponsiveAd placement="global-mobile" position="bottom" />

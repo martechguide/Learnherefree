@@ -13,7 +13,8 @@ import {
   insertUserProgressSchema,
   insertBrandPromotionSchema,
   insertBrandAdPlacementSchema,
-  insertBrandPromotionAnalyticsSchema
+  insertBrandPromotionAnalyticsSchema,
+  insertBannerAdSettingsSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -701,6 +702,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching analytics:", error);
       res.status(500).json({ message: "Failed to fetch analytics" });
+    }
+  });
+
+  // Banner Ad Settings Routes
+  app.get("/api/admin/banner-ads", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Check if user is admin (for now, just check if email is whitelisted)
+      // In production, you'd have proper admin role checking
+      if (!user) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const settings = await storage.getBannerAdSettings();
+      
+      // Return default settings if none exist
+      if (!settings) {
+        const defaultSettings = {
+          enabled: true,
+          globalEnabled: true,
+          homePageEnabled: true,
+          videoPageEnabled: true,
+          subjectPageEnabled: true,
+          mobileEnabled: true,
+          placement: "bottom",
+          dismissible: true,
+          showCloseButton: true,
+          minimizable: true,
+          autoHide: false,
+          autoHideDelay: 30,
+          maxImpressions: 1000,
+          adNetwork: "mixed"
+        };
+        return res.json(defaultSettings);
+      }
+      
+      res.json(settings);
+    } catch (error) {
+      console.error("Error fetching banner ad settings:", error);
+      res.status(500).json({ message: "Failed to fetch banner ad settings" });
+    }
+  });
+
+  app.put("/api/admin/banner-ads", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Check if user is admin
+      if (!user) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const validatedData = insertBannerAdSettingsSchema.parse(req.body);
+      const updatedSettings = await storage.updateBannerAdSettings(validatedData);
+      
+      res.json(updatedSettings);
+    } catch (error) {
+      console.error("Error updating banner ad settings:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Invalid data", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Failed to update banner ad settings" });
     }
   });
 

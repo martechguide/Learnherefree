@@ -269,6 +269,26 @@ export const brandPromotionAnalyticsRelations = relations(brandPromotionAnalytic
   }),
 }));
 
+export const bannerAdSettings = pgTable("banner_ad_settings", {
+  id: text("id").primaryKey().default(sql`gen_random_uuid()`),
+  enabled: boolean("enabled").default(true),
+  globalEnabled: boolean("global_enabled").default(true),
+  homePageEnabled: boolean("home_page_enabled").default(true),
+  videoPageEnabled: boolean("video_page_enabled").default(true),
+  subjectPageEnabled: boolean("subject_page_enabled").default(true),
+  mobileEnabled: boolean("mobile_enabled").default(true),
+  placement: text("placement").default("bottom"), // bottom, top, floating
+  dismissible: boolean("dismissible").default(true),
+  showCloseButton: boolean("show_close_button").default(true),
+  minimizable: boolean("minimizable").default(true),
+  autoHide: boolean("auto_hide").default(false),
+  autoHideDelay: integer("auto_hide_delay").default(30), // seconds
+  maxImpressions: integer("max_impressions").default(1000),
+  adNetwork: text("ad_network").default("mixed"), // adsense, adsterra, brand-promotions, mixed
+  createdAt: timestamp("created_at").default(sql`now()`),
+  updatedAt: timestamp("updated_at").default(sql`now()`),
+});
+
 // Schemas for validation
 export const insertBatchSchema = createInsertSchema(batches).omit({
   id: true,
@@ -327,6 +347,18 @@ export const insertBrandPromotionAnalyticsSchema = createInsertSchema(brandPromo
   timestamp: true,
 });
 
+export const insertAdSettingsSchema = createInsertSchema(adSettings).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertBannerAdSettingsSchema = createInsertSchema(bannerAdSettings).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -341,6 +373,7 @@ export type WhitelistedEmail = typeof whitelistedEmails.$inferSelect;
 export type BrandPromotion = typeof brandPromotions.$inferSelect;
 export type BrandAdPlacement = typeof brandAdPlacements.$inferSelect;
 export type BrandPromotionAnalytics = typeof brandPromotionAnalytics.$inferSelect;
+export type BannerAdSettings = typeof bannerAdSettings.$inferSelect;
 
 export type InsertBatch = z.infer<typeof insertBatchSchema>;
 export type InsertCourse = z.infer<typeof insertCourseSchema>;
@@ -352,3 +385,5 @@ export type InsertUserProgress = z.infer<typeof insertUserProgressSchema>;
 export type InsertBrandPromotion = z.infer<typeof insertBrandPromotionSchema>;
 export type InsertBrandAdPlacement = z.infer<typeof insertBrandAdPlacementSchema>;
 export type InsertBrandPromotionAnalytics = z.infer<typeof insertBrandPromotionAnalyticsSchema>;
+export type InsertAdSettings = z.infer<typeof insertAdSettingsSchema>;
+export type InsertBannerAdSettings = z.infer<typeof insertBannerAdSettingsSchema>;
