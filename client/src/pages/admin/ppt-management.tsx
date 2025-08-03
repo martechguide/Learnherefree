@@ -352,7 +352,7 @@ function BatchForm({ onClose }: { onClose: () => void }) {
 
   const createMutation = useMutation({
     mutationFn: async (data: { title: string; description: string }) => {
-      return await apiRequest("/api/ppt/batches", "POST", data);
+      return await apiRequest("POST", "/api/ppt/batches", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/ppt/batches"] });
@@ -417,7 +417,7 @@ function CourseForm({ batchId, onClose }: { batchId: string; onClose: () => void
 
   const createMutation = useMutation({
     mutationFn: async (data: { batchId: string; title: string; description: string }) => {
-      return await apiRequest("/api/ppt/courses", "POST", data);
+      return await apiRequest("POST", "/api/ppt/courses", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/ppt/batches", batchId, "courses"] });
@@ -482,7 +482,7 @@ function SubjectForm({ courseId, onClose }: { courseId: string; onClose: () => v
 
   const createMutation = useMutation({
     mutationFn: async (data: { courseId: string; title: string; description: string }) => {
-      return await apiRequest("/api/ppt/subjects", "POST", data);
+      return await apiRequest("POST", "/api/ppt/subjects", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/ppt/courses", courseId, "subjects"] });
@@ -551,7 +551,7 @@ function FileForm({ subjectId, onClose }: { subjectId: string; onClose: () => vo
 
   const createMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest("/api/ppt/files", "POST", data);
+      return await apiRequest("POST", "/api/ppt/files", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/ppt/subjects", subjectId, "files"] });

@@ -142,10 +142,26 @@ export default function PdfManagement() {
                     <span className="font-medium text-sm">{batch.title}</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                    <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      className="h-6 w-6 p-0"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toast({ title: "Coming Soon", description: "Edit batch functionality will be available soon" });
+                      }}
+                    >
                       <Edit className="h-3 w-3" />
                     </Button>
-                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-red-600 hover:text-red-700">
+                    <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toast({ title: "Coming Soon", description: "Delete batch functionality will be available soon" });
+                      }}
+                    >
                       <Trash2 className="h-3 w-3" />
                     </Button>
                   </div>
@@ -352,7 +368,7 @@ function BatchForm({ onClose }: { onClose: () => void }) {
 
   const createMutation = useMutation({
     mutationFn: async (data: { title: string; description: string }) => {
-      return await apiRequest("/api/pdf/batches", "POST", data);
+      return await apiRequest("POST", "/api/pdf/batches", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
@@ -417,7 +433,7 @@ function CourseForm({ batchId, onClose }: { batchId: string; onClose: () => void
 
   const createMutation = useMutation({
     mutationFn: async (data: { batchId: string; title: string; description: string }) => {
-      return await apiRequest("/api/pdf/courses", "POST", data);
+      return await apiRequest("POST", "/api/pdf/courses", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches", batchId, "courses"] });
@@ -482,7 +498,7 @@ function SubjectForm({ courseId, onClose }: { courseId: string; onClose: () => v
 
   const createMutation = useMutation({
     mutationFn: async (data: { courseId: string; title: string; description: string }) => {
-      return await apiRequest("/api/pdf/subjects", "POST", data);
+      return await apiRequest("POST", "/api/pdf/subjects", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/pdf/courses", courseId, "subjects"] });
@@ -551,7 +567,7 @@ function FileForm({ subjectId, onClose }: { subjectId: string; onClose: () => vo
 
   const createMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest("/api/pdf/files", "POST", data);
+      return await apiRequest("POST", "/api/pdf/files", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/pdf/subjects", subjectId, "files"] });
