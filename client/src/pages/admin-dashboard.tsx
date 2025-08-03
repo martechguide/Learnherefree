@@ -82,7 +82,7 @@ export default function AdminDashboard() {
   const [platformVideoForm, setPlatformVideoForm] = useState({
     title: "",
     description: "",
-    platform: "vimeo" as const,
+    platform: "vimeo" as "facebook" | "vimeo" | "dailymotion" | "twitch" | "telegram",
     videoId: "",
     videoUrl: "",
     duration: 0,
@@ -715,7 +715,7 @@ export default function AdminDashboard() {
     }
     createCourseMutation.mutate({
       ...courseForm,
-      batchId: selectedBatch!.id
+      batchId: selectedBatch?.id || ""
     });
   };
 
@@ -756,7 +756,7 @@ export default function AdminDashboard() {
     createSubjectMutation.mutate({
       name: subjectForm.name,
       description: subjectForm.description || null,
-      batchId: selectedCourse?.batchId || selectedBatch!.id,
+      batchId: selectedCourse?.batchId || selectedBatch?.id || "",
       courseId: selectedCourse?.id || null,
       orderIndex: subjectForm.orderIndex,
     });
@@ -791,7 +791,7 @@ export default function AdminDashboard() {
       duration: videoForm.duration || null,
       subjectId: selectedSubject?.id || null,
       courseId: selectedCourse?.id || null,
-      batchId: selectedBatch!.id,
+      batchId: selectedBatch?.id || "",
       orderIndex: videoForm.orderIndex,
       isActive: true,
     });
@@ -815,10 +815,10 @@ export default function AdminDashboard() {
       platform: platformVideoForm.platform,
       videoId: platformVideoForm.videoId || "",
       videoUrl: platformVideoForm.videoUrl,
-      durationSeconds: platformVideoForm.duration || null,
+      duration: platformVideoForm.duration || null,
       subjectId: selectedSubject?.id || null,
       courseId: selectedCourse?.id || null,
-      batchId: selectedBatch!.id,
+      batchId: selectedBatch?.id || "",
       orderIndex: platformVideoForm.orderIndex,
       isActive: true,
     });
