@@ -104,7 +104,7 @@ const getIframeProps = (platform: VideoPlatform) => {
 const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: string }) => {
   const [embedFailed, setEmbedFailed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  // Control states removed - using native platform controls only
+  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   // Multiple Facebook embed URL strategies
   const getFacebookEmbedUrls = (url: string) => {
@@ -180,7 +180,7 @@ const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: stri
       <iframe
         ref={iframeRef}
         key={currentUrlIndex} // Force re-render when URL changes
-        src={embedUrls[currentUrlIndex]}
+        src={embedUrls[currentUrlIndex] || ''}
         className="absolute inset-0 w-full h-full rounded-lg"
         style={{ border: 'none', overflow: 'hidden' }}
         scrolling="no"
@@ -250,7 +250,7 @@ const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: stri
 
 // Universal Video Protection Component for All Platforms with Controls
 const UniversalVideoProtection = ({ platform }: { platform: VideoPlatform }) => {
-  // Control states removed - using native platform controls only
+  // Minimal state for protection system only
 
   return (
     <>
