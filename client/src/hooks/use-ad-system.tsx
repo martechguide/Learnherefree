@@ -50,20 +50,18 @@ export const defaultAdConfigs: AdConfig[] = [
     id: 'adsterra-video-preroll',
     type: 'adsterra',
     format: 'video',
-    placement: 'pre-roll',
+    placement: 'between-videos',
     vastTag: 'https://www.videosprofitnetwork.com/watch.xml?key=YOUR_KEY&w=640&h=360&cb=[CACHE_BUSTER]&url=[PAGE_URL]',
     enabled: true,
-    skipAfter: 7,
     dimensions: { width: 640, height: 360 }
   },
   {
-    id: 'propellerads-video-preroll',
-    type: 'propellerads',
+    id: 'adsterra-video-preroll-2',
+    type: 'adsterra',
     format: 'video',
-    placement: 'pre-roll',
+    placement: 'between-videos',
     vastTag: 'https://nep.propellerads.com/ag/tags?key=YOUR_PROPELLER_KEY&w=640&h=360',
     enabled: false,
-    skipAfter: 7,
     dimensions: { width: 640, height: 360 }
   },
   
@@ -75,17 +73,15 @@ export const defaultAdConfigs: AdConfig[] = [
     placement: 'between-videos',
     vastTag: 'https://www.videosprofitnetwork.com/watch.xml?key=YOUR_KEY_2&w=640&h=360&cb=[CACHE_BUSTER]&url=[PAGE_URL]',
     enabled: true,
-    skipAfter: 7,
     dimensions: { width: 640, height: 360 }
   },
   {
-    id: 'propellerads-video-between',
-    type: 'propellerads',
+    id: 'adsterra-video-between-2',
+    type: 'adsterra',
     format: 'video',
     placement: 'between-videos',
     vastTag: 'https://nep.propellerads.com/ag/tags?key=YOUR_PROPELLER_KEY_2&w=640&h=360',
     enabled: false,
-    skipAfter: 7,
     dimensions: { width: 640, height: 360 }
   },
   {
