@@ -50,14 +50,14 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
   // Extract clean video ID
   const videoId = extractVideoId(rawVideoId);
 
-  // Enhanced YouTube embed URL with maximum branding removal and redirect blocking
+  // Enhanced YouTube embed URL with proper API integration for controls
   const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?` + 
     `rel=0&modestbranding=1&showinfo=0&fs=0&cc_load_policy=0&iv_load_policy=3&` +
-    `autohide=1&controls=1&disablekb=1&enablejsapi=1&playsinline=1&` +
+    `autohide=1&controls=1&disablekb=0&enablejsapi=1&playsinline=1&autoplay=0&` +
     `origin=${encodeURIComponent(window.location.origin)}&widget_referrer=${encodeURIComponent(window.location.origin)}`;
 
   const fallbackEmbedUrl = `https://www.youtube.com/embed/${videoId}?` +
-    `rel=0&modestbranding=1&showinfo=0&fs=0&controls=1&disablekb=1&playsinline=1&` +
+    `rel=0&modestbranding=1&showinfo=0&fs=0&controls=1&disablekb=0&enablejsapi=1&playsinline=1&autoplay=0&` +
     `origin=${encodeURIComponent(window.location.origin)}`;
 
   useEffect(() => {
@@ -72,8 +72,18 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
         if (data.event === "video-ready" || data.event === "onReady") {
           setIsLoading(false);
           setError(null);
+          
+          // Initialize YouTube API communication
+          if (iframeRef.current) {
+            const initMessage = {
+              event: 'listening',
+              id: videoId
+            };
+            iframeRef.current.contentWindow?.postMessage(JSON.stringify(initMessage), '*');
+          }
         } else if (data.event === "onStateChange") {
-          // 1 = playing, 2 = paused - ads system removed
+          // Handle player state changes for proper control integration
+          // 1 = playing, 2 = paused, 3 = buffering, 5 = cued
         } else if (data.event === "video-progress") {
           const currentTime = data.info || data.currentTime || 0;
           if (currentTime > 0) {
@@ -224,6 +234,10 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
                 onPlayPause={seekControls.handlePlayPause}
                 onSkipBackward={seekControls.handleSkipBackward}
                 onSkipForward={seekControls.handleSkipForward}
+                onQualityChange={seekControls.handleQualityChange}
+                onVolumeChange={seekControls.handleVolumeChange}
+                onMute={seekControls.handleMute}
+                onUnmute={seekControls.handleUnmute}
                 className="animate-in slide-in-from-bottom-2 duration-300"
               />
             </div>

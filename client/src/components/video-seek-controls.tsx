@@ -13,6 +13,9 @@ interface VideoSeekControlsProps {
   onSkipBackward: () => void;
   onSkipForward: () => void;
   onQualityChange?: (quality: string) => void;
+  onVolumeChange?: (volume: number) => void;
+  onMute?: () => void;
+  onUnmute?: () => void;
   className?: string;
 }
 
@@ -25,6 +28,9 @@ export default function VideoSeekControls({
   onSkipBackward,
   onSkipForward,
   onQualityChange,
+  onVolumeChange,
+  onMute,
+  onUnmute,
   className = ""
 }: VideoSeekControlsProps) {
   const [isDragging, setIsDragging] = useState(false);
@@ -63,14 +69,27 @@ export default function VideoSeekControls({
     const newVolume = value[0];
     setVolume(newVolume);
     setIsMuted(newVolume === 0);
+    
+    // Send volume command to YouTube player
+    if (typeof onVolumeChange === 'function') {
+      onVolumeChange(newVolume);
+    }
   };
 
   const toggleMute = () => {
-    setIsMuted(!isMuted);
-    if (!isMuted) {
+    const newMuteState = !isMuted;
+    setIsMuted(newMuteState);
+    
+    if (newMuteState) {
       setVolume(0);
+      if (typeof onMute === 'function') {
+        onMute();
+      }
     } else {
       setVolume(75);
+      if (typeof onUnmute === 'function') {
+        onUnmute();
+      }
     }
   };
 
@@ -265,6 +284,19 @@ export function useVideoSeekControls(iframeRef: React.RefObject<HTMLIFrameElemen
     sendCommand('setPlaybackQuality', [youtubeQuality]);
   };
 
+  // Volume control integration
+  const handleVolumeChange = (volume: number) => {
+    sendCommand('setVolume', [volume]);
+  };
+
+  const handleMute = () => {
+    sendCommand('mute');
+  };
+
+  const handleUnmute = () => {
+    sendCommand('unMute');
+  };
+
   // Listen for YouTube player events
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -297,6 +329,9 @@ export function useVideoSeekControls(iframeRef: React.RefObject<HTMLIFrameElemen
     handlePlayPause,
     handleSkipBackward,
     handleSkipForward,
-    handleQualityChange
+    handleQualityChange,
+    handleVolumeChange,
+    handleMute,
+    handleUnmute
   };
 }
