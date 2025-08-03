@@ -43,12 +43,12 @@ import {
   Clock,
   Calendar,
   BarChart3,
+  ExternalLink,
   Activity,
   TrendingUp,
   Eye,
   Download,
-  Upload,
-  ExternalLink
+  Upload
 } from "lucide-react";
 import AdminAds from "./admin/ads";
 import BrandPromotions from "./admin/brand-promotions";
@@ -65,19 +65,37 @@ function CourseManagement({ batch, onBack, onSelectCourse }: {
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [courseForm, setCourseForm] = useState({ name: "", description: "" });
 
-  const { data: courses = [], isLoading: coursesLoading } = useQuery({
-    queryKey: ["/api/courses", batch.id],
+  const { data: courses = [], isLoading: coursesLoading } = useQuery<Course[]>({
+    queryKey: ["/api/batches", batch.id, "courses"],
     enabled: !!batch.id,
   });
 
   const createCourseMutation = useMutation({
     mutationFn: async (data: { name: string; description: string; batchId: string }) => {
-      return await apiRequest("POST", "/api/courses", data);
+      return await apiRequest("POST", `/api/batches/${data.batchId}/courses`, data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/courses", batch.id] });
+      queryClient.invalidateQueries({ queryKey: ["/api/batches", batch.id, "courses"] });
       setShowCreateDialog(false);
       setCourseForm({ name: "", description: "" });
+    },
+  });
+
+  const deleteCourseMutation = useMutation({
+    mutationFn: async (courseId: string) => {
+      return await apiRequest("DELETE", `/api/courses/${courseId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/batches", batch.id, "courses"] });
+    },
+  });
+
+  const updateCourseMutation = useMutation({
+    mutationFn: async (data: { courseId: string; name: string; description: string }) => {
+      return await apiRequest("PATCH", `/api/courses/${data.courseId}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/batches", batch.id, "courses"] });
     },
   });
 
@@ -163,10 +181,35 @@ function CourseManagement({ batch, onBack, onSelectCourse }: {
                 </p>
                 <div className="flex justify-between items-center">
                   <Badge variant="outline">Course</Badge>
-                  <Button variant="outline" size="sm">
-                    <FolderOpen className="h-4 w-4 mr-1" />
-                    Open
-                  </Button>
+                  <div className="flex space-x-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        // Edit functionality - could add a dialog here
+                      }}
+                    >
+                      <Edit2 className="h-4 w-4" />
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (confirm(`Delete course "${course.name}"?`)) {
+                          deleteCourseMutation.mutate(course.id);
+                        }
+                      }}
+                      disabled={deleteCourseMutation.isPending}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                    <Button variant="outline" size="sm">
+                      <FolderOpen className="h-4 w-4 mr-1" />
+                      Open
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -187,19 +230,37 @@ function SubjectManagement({ batch, course, onBack, onSelectSubject }: {
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [subjectForm, setSubjectForm] = useState({ name: "", description: "" });
 
-  const { data: subjects = [], isLoading: subjectsLoading } = useQuery({
-    queryKey: ["/api/subjects", course.id],
+  const { data: subjects = [], isLoading: subjectsLoading } = useQuery<Subject[]>({
+    queryKey: ["/api/courses", course.id, "subjects"],
     enabled: !!course.id,
   });
 
   const createSubjectMutation = useMutation({
     mutationFn: async (data: { name: string; description: string; batchId: string; courseId: string }) => {
-      return await apiRequest("POST", "/api/subjects", data);
+      return await apiRequest("POST", `/api/batches/${data.batchId}/subjects`, data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/subjects", course.id] });
+      queryClient.invalidateQueries({ queryKey: ["/api/courses", course.id, "subjects"] });
       setShowCreateDialog(false);
       setSubjectForm({ name: "", description: "" });
+    },
+  });
+
+  const deleteSubjectMutation = useMutation({
+    mutationFn: async (subjectId: string) => {
+      return await apiRequest("DELETE", `/api/subjects/${subjectId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/courses", course.id, "subjects"] });
+    },
+  });
+
+  const updateSubjectMutation = useMutation({
+    mutationFn: async (data: { subjectId: string; name: string; description: string }) => {
+      return await apiRequest("PATCH", `/api/subjects/${data.subjectId}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/courses", course.id, "subjects"] });
     },
   });
 
@@ -289,10 +350,35 @@ function SubjectManagement({ batch, course, onBack, onSelectSubject }: {
                 </p>
                 <div className="flex justify-between items-center">
                   <Badge variant="outline">Subject</Badge>
-                  <Button variant="outline" size="sm">
-                    <Video className="h-4 w-4 mr-1" />
-                    Videos
-                  </Button>
+                  <div className="flex space-x-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        // Edit functionality - could add a dialog here
+                      }}
+                    >
+                      <Edit2 className="h-4 w-4" />
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (confirm(`Delete subject "${subject.name}"?`)) {
+                          deleteSubjectMutation.mutate(subject.id);
+                        }
+                      }}
+                      disabled={deleteSubjectMutation.isPending}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                    <Button variant="outline" size="sm">
+                      <Video className="h-4 w-4 mr-1" />
+                      Videos
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -320,16 +406,16 @@ function VideoManagement({ batch, course, subject, onBack }: {
   });
 
   const { data: videos = [], isLoading: videosLoading } = useQuery({
-    queryKey: ["/api/videos", subject.id],
+    queryKey: ["/api/subjects", subject.id, "videos"],
     enabled: !!subject.id,
   });
 
   const createVideoMutation = useMutation({
     mutationFn: async (data: InsertVideo) => {
-      return await apiRequest("POST", "/api/videos", data);
+      return await apiRequest("POST", `/api/subjects/${subject.id}/videos`, data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/videos", subject.id] });
+      queryClient.invalidateQueries({ queryKey: ["/api/subjects", subject.id, "videos"] });
       setShowCreateDialog(false);
       setVideoForm({ title: "", description: "", youtubeUrl: "", thumbnailUrl: "", duration: "" });
     },
@@ -340,7 +426,16 @@ function VideoManagement({ batch, course, subject, onBack }: {
       return await apiRequest("DELETE", `/api/videos/${videoId}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/videos", subject.id] });
+      queryClient.invalidateQueries({ queryKey: ["/api/subjects", subject.id, "videos"] });
+    },
+  });
+
+  const updateVideoMutation = useMutation({
+    mutationFn: async (data: { videoId: string; title: string; description: string; duration: string }) => {
+      return await apiRequest("PATCH", `/api/videos/${data.videoId}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/subjects", subject.id, "videos"] });
     },
   });
 
@@ -354,7 +449,7 @@ function VideoManagement({ batch, course, subject, onBack }: {
     createVideoMutation.mutate({
       ...videoForm,
       subjectId: subject.id,
-      youtubeVideoId: videoId || "",
+      youtubeVideoId: typeof videoId === 'string' ? videoId : "",
       orderIndex: (videos as VideoType[]).length,
     });
   };
@@ -451,7 +546,7 @@ function VideoManagement({ batch, course, subject, onBack }: {
               <CardContent className="p-4">
                 <div className="aspect-video bg-gray-100 rounded-lg mb-4 flex items-center justify-center">
                   <img
-                    src={video.thumbnailUrl || `https://img.youtube.com/vi/${video.youtubeVideoId}/maxresdefault.jpg`}
+                    src={`https://img.youtube.com/vi/${video.youtubeVideoId}/maxresdefault.jpg`}
                     alt={video.title}
                     className="w-full h-full object-cover rounded-lg"
                   />
@@ -463,13 +558,25 @@ function VideoManagement({ batch, course, subject, onBack }: {
                 <div className="flex justify-between items-center">
                   <Badge variant="outline">{video.duration || "N/A"}</Badge>
                   <div className="flex space-x-2">
-                    <Button variant="outline" size="sm">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        // Edit video functionality - could add dialog here
+                      }}
+                    >
                       <Edit2 className="h-4 w-4" />
                     </Button>
                     <Button 
                       variant="outline" 
                       size="sm"
-                      onClick={() => deleteVideoMutation.mutate(video.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (confirm(`Delete video "${video.title}"?`)) {
+                          deleteVideoMutation.mutate(video.id);
+                        }
+                      }}
                       disabled={deleteVideoMutation.isPending}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -626,7 +733,7 @@ function MultiPlatformVideoManager() {
                 <h3 className="font-semibold mb-2">{video.title}</h3>
                 <div className="flex justify-between items-center mb-2">
                   <Badge variant="outline">{video.platform}</Badge>
-                  <Badge variant="secondary">{video.quality || "HD"}</Badge>
+                  <Badge variant="secondary">HD</Badge>
                 </div>
                 <p className="text-sm text-gray-600 mb-4 line-clamp-2">
                   {video.description || "No description"}
@@ -639,7 +746,12 @@ function MultiPlatformVideoManager() {
                   <Button 
                     variant="outline" 
                     size="sm"
-                    onClick={() => deleteVideoMutation.mutate(video.id)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (confirm(`Delete multi-platform video "${video.title}"?`)) {
+                        deleteVideoMutation.mutate(video.id);
+                      }
+                    }}
                     disabled={deleteVideoMutation.isPending}
                   >
                     <Trash2 className="h-4 w-4" />
