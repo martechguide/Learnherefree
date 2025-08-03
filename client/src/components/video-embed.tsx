@@ -3,8 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, AlertCircle } from "lucide-react";
 import VideoProtectionSystem from "./video-protection-system";
-import VideoSeekControls, { useVideoSeekControls } from "./video-seek-controls";
-import { useYouTubeAPI } from './youtube-api-helper';
+import SimpleYouTubeControls from "./simple-youtube-controls";
 // Ads system completely removed
 
 interface VideoEmbedProps {
@@ -45,14 +44,10 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  // Enhanced YouTube API integration for better control functionality
-  const youtubeAPI = useYouTubeAPI(videoId, iframeRef);
-  
-  // Video seeking controls
-  const seekControls = useVideoSeekControls(iframeRef);
-
-  // Extract clean video ID
+  // Extract clean video ID first
   const videoId = extractVideoId(rawVideoId);
+
+  // Simple direct YouTube controls - no complex API needed
 
   // Enhanced YouTube embed URL with proper API integration for controls
   const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}?` + 
@@ -234,21 +229,12 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
           {/* Universal Video Protection System - Applied to ALL embeds */}
           <VideoProtectionSystem />
 
-          {/* Video seeking controls - appears on hover */}
+          {/* Simple YouTube controls - Direct API communication */}
           {showControls && !isLoading && error !== "primary_failed" && (
             <div className="absolute bottom-4 left-4 right-4 z-[1000]">
-              <VideoSeekControls
-                isPlaying={youtubeAPI.isPlaying || seekControls.isPlaying}
-                currentTime={youtubeAPI.currentTime || seekControls.currentTime}
-                duration={youtubeAPI.duration || seekControls.duration}
-                onSeek={youtubeAPI.controls.seek}
-                onPlayPause={youtubeAPI.controls.playPause}
-                onSkipBackward={youtubeAPI.controls.skipBackward}
-                onSkipForward={youtubeAPI.controls.skipForward}
-                onQualityChange={seekControls.handleQualityChange}
-                onVolumeChange={youtubeAPI.controls.setVolume}
-                onMute={youtubeAPI.controls.mute}
-                onUnmute={youtubeAPI.controls.unmute}
+              <SimpleYouTubeControls
+                videoId={videoId}
+                iframeRef={iframeRef}
                 className="animate-in slide-in-from-bottom-2 duration-300"
               />
             </div>
