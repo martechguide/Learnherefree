@@ -40,7 +40,21 @@ export function useBannerSettings() {
   const shouldShowOnPage = (pageType: string) => {
     if (!shouldShowAds()) return false;
     
-    switch (pageType) {
+    // Extract actual page type from URL if pageType is 'global'
+    const currentPath = window.location.pathname;
+    let actualPageType = pageType;
+    
+    if (pageType === 'global' || pageType === 'default') {
+      if (currentPath === '/') {
+        actualPageType = 'home';
+      } else if (currentPath.includes('/video/') || currentPath.includes('/multi-video/')) {
+        actualPageType = 'video';
+      } else if (currentPath.includes('/subject/') || currentPath.includes('/batch/') && currentPath.includes('/subject/')) {
+        actualPageType = 'subject';
+      }
+    }
+    
+    switch (actualPageType) {
       case 'home':
         return !!bannerSettings.homePageEnabled;
       case 'video':
@@ -52,8 +66,10 @@ export function useBannerSettings() {
     }
   };
 
-  const shouldShowMobileAds = () => {
-    return shouldShowAds() && !!bannerSettings.mobileEnabled;
+  const shouldShowMobileAds = (pageType: string = 'global') => {
+    const canShowOnPage = shouldShowOnPage(pageType);
+    const mobileEnabled = !!bannerSettings.mobileEnabled;
+    return canShowOnPage && mobileEnabled;
   };
 
   return {

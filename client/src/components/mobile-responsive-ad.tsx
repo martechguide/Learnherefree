@@ -111,7 +111,7 @@ export function MobileResponsiveAd({
   };
 
   // Only show on mobile devices if banner settings allow
-  if (!isMobile || !shouldShowMobileAds() || !shouldShowOnPage(pageType) || !isVisible || !adContent) {
+  if (!isMobile || !shouldShowMobileAds(pageType) || !isVisible || !adContent) {
     return null;
   }
 
