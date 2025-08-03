@@ -53,38 +53,89 @@ import {
 import AdminAds from "./admin/ads";
 import BrandPromotions from "./admin/brand-promotions";
 import BannerAdsControl from "@/components/admin/banner-ads-control";
-import type { Batch, Course, Subject, Video as VideoType, AdSettings, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo, DocumentFolder } from "@shared/schema";
+import type { Batch, Course, Subject, Video as VideoType, AdSettings, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo, DocumentFolder, Pdf, Ppt, InsertPdf, InsertPpt } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 
-// Document Folder Manager Component
-function DocumentFolderManager({ folderType }: { folderType: 'pdf' | 'ppt' }) {
+// Content Manager Component with exact video content functionality
+function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
   const { toast } = useToast();
-  const [selectedFolder, setSelectedFolder] = useState<DocumentFolder | null>(null);
-  const [isCreateFolderDialogOpen, setIsCreateFolderDialogOpen] = useState(false);
-  const [folderForm, setFolderForm] = useState({
+  const [selectedBatch, setSelectedBatch] = useState<Batch | null>(null);
+  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+  const [selectedSubject, setSelectedSubject] = useState<Subject | null>(null);
+  const [view, setView] = useState<'batches' | 'courses' | 'subjects' | 'content'>('batches');
+  
+  // Form states
+  const [isCreateBatchDialogOpen, setIsCreateBatchDialogOpen] = useState(false);
+  const [isCreateCourseDialogOpen, setIsCreateCourseDialogOpen] = useState(false);
+  const [isCreateSubjectDialogOpen, setIsCreateSubjectDialogOpen] = useState(false);
+  const [isCreateContentDialogOpen, setIsCreateContentDialogOpen] = useState(false);
+  
+  const [batchForm, setBatchForm] = useState({
     name: "",
     description: "",
-    parentId: null as string | null,
-    type: folderType,
+    orderIndex: 0,
+    isActive: true,
+  });
+  
+  const [courseForm, setCourseForm] = useState({
+    name: "",
+    description: "",
+    orderIndex: 0,
+    isActive: true,
+  });
+  
+  const [subjectForm, setSubjectForm] = useState({
+    name: "",
+    description: "",
+    orderIndex: 0,
+    isActive: true,
+  });
+  
+  const [contentForm, setContentForm] = useState({
+    title: "",
+    description: "",
+    fileUrl: "",
+    orderIndex: 0,
+    isActive: true,
   });
 
-  const { data: folders = [], isLoading: foldersLoading } = useQuery({
-    queryKey: [`/api/document-folders/type/${folderType}`],
+  // Data fetching
+  const { data: batches = [], isLoading: batchesLoading } = useQuery({
+    queryKey: ['/api/batches'],
     retry: false,
   });
 
-  const createFolderMutation = useMutation({
-    mutationFn: async (folderData: any) => {
-      return apiRequest(`/api/document-folders`, {
-        method: "POST",
-        body: JSON.stringify(folderData),
+  const { data: courses = [], isLoading: coursesLoading } = useQuery({
+    queryKey: ['/api/batches', selectedBatch?.id, 'courses'],
+    enabled: !!selectedBatch && view === 'courses',
+    retry: false,
+  });
+
+  const { data: subjects = [], isLoading: subjectsLoading } = useQuery({
+    queryKey: ['/api/courses', selectedCourse?.id, 'subjects'],
+    enabled: !!selectedCourse && view === 'subjects',
+    retry: false,
+  });
+
+  const { data: contentItems = [], isLoading: contentLoading } = useQuery({
+    queryKey: [`/api/subjects/${selectedSubject?.id}/${contentType}s`],
+    enabled: !!selectedSubject && view === 'content',
+    retry: false,
+  });
+
+  // Mutations
+  const createBatchMutation = useMutation({
+    mutationFn: async (batchData: any) => {
+      return apiRequest('/api/batches', {
+        method: 'POST',
+        body: JSON.stringify(batchData),
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/document-folders/type/${folderType}`] });
-      setIsCreateFolderDialogOpen(false);
-      setFolderForm({ name: "", description: "", parentId: null, type: folderType });
-      toast({ title: "Success", description: "Folder created successfully!" });
+      queryClient.invalidateQueries({ queryKey: ['/api/batches'] });
+      setIsCreateBatchDialogOpen(false);
+      setBatchForm({ name: "", description: "", orderIndex: 0, isActive: true });
+      toast({ title: "Success", description: "Batch created successfully!" });
     },
     onError: (error) => {
       if (isUnauthorizedError(error)) {
@@ -96,158 +147,641 @@ function DocumentFolderManager({ folderType }: { folderType: 'pdf' | 'ppt' }) {
         setTimeout(() => { window.location.href = "/api/login"; }, 500);
         return;
       }
-      toast({ title: "Error", description: "Failed to create folder. Please try again.", variant: "destructive" });
+      toast({ title: "Error", description: "Failed to create batch.", variant: "destructive" });
     },
   });
 
-  const handleCreateFolder = async () => {
-    if (!folderForm.name.trim()) return;
-    createFolderMutation.mutate(folderForm);
+  const createCourseMutation = useMutation({
+    mutationFn: async (courseData: any) => {
+      return apiRequest('/api/courses', {
+        method: 'POST',
+        body: JSON.stringify({ ...courseData, batchId: selectedBatch!.id }),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/batches', selectedBatch?.id, 'courses'] });
+      setIsCreateCourseDialogOpen(false);
+      setCourseForm({ name: "", description: "", orderIndex: 0, isActive: true });
+      toast({ title: "Success", description: "Course created successfully!" });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => { window.location.href = "/api/login"; }, 500);
+        return;
+      }
+      toast({ title: "Error", description: "Failed to create course.", variant: "destructive" });
+    },
+  });
+
+  const createSubjectMutation = useMutation({
+    mutationFn: async (subjectData: any) => {
+      return apiRequest('/api/subjects', {
+        method: 'POST',
+        body: JSON.stringify({ ...subjectData, courseId: selectedCourse!.id }),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/courses', selectedCourse?.id, 'subjects'] });
+      setIsCreateSubjectDialogOpen(false);
+      setSubjectForm({ name: "", description: "", orderIndex: 0, isActive: true });
+      toast({ title: "Success", description: "Subject created successfully!" });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => { window.location.href = "/api/login"; }, 500);
+        return;
+      }
+      toast({ title: "Error", description: "Failed to create subject.", variant: "destructive" });
+    },
+  });
+
+  const createContentMutation = useMutation({
+    mutationFn: async (contentData: any) => {
+      return apiRequest(`/api/${contentType}s`, {
+        method: 'POST',
+        body: JSON.stringify({ ...contentData, subjectId: selectedSubject!.id }),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/subjects/${selectedSubject?.id}/${contentType}s`] });
+      setIsCreateContentDialogOpen(false);
+      setContentForm({ title: "", description: "", fileUrl: "", orderIndex: 0, isActive: true });
+      toast({ title: "Success", description: `${contentType.toUpperCase()} added successfully!` });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => { window.location.href = "/api/login"; }, 500);
+        return;
+      }
+      toast({ title: "Error", description: `Failed to add ${contentType.toUpperCase()}.`, variant: "destructive" });
+    },
+  });
+
+  const handleCreateBatch = () => {
+    if (!batchForm.name.trim()) return;
+    createBatchMutation.mutate(batchForm);
   };
+
+  const handleCreateCourse = () => {
+    if (!courseForm.name.trim()) return;
+    createCourseMutation.mutate(courseForm);
+  };
+
+  const handleCreateSubject = () => {
+    if (!subjectForm.name.trim()) return;
+    createSubjectMutation.mutate(subjectForm);
+  };
+
+  const handleCreateContent = () => {
+    if (!contentForm.title.trim() || !contentForm.fileUrl.trim()) return;
+    createContentMutation.mutate(contentForm);
+  };
+
+  const renderBreadcrumb = () => (
+    <nav className="flex items-center space-x-2 text-sm text-gray-600 mb-6">
+      <button 
+        onClick={() => setView('batches')}
+        className={`hover:text-blue-600 ${view === 'batches' ? 'font-semibold text-blue-600' : ''}`}
+      >
+        {contentType.toUpperCase()} Contents
+      </button>
+      {selectedBatch && (
+        <>
+          <span>/</span>
+          <button 
+            onClick={() => setView('courses')}
+            className={`hover:text-blue-600 ${view === 'courses' ? 'font-semibold text-blue-600' : ''}`}
+          >
+            {selectedBatch.name}
+          </button>
+        </>
+      )}
+      {selectedCourse && (
+        <>
+          <span>/</span>
+          <button 
+            onClick={() => setView('subjects')}
+            className={`hover:text-blue-600 ${view === 'subjects' ? 'font-semibold text-blue-600' : ''}`}
+          >
+            {selectedCourse.name}
+          </button>
+        </>
+      )}
+      {selectedSubject && (
+        <>
+          <span>/</span>
+          <span className="font-semibold text-blue-600">{selectedSubject.name}</span>
+        </>
+      )}
+    </nav>
+  );
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h3 className="text-lg font-semibold text-gray-900">
-            {folderType.toUpperCase()} Folder Management
-          </h3>
-          <p className="text-sm text-gray-600">
-            Organize {folderType.toUpperCase()} documents into folders for easy navigation
-          </p>
-        </div>
-        <Dialog open={isCreateFolderDialogOpen} onOpenChange={setIsCreateFolderDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="bg-primary hover:bg-blue-700">
-              <Plus className="h-4 w-4 mr-2" />
-              Create {folderType.toUpperCase()} Folder
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px]">
-            <DialogHeader>
-              <DialogTitle>Create New {folderType.toUpperCase()} Folder</DialogTitle>
-              <DialogDescription>
-                Create a new folder for organizing {folderType.toUpperCase()} documents.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="folder-name" className="text-right">
-                  Name
-                </Label>
-                <Input
-                  id="folder-name"
-                  value={folderForm.name}
-                  onChange={(e) => setFolderForm({ ...folderForm, name: e.target.value })}
-                  className="col-span-3"
-                  placeholder={`e.g., Mathematics ${folderType.toUpperCase()}s`}
-                />
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="folder-description" className="text-right">
-                  Description
-                </Label>
-                <Textarea
-                  id="folder-description"
-                  value={folderForm.description}
-                  onChange={(e) => setFolderForm({ ...folderForm, description: e.target.value })}
-                  className="col-span-3"
-                  placeholder="Brief description of the folder..."
-                />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button 
-                type="submit" 
-                onClick={handleCreateFolder}
-                disabled={createFolderMutation.isPending}
-              >
-                {createFolderMutation.isPending ? "Creating..." : "Create Folder"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
+      {renderBreadcrumb()}
       
-      {foldersLoading ? (
-        <div className="grid gap-4">
-          {[...Array(3)].map((_, i) => (
-            <Card key={i} className="border border-gray-200">
-              <CardContent className="p-6">
-                <div className="flex justify-between items-start">
-                  <div className="flex-1">
-                    <Skeleton className="h-6 w-48 mb-2" />
-                    <Skeleton className="h-4 w-64 mb-4" />
+      {view === 'batches' && (
+        <div className="space-y-6">
+          <div className="flex justify-between items-center">
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900">
+                {contentType.toUpperCase()} Content Management
+              </h3>
+              <p className="text-sm text-gray-600">
+                Manage {contentType.toUpperCase()} content organized by Batches → Courses → Subjects → {contentType.toUpperCase()}s
+              </p>
+            </div>
+            <Dialog open={isCreateBatchDialogOpen} onOpenChange={setIsCreateBatchDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-primary hover:bg-blue-700">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create Batch
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>Create New Batch</DialogTitle>
+                  <DialogDescription>
+                    Create a new batch for organizing {contentType.toUpperCase()} content.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="batch-name" className="text-right">Name</Label>
+                    <Input
+                      id="batch-name"
+                      value={batchForm.name}
+                      onChange={(e) => setBatchForm({ ...batchForm, name: e.target.value })}
+                      className="col-span-3"
+                      placeholder="e.g., Engineering 2024"
+                    />
                   </div>
-                  <div className="flex space-x-2">
-                    <Skeleton className="h-8 w-16" />
-                    <Skeleton className="h-8 w-16" />
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="batch-description" className="text-right">Description</Label>
+                    <Textarea
+                      id="batch-description"
+                      value={batchForm.description}
+                      onChange={(e) => setBatchForm({ ...batchForm, description: e.target.value })}
+                      className="col-span-3"
+                      placeholder="Brief description..."
+                    />
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      ) : (
-        <div className="grid gap-4">
-          {folders.length === 0 ? (
-            <Card className="border border-gray-200">
-              <CardContent className="p-12 text-center">
-                <FolderOpen className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 mb-2">No {folderType.toUpperCase()} folders yet</h3>
-                <p className="text-gray-600 mb-4">Create your first folder to organize {folderType.toUpperCase()} documents.</p>
-                <Button onClick={() => setIsCreateFolderDialogOpen(true)}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Create {folderType.toUpperCase()} Folder
-                </Button>
-              </CardContent>
-            </Card>
+                <DialogFooter>
+                  <Button onClick={handleCreateBatch} disabled={createBatchMutation.isPending}>
+                    {createBatchMutation.isPending ? "Creating..." : "Create Batch"}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          {batchesLoading ? (
+            <div className="grid gap-4">
+              {[...Array(3)].map((_, i) => (
+                <Card key={i}>
+                  <CardContent className="p-6">
+                    <Skeleton className="h-6 w-48 mb-2" />
+                    <Skeleton className="h-4 w-64" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           ) : (
-            folders.map((folder: DocumentFolder) => (
-              <Card key={folder.id} className="border border-gray-200 hover:shadow-md transition-shadow cursor-pointer">
-                <CardContent className="p-6">
-                  <div className="flex justify-between items-start">
-                    <div className="flex space-x-4 flex-1">
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-2 mb-2">
-                          <FolderOpen className={`h-5 w-5 ${folderType === 'pdf' ? 'text-red-600' : 'text-orange-600'}`} />
-                          <h4 className="text-lg font-medium text-gray-900">{folder.name}</h4>
-                        </div>
-                        {folder.description && (
-                          <p className="text-gray-600 text-sm mb-3">{folder.description}</p>
-                        )}
-                        <div className="flex items-center space-x-2">
-                          <Badge variant="secondary">
-                            {folderType.toUpperCase()} Folder
+            <div className="grid gap-4">
+              {batches.length === 0 ? (
+                <Card>
+                  <CardContent className="p-12 text-center">
+                    <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No batches yet</h3>
+                    <p className="text-gray-600 mb-4">Create your first batch to organize {contentType.toUpperCase()} content.</p>
+                    <Button onClick={() => setIsCreateBatchDialogOpen(true)}>
+                      <Plus className="h-4 w-4 mr-2" />
+                      Create Batch
+                    </Button>
+                  </CardContent>
+                </Card>
+              ) : (
+                batches.map((batch: Batch) => (
+                  <Card key={batch.id} className="hover:shadow-md transition-shadow cursor-pointer">
+                    <CardContent className="p-6">
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <h4 className="text-lg font-medium text-gray-900 mb-2">{batch.name}</h4>
+                          {batch.description && (
+                            <p className="text-gray-600 text-sm mb-3">{batch.description}</p>
+                          )}
+                          <Badge variant={batch.isActive ? "default" : "secondary"}>
+                            {batch.isActive ? "Active" : "Inactive"}
                           </Badge>
-                          <span className="text-sm text-gray-500">
-                            Created {new Date(folder.createdAt!).toLocaleDateString()}
-                          </span>
+                        </div>
+                        <Button 
+                          onClick={() => {
+                            setSelectedBatch(batch);
+                            setView('courses');
+                          }}
+                          className="bg-blue-600 hover:bg-blue-700"
+                        >
+                          <FolderOpen className="h-4 w-4 mr-2" />
+                          Manage Courses
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {view === 'courses' && selectedBatch && (
+        <div className="space-y-6">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center space-x-4">
+              <Button variant="ghost" onClick={() => setView('batches')}>
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Back to Batches
+              </Button>
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900">Courses in {selectedBatch.name}</h3>
+                <p className="text-sm text-gray-600">Manage courses for this batch</p>
+              </div>
+            </div>
+            <Dialog open={isCreateCourseDialogOpen} onOpenChange={setIsCreateCourseDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-primary hover:bg-blue-700">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create Course
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>Create New Course</DialogTitle>
+                  <DialogDescription>
+                    Create a new course in {selectedBatch.name}.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="course-name" className="text-right">Name</Label>
+                    <Input
+                      id="course-name"
+                      value={courseForm.name}
+                      onChange={(e) => setCourseForm({ ...courseForm, name: e.target.value })}
+                      className="col-span-3"
+                      placeholder="e.g., Mathematics"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="course-description" className="text-right">Description</Label>
+                    <Textarea
+                      id="course-description"
+                      value={courseForm.description}
+                      onChange={(e) => setCourseForm({ ...courseForm, description: e.target.value })}
+                      className="col-span-3"
+                      placeholder="Course description..."
+                    />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button onClick={handleCreateCourse} disabled={createCourseMutation.isPending}>
+                    {createCourseMutation.isPending ? "Creating..." : "Create Course"}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          {coursesLoading ? (
+            <div className="grid gap-4">
+              {[...Array(3)].map((_, i) => (
+                <Card key={i}>
+                  <CardContent className="p-6">
+                    <Skeleton className="h-6 w-48 mb-2" />
+                    <Skeleton className="h-4 w-64" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="grid gap-4">
+              {courses.length === 0 ? (
+                <Card>
+                  <CardContent className="p-12 text-center">
+                    <FolderOpen className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No courses yet</h3>
+                    <p className="text-gray-600 mb-4">Create your first course in this batch.</p>
+                    <Button onClick={() => setIsCreateCourseDialogOpen(true)}>
+                      <Plus className="h-4 w-4 mr-2" />
+                      Create Course
+                    </Button>
+                  </CardContent>
+                </Card>
+              ) : (
+                courses.map((course: Course) => (
+                  <Card key={course.id} className="hover:shadow-md transition-shadow cursor-pointer">
+                    <CardContent className="p-6">
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <h4 className="text-lg font-medium text-gray-900 mb-2">{course.name}</h4>
+                          {course.description && (
+                            <p className="text-gray-600 text-sm mb-3">{course.description}</p>
+                          )}
+                          <Badge variant={course.isActive ? "default" : "secondary"}>
+                            {course.isActive ? "Active" : "Inactive"}
+                          </Badge>
+                        </div>
+                        <Button 
+                          onClick={() => {
+                            setSelectedCourse(course);
+                            setView('subjects');
+                          }}
+                          className="bg-blue-600 hover:bg-blue-700"
+                        >
+                          <FolderOpen className="h-4 w-4 mr-2" />
+                          Manage Subjects
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {view === 'subjects' && selectedCourse && (
+        <div className="space-y-6">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center space-x-4">
+              <Button variant="ghost" onClick={() => setView('courses')}>
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Back to Courses
+              </Button>
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900">Subjects in {selectedCourse.name}</h3>
+                <p className="text-sm text-gray-600">Manage subjects for this course</p>
+              </div>
+            </div>
+            <Dialog open={isCreateSubjectDialogOpen} onOpenChange={setIsCreateSubjectDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-primary hover:bg-blue-700">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create Subject
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>Create New Subject</DialogTitle>
+                  <DialogDescription>
+                    Create a new subject in {selectedCourse.name}.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="subject-name" className="text-right">Name</Label>
+                    <Input
+                      id="subject-name"
+                      value={subjectForm.name}
+                      onChange={(e) => setSubjectForm({ ...subjectForm, name: e.target.value })}
+                      className="col-span-3"
+                      placeholder="e.g., Algebra"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="subject-description" className="text-right">Description</Label>
+                    <Textarea
+                      id="subject-description"
+                      value={subjectForm.description}
+                      onChange={(e) => setSubjectForm({ ...subjectForm, description: e.target.value })}
+                      className="col-span-3"
+                      placeholder="Subject description..."
+                    />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button onClick={handleCreateSubject} disabled={createSubjectMutation.isPending}>
+                    {createSubjectMutation.isPending ? "Creating..." : "Create Subject"}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          {subjectsLoading ? (
+            <div className="grid gap-4">
+              {[...Array(3)].map((_, i) => (
+                <Card key={i}>
+                  <CardContent className="p-6">
+                    <Skeleton className="h-6 w-48 mb-2" />
+                    <Skeleton className="h-4 w-64" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="grid gap-4">
+              {subjects.length === 0 ? (
+                <Card>
+                  <CardContent className="p-12 text-center">
+                    <FolderOpen className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No subjects yet</h3>
+                    <p className="text-gray-600 mb-4">Create your first subject in this course.</p>
+                    <Button onClick={() => setIsCreateSubjectDialogOpen(true)}>
+                      <Plus className="h-4 w-4 mr-2" />
+                      Create Subject
+                    </Button>
+                  </CardContent>
+                </Card>
+              ) : (
+                subjects.map((subject: Subject) => (
+                  <Card key={subject.id} className="hover:shadow-md transition-shadow cursor-pointer">
+                    <CardContent className="p-6">
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <h4 className="text-lg font-medium text-gray-900 mb-2">{subject.name}</h4>
+                          {subject.description && (
+                            <p className="text-gray-600 text-sm mb-3">{subject.description}</p>
+                          )}
+                          <Badge variant={subject.isActive ? "default" : "secondary"}>
+                            {subject.isActive ? "Active" : "Inactive"}
+                          </Badge>
+                        </div>
+                        <Button 
+                          onClick={() => {
+                            setSelectedSubject(subject);
+                            setView('content');
+                          }}
+                          className="bg-blue-600 hover:bg-blue-700"
+                        >
+                          {contentType === 'pdf' ? <FileText className="h-4 w-4 mr-2" /> : <Presentation className="h-4 w-4 mr-2" />}
+                          Manage {contentType.toUpperCase()}s
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {view === 'content' && selectedSubject && (
+        <div className="space-y-6">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center space-x-4">
+              <Button variant="ghost" onClick={() => setView('subjects')}>
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Back to Subjects
+              </Button>
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900">{contentType.toUpperCase()}s in {selectedSubject.name}</h3>
+                <p className="text-sm text-gray-600">Manage {contentType.toUpperCase()} files for this subject</p>
+              </div>
+            </div>
+            <Dialog open={isCreateContentDialogOpen} onOpenChange={setIsCreateContentDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-primary hover:bg-blue-700">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add {contentType.toUpperCase()}
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>Add New {contentType.toUpperCase()}</DialogTitle>
+                  <DialogDescription>
+                    Add a new {contentType.toUpperCase()} file to {selectedSubject.name}.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="content-title" className="text-right">Title</Label>
+                    <Input
+                      id="content-title"
+                      value={contentForm.title}
+                      onChange={(e) => setContentForm({ ...contentForm, title: e.target.value })}
+                      className="col-span-3"
+                      placeholder={`e.g., Chapter 1 ${contentType.toUpperCase()}`}
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="content-url" className="text-right">File URL</Label>
+                    <Input
+                      id="content-url"
+                      value={contentForm.fileUrl}
+                      onChange={(e) => setContentForm({ ...contentForm, fileUrl: e.target.value })}
+                      className="col-span-3"
+                      placeholder={`https://example.com/file.${contentType}`}
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="content-description" className="text-right">Description</Label>
+                    <Textarea
+                      id="content-description"
+                      value={contentForm.description}
+                      onChange={(e) => setContentForm({ ...contentForm, description: e.target.value })}
+                      className="col-span-3"
+                      placeholder="File description..."
+                    />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button onClick={handleCreateContent} disabled={createContentMutation.isPending}>
+                    {createContentMutation.isPending ? "Adding..." : `Add ${contentType.toUpperCase()}`}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          {contentLoading ? (
+            <div className="grid gap-4">
+              {[...Array(3)].map((_, i) => (
+                <Card key={i}>
+                  <CardContent className="p-6">
+                    <Skeleton className="h-6 w-48 mb-2" />
+                    <Skeleton className="h-4 w-64" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="grid gap-4">
+              {contentItems.length === 0 ? (
+                <Card>
+                  <CardContent className="p-12 text-center">
+                    {contentType === 'pdf' ? <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" /> : <Presentation className="h-12 w-12 text-gray-400 mx-auto mb-4" />}
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No {contentType.toUpperCase()}s yet</h3>
+                    <p className="text-gray-600 mb-4">Add your first {contentType.toUpperCase()} file to this subject.</p>
+                    <Button onClick={() => setIsCreateContentDialogOpen(true)}>
+                      <Plus className="h-4 w-4 mr-2" />
+                      Add {contentType.toUpperCase()}
+                    </Button>
+                  </CardContent>
+                </Card>
+              ) : (
+                contentItems.map((item: any) => (
+                  <Card key={item.id} className="hover:shadow-md transition-shadow">
+                    <CardContent className="p-6">
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <div className="flex items-center space-x-2 mb-2">
+                            {contentType === 'pdf' ? <FileText className="h-5 w-5 text-red-600" /> : <Presentation className="h-5 w-5 text-orange-600" />}
+                            <h4 className="text-lg font-medium text-gray-900">{item.title}</h4>
+                          </div>
+                          {item.description && (
+                            <p className="text-gray-600 text-sm mb-3">{item.description}</p>
+                          )}
+                          <div className="flex items-center space-x-2">
+                            <Badge variant={item.isActive ? "default" : "secondary"}>
+                              {item.isActive ? "Active" : "Inactive"}
+                            </Badge>
+                            <Badge variant="outline">
+                              {contentType.toUpperCase()} File
+                            </Badge>
+                          </div>
+                        </div>
+                        <div className="flex space-x-2">
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => window.open(item.fileUrl, '_blank')}
+                          >
+                            <ExternalLink className="h-4 w-4 mr-1" />
+                            View
+                          </Button>
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                          >
+                            <Edit2 className="h-4 w-4 mr-1" />
+                            Edit
+                          </Button>
                         </div>
                       </div>
-                    </div>
-                    <div className="flex space-x-2 flex-wrap gap-2">
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={() => setSelectedFolder(folder)}
-                      >
-                        <FolderOpen className="h-4 w-4 mr-1" />
-                        Manage
-                      </Button>
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        className="bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200"
-                      >
-                        <Upload className="h-4 w-4 mr-1" />
-                        Add {folderType.toUpperCase()}
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))
+                    </CardContent>
+                  </Card>
+                ))
+              )}
+            </div>
           )}
         </div>
       )}
@@ -1150,18 +1684,18 @@ export default function AdminDashboard() {
                     Multi-Platform Videos
                   </TabsTrigger>
                   <TabsTrigger 
-                    value="pdf-folders" 
+                    value="pdf-contents" 
                     className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
                   >
                     <FileText className="h-4 w-4 mr-2" />
-                    PDF Folders
+                    PDF Contents
                   </TabsTrigger>
                   <TabsTrigger 
-                    value="ppt-folders" 
+                    value="ppt-contents" 
                     className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
                   >
                     <Presentation className="h-4 w-4 mr-2" />
-                    PPT Folders
+                    PPT Contents
                   </TabsTrigger>
                   <TabsTrigger 
                     value="ads" 
@@ -2499,12 +3033,12 @@ export default function AdminDashboard() {
               <BannerAdsControl />
             </TabsContent>
 
-            <TabsContent value="pdf-folders" className="p-6 mt-0">
-              <DocumentFolderManager folderType="pdf" />
+            <TabsContent value="pdf-contents" className="p-6 mt-0">
+              <ContentManager contentType="pdf" />
             </TabsContent>
 
-            <TabsContent value="ppt-folders" className="p-6 mt-0">
-              <DocumentFolderManager folderType="ppt" />
+            <TabsContent value="ppt-contents" className="p-6 mt-0">
+              <ContentManager contentType="ppt" />
             </TabsContent>
 
             <TabsContent value="multi-platform" className="p-6 mt-0">

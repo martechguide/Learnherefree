@@ -17,6 +17,8 @@ import {
   documentCategories,
   documentCategoryAssignments,
   documentProgress,
+  pdfs,
+  ppts,
   type User,
   type UpsertUser,
   type Batch,
@@ -35,6 +37,8 @@ import {
   type Document,
   type DocumentCategory,
   type DocumentProgress,
+  type Pdf,
+  type Ppt,
   type InsertBatch,
   type InsertCourse,
   type InsertSubject,
@@ -50,9 +54,11 @@ import {
   type InsertDocument,
   type InsertDocumentCategory,
   type InsertDocumentProgress,
+  type InsertPdf,
+  type InsertPpt,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, desc, isNull, sql } from "drizzle-orm";
+import { eq, and, desc, asc, isNull, sql } from "drizzle-orm";
 
 // Interface for storage operations
 export interface IStorage {
@@ -159,6 +165,18 @@ export interface IStorage {
   getDocumentProgress(userId: string, documentId: string): Promise<DocumentProgress | undefined>;
   updateDocumentProgress(progress: InsertDocumentProgress): Promise<DocumentProgress>;
   getUserDocumentProgress(userId: string): Promise<DocumentProgress[]>;
+
+  // PDF operations
+  getPdfsBySubject(subjectId: string): Promise<Pdf[]>;
+  createPdf(pdf: InsertPdf): Promise<Pdf>;
+  updatePdf(id: string, pdf: Partial<InsertPdf>): Promise<Pdf>;
+  deletePdf(id: string): Promise<void>;
+
+  // PPT operations
+  getPptsBySubject(subjectId: string): Promise<Ppt[]>;
+  createPpt(ppt: InsertPpt): Promise<Ppt>;
+  updatePpt(id: string, ppt: Partial<InsertPpt>): Promise<Ppt>;
+  deletePpt(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -751,6 +769,66 @@ export class DatabaseStorage implements IStorage {
       .from(documentProgress)
       .where(eq(documentProgress.userId, userId))
       .orderBy(desc(documentProgress.lastViewedAt));
+  }
+
+  // PDF operations
+  async getPdfsBySubject(subjectId: string): Promise<Pdf[]> {
+    return await db
+      .select()
+      .from(pdfs)
+      .where(eq(pdfs.subjectId, subjectId))
+      .orderBy(pdfs.orderIndex);
+  }
+
+  async createPdf(pdfData: InsertPdf): Promise<Pdf> {
+    const [pdf] = await db
+      .insert(pdfs)
+      .values(pdfData)
+      .returning();
+    return pdf;
+  }
+
+  async updatePdf(id: string, pdfData: Partial<InsertPdf>): Promise<Pdf> {
+    const [pdf] = await db
+      .update(pdfs)
+      .set({ ...pdfData, updatedAt: new Date() })
+      .where(eq(pdfs.id, id))
+      .returning();
+    return pdf;
+  }
+
+  async deletePdf(id: string): Promise<void> {
+    await db.delete(pdfs).where(eq(pdfs.id, id));
+  }
+
+  // PPT operations
+  async getPptsBySubject(subjectId: string): Promise<Ppt[]> {
+    return await db
+      .select()
+      .from(ppts)
+      .where(eq(ppts.subjectId, subjectId))
+      .orderBy(ppts.orderIndex);
+  }
+
+  async createPpt(pptData: InsertPpt): Promise<Ppt> {
+    const [ppt] = await db
+      .insert(ppts)
+      .values(pptData)
+      .returning();
+    return ppt;
+  }
+
+  async updatePpt(id: string, pptData: Partial<InsertPpt>): Promise<Ppt> {
+    const [ppt] = await db
+      .update(ppts)
+      .set({ ...pptData, updatedAt: new Date() })
+      .where(eq(ppts.id, id))
+      .returning();
+    return ppt;
+  }
+
+  async deletePpt(id: string): Promise<void> {
+    await db.delete(ppts).where(eq(ppts.id, id));
   }
 }
 

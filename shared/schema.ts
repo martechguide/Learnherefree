@@ -533,3 +533,64 @@ export type InsertDocumentFolder = z.infer<typeof insertDocumentFolderSchema>;
 export type InsertDocument = z.infer<typeof insertDocumentSchema>;
 export type InsertDocumentCategory = z.infer<typeof insertDocumentCategorySchema>;
 export type InsertDocumentProgress = z.infer<typeof insertDocumentProgressSchema>;
+
+// PDF Content table (hierarchical like videos)
+export const pdfs = pgTable("pdfs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  fileUrl: varchar("file_url").notNull(),
+  subjectId: varchar("subject_id").notNull().references(() => subjects.id, { onDelete: "cascade" }),
+  orderIndex: integer("order_index").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// PPT Content table (hierarchical like videos)
+export const ppts = pgTable("ppts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: varchar("title").notNull(), 
+  description: text("description"),
+  fileUrl: varchar("file_url").notNull(),
+  subjectId: varchar("subject_id").notNull().references(() => subjects.id, { onDelete: "cascade" }),
+  orderIndex: integer("order_index").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// PDF/PPT relations
+export const pdfsRelations = relations(pdfs, ({ one }) => ({
+  subject: one(subjects, {
+    fields: [pdfs.subjectId],
+    references: [subjects.id],
+  }),
+}));
+
+export const pptsRelations = relations(ppts, ({ one }) => ({
+  subject: one(subjects, {
+    fields: [ppts.subjectId],
+    references: [subjects.id],
+  }),
+}));
+
+// PDF/PPT insert schemas
+export const insertPdfSchema = createInsertSchema(pdfs).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertPptSchema = createInsertSchema(ppts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// PDF/PPT types
+export type InsertPdf = z.infer<typeof insertPdfSchema>;
+export type Pdf = typeof pdfs.$inferSelect;
+
+export type InsertPpt = z.infer<typeof insertPptSchema>;
+export type Ppt = typeof ppts.$inferSelect;

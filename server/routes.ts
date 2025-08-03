@@ -989,6 +989,88 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // PDF Routes
+  app.get("/api/subjects/:subjectId/pdfs", isAuthenticated, async (req, res) => {
+    try {
+      const pdfs = await storage.getPdfsBySubject(req.params.subjectId);
+      res.json(pdfs);
+    } catch (error) {
+      console.error("Error fetching PDFs:", error);
+      res.status(500).json({ message: "Failed to fetch PDFs" });
+    }
+  });
+
+  app.post("/api/pdfs", isAuthenticated, async (req, res) => {
+    try {
+      const pdf = await storage.createPdf(req.body);
+      res.json(pdf);
+    } catch (error) {
+      console.error("Error creating PDF:", error);
+      res.status(500).json({ message: "Failed to create PDF" });
+    }
+  });
+
+  app.put("/api/pdfs/:id", isAuthenticated, async (req, res) => {
+    try {
+      const pdf = await storage.updatePdf(req.params.id, req.body);
+      res.json(pdf);
+    } catch (error) {
+      console.error("Error updating PDF:", error);
+      res.status(500).json({ message: "Failed to update PDF" });
+    }
+  });
+
+  app.delete("/api/pdfs/:id", isAuthenticated, async (req, res) => {
+    try {
+      await storage.deletePdf(req.params.id);
+      res.json({ message: "PDF deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting PDF:", error);
+      res.status(500).json({ message: "Failed to delete PDF" });
+    }
+  });
+
+  // PPT Routes
+  app.get("/api/subjects/:subjectId/ppts", isAuthenticated, async (req, res) => {
+    try {
+      const ppts = await storage.getPptsBySubject(req.params.subjectId);
+      res.json(ppts);
+    } catch (error) {
+      console.error("Error fetching PPTs:", error);
+      res.status(500).json({ message: "Failed to fetch PPTs" });
+    }
+  });
+
+  app.post("/api/ppts", isAuthenticated, async (req, res) => {
+    try {
+      const ppt = await storage.createPpt(req.body);
+      res.json(ppt);
+    } catch (error) {
+      console.error("Error creating PPT:", error);
+      res.status(500).json({ message: "Failed to create PPT" });
+    }
+  });
+
+  app.put("/api/ppts/:id", isAuthenticated, async (req, res) => {
+    try {
+      const ppt = await storage.updatePpt(req.params.id, req.body);
+      res.json(ppt);
+    } catch (error) {
+      console.error("Error updating PPT:", error);
+      res.status(500).json({ message: "Failed to update PPT" });
+    }
+  });
+
+  app.delete("/api/ppts/:id", isAuthenticated, async (req, res) => {
+    try {
+      await storage.deletePpt(req.params.id);
+      res.json({ message: "PPT deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting PPT:", error);
+      res.status(500).json({ message: "Failed to delete PPT" });
+    }
+  });
+
   const httpServer = createServer(app);
   
   // Setup WebSocket for real-time features (optional for high traffic scenarios)
