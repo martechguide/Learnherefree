@@ -14,12 +14,15 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-// Configure connection pool with better settings for stability
+// Configure connection pool for high-traffic scalability (1-10 lakh users)
 export const pool = new Pool({ 
   connectionString: process.env.DATABASE_URL,
-  connectionTimeoutMillis: 5000,
-  idleTimeoutMillis: 30000,
-  max: 20
+  connectionTimeoutMillis: 10000,
+  idleTimeoutMillis: 60000,
+  max: 100, // Increased pool size for high concurrency
+  allowExitOnIdle: true,
+  maxUses: 7500, // Prevents connection leaks
+  keepAlive: true
 });
 
 export const db = drizzle({ client: pool, schema });

@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { z } from "zod";
+import { staticContentCache, userContentCache, videoMetadataCache } from "./cache";
 import { 
   insertBatchSchema, 
   insertCourseSchema,
@@ -68,7 +69,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/batches", isAuthenticated, async (req: any, res) => {
+  app.get("/api/batches", isAuthenticated, staticContentCache, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -79,6 +80,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // }
 
       const batches = await storage.getBatches();
+      
+      // Set cache headers for better performance
+      res.set({
+        'Cache-Control': 'public, max-age=1800', // 30 minutes
+        'ETag': `"batches-${Date.now()}"`,
+        'Vary': 'Accept-Encoding'
+      });
+      
       res.json(batches);
     } catch (error) {
       console.error("Error fetching batches:", error);
@@ -398,7 +407,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/subjects/:subjectId/videos", isAuthenticated, async (req: any, res) => {
+  app.get("/api/subjects/:subjectId/videos", isAuthenticated, videoMetadataCache, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -410,6 +419,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const { subjectId } = req.params;
       const videos = await storage.getVideosBySubject(subjectId);
+      
+      // Set cache headers for video metadata
+      res.set({
+        'Cache-Control': 'public, max-age=3600', // 1 hour
+        'ETag': `"videos-${subjectId}-${Date.now()}"`,
+        'Vary': 'Accept-Encoding'
+      });
+      
       res.json(videos);
     } catch (error) {
       console.error("Error fetching videos:", error);
@@ -688,5 +705,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   const httpServer = createServer(app);
+  
+  // Setup WebSocket for real-time features (optional for high traffic scenarios)
+  // Uncomment the line below if you need real-time features like live viewer counts
+  // setupWebSocket(httpServer);
+  
   return httpServer;
 }
