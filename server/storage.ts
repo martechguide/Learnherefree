@@ -12,13 +12,10 @@ import {
   brandAdPlacements,
   brandPromotionAnalytics,
   bannerAdSettings,
-  documentFolders,
-  documents,
-  documentCategories,
-  documentCategoryAssignments,
-  documentProgress,
   pdfs,
   ppts,
+  pdfProgress,
+  pptProgress,
   type User,
   type UpsertUser,
   type Batch,
@@ -33,12 +30,10 @@ import {
   type BrandAdPlacement,
   type BrandPromotionAnalytics,
   type BannerAdSettings,
-  type DocumentFolder,
-  type Document,
-  type DocumentCategory,
-  type DocumentProgress,
   type Pdf,
   type Ppt,
+  type PdfProgress,
+  type PptProgress,
   type InsertBatch,
   type InsertCourse,
   type InsertSubject,
@@ -50,12 +45,10 @@ import {
   type InsertBrandAdPlacement,
   type InsertBrandPromotionAnalytics,
   type InsertBannerAdSettings,
-  type InsertDocumentFolder,
-  type InsertDocument,
-  type InsertDocumentCategory,
-  type InsertDocumentProgress,
   type InsertPdf,
   type InsertPpt,
+  type InsertPdfProgress,
+  type InsertPptProgress,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, asc, isNull, sql } from "drizzle-orm";
@@ -139,56 +132,25 @@ export interface IStorage {
   getBannerAdSettings(): Promise<BannerAdSettings | undefined>;
   updateBannerAdSettings(settings: Partial<InsertBannerAdSettings>): Promise<BannerAdSettings>;
 
-  // Document folder operations
-  getDocumentFolders(type?: 'pdf' | 'ppt'): Promise<DocumentFolder[]>;
-  getDocumentFolder(id: string): Promise<DocumentFolder | undefined>;
-  createDocumentFolder(folder: InsertDocumentFolder): Promise<DocumentFolder>;
-  updateDocumentFolder(id: string, folder: Partial<InsertDocumentFolder>): Promise<DocumentFolder>;
-  deleteDocumentFolder(id: string): Promise<void>;
+  // PDF operations (following batch → course → subject → content structure)
+  getPdfsBySubject(subjectId: string): Promise<Pdf[]>;
+  getPdf(id: string): Promise<Pdf | undefined>;
+  createPdf(pdf: InsertPdf): Promise<Pdf>;
+  updatePdf(id: string, pdf: Partial<InsertPdf>): Promise<Pdf>;
+  deletePdf(id: string): Promise<void>;
+  getPdfProgress(userId: string, pdfId: string): Promise<PdfProgress | undefined>;
+  updatePdfProgress(progress: InsertPdfProgress): Promise<PdfProgress>;
+  getUserPdfProgress(userId: string): Promise<PdfProgress[]>;
 
-  // Document operations
-  getDocuments(): Promise<Document[]>;
-  getDocument(id: string): Promise<Document | undefined>;
-  getDocumentsByType(type: 'pdf' | 'ppt'): Promise<Document[]>;
-  getDocumentsByFolder(folderId: string): Promise<Document[]>;
-  createDocument(document: InsertDocument): Promise<Document>;
-  updateDocument(id: string, document: Partial<InsertDocument>): Promise<Document>;
-  deleteDocument(id: string): Promise<void>;
-
-  // Document category operations
-  getDocumentCategories(): Promise<DocumentCategory[]>;
-  getDocumentCategoriesByFolder(folderId: string): Promise<DocumentCategory[]>;
-  createDocumentCategory(category: InsertDocumentCategory): Promise<DocumentCategory>;
-  updateDocumentCategory(id: string, category: Partial<InsertDocumentCategory>): Promise<DocumentCategory>;
-  deleteDocumentCategory(id: string): Promise<void>;
-  getDocumentsByCategory(categoryId: string): Promise<Document[]>;
-
-  // Document progress operations
-  getDocumentProgress(userId: string, documentId: string): Promise<DocumentProgress | undefined>;
-  updateDocumentProgress(progress: InsertDocumentProgress): Promise<DocumentProgress>;
-  getUserDocumentProgress(userId: string): Promise<DocumentProgress[]>;
-
-  // PDF Hierarchical operations
-  getPdfFolders(): Promise<any[]>;
-  createPdfFolder(folder: any): Promise<any>;
-  deletePdfFolder(id: string): Promise<void>;
-  getPdfCategoriesByFolder(folderId: string): Promise<any[]>;
-  createPdfCategory(category: any): Promise<any>;
-  deletePdfCategory(id: string): Promise<void>;
-  getPdfDocumentsByCategory(categoryId: string): Promise<any[]>;
-  createPdfDocument(document: any): Promise<any>;
-  deletePdfDocument(id: string): Promise<void>;
-
-  // PPT Hierarchical operations
-  getPptFolders(): Promise<any[]>;
-  createPptFolder(folder: any): Promise<any>;
-  deletePptFolder(id: string): Promise<void>;
-  getPptCategoriesByFolder(folderId: string): Promise<any[]>;
-  createPptCategory(category: any): Promise<any>;
-  deletePptCategory(id: string): Promise<void>;
-  getPptDocumentsByCategory(categoryId: string): Promise<any[]>;
-  createPptDocument(document: any): Promise<any>;
-  deletePptDocument(id: string): Promise<void>;
+  // PPT operations (following batch → course → subject → content structure)  
+  getPptsBySubject(subjectId: string): Promise<Ppt[]>;
+  getPpt(id: string): Promise<Ppt | undefined>;
+  createPpt(ppt: InsertPpt): Promise<Ppt>;
+  updatePpt(id: string, ppt: Partial<InsertPpt>): Promise<Ppt>;
+  deletePpt(id: string): Promise<void>;
+  getPptProgress(userId: string, pptId: string): Promise<PptProgress | undefined>;
+  updatePptProgress(progress: InsertPptProgress): Promise<PptProgress>;
+  getUserPptProgress(userId: string): Promise<PptProgress[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -626,158 +588,58 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  // Document folder operations
-  async getDocumentFolders(type?: 'pdf' | 'ppt'): Promise<DocumentFolder[]> {
-    if (type) {
-      return await db
-        .select()
-        .from(documentFolders)
-        .where(and(eq(documentFolders.type, type), eq(documentFolders.isActive, true)))
-        .orderBy(asc(documentFolders.orderIndex), asc(documentFolders.createdAt));
-    }
+
+
+  // PDF operations (following batch → course → subject → content structure)
+  async getPdfsBySubject(subjectId: string): Promise<Pdf[]> {
     return await db
       .select()
-      .from(documentFolders)
-      .where(eq(documentFolders.isActive, true))
-      .orderBy(asc(documentFolders.orderIndex), asc(documentFolders.createdAt));
+      .from(pdfs)
+      .where(and(eq(pdfs.subjectId, subjectId), eq(pdfs.isActive, true)))
+      .orderBy(asc(pdfs.orderIndex), desc(pdfs.createdAt));
   }
 
-  async getDocumentFolder(id: string): Promise<DocumentFolder | undefined> {
-    const [folder] = await db.select().from(documentFolders).where(eq(documentFolders.id, id));
-    return folder;
+  async getPdf(id: string): Promise<Pdf | undefined> {
+    const [pdf] = await db.select().from(pdfs).where(eq(pdfs.id, id));
+    return pdf;
   }
 
-  async createDocumentFolder(folderData: InsertDocumentFolder): Promise<DocumentFolder> {
-    const [folder] = await db.insert(documentFolders).values(folderData).returning();
-    return folder;
+  async createPdf(pdfData: InsertPdf): Promise<Pdf> {
+    const [pdf] = await db.insert(pdfs).values(pdfData).returning();
+    return pdf;
   }
 
-  async updateDocumentFolder(id: string, folderData: Partial<InsertDocumentFolder>): Promise<DocumentFolder> {
-    const [folder] = await db
-      .update(documentFolders)
-      .set({ ...folderData, updatedAt: new Date() })
-      .where(eq(documentFolders.id, id))
+  async updatePdf(id: string, pdfData: Partial<InsertPdf>): Promise<Pdf> {
+    const [pdf] = await db
+      .update(pdfs)
+      .set({ ...pdfData, updatedAt: new Date() })
+      .where(eq(pdfs.id, id))
       .returning();
-    return folder;
+    return pdf;
   }
 
-  async deleteDocumentFolder(id: string): Promise<void> {
-    await db.delete(documentFolders).where(eq(documentFolders.id, id));
-  }
-
-  // Document operations
-  async getDocuments(): Promise<Document[]> {
-    return await db.select().from(documents).where(eq(documents.isActive, true)).orderBy(desc(documents.createdAt));
-  }
-
-  async getDocument(id: string): Promise<Document | undefined> {
-    const [document] = await db.select().from(documents).where(eq(documents.id, id));
-    return document;
-  }
-
-  async getDocumentsByType(type: 'pdf' | 'ppt'): Promise<Document[]> {
-    return await db.select().from(documents).where(and(eq(documents.type, type), eq(documents.isActive, true))).orderBy(asc(documents.orderIndex), desc(documents.createdAt));
-  }
-
-  async getDocumentsByFolder(folderId: string): Promise<Document[]> {
-    return await db
-      .select()
-      .from(documents)
-      .where(and(eq(documents.folderId, folderId), eq(documents.isActive, true)))
-      .orderBy(asc(documents.orderIndex), desc(documents.createdAt));
-  }
-
-  async createDocument(documentData: InsertDocument): Promise<Document> {
-    const [document] = await db.insert(documents).values(documentData).returning();
-    return document;
-  }
-
-  async updateDocument(id: string, documentData: Partial<InsertDocument>): Promise<Document> {
-    const [document] = await db
-      .update(documents)
-      .set({ ...documentData, updatedAt: new Date() })
-      .where(eq(documents.id, id))
-      .returning();
-    return document;
-  }
-
-  async deleteDocument(id: string): Promise<void> {
-    await db.update(documents)
+  async deletePdf(id: string): Promise<void> {
+    await db.update(pdfs)
       .set({ isActive: false, updatedAt: new Date() })
-      .where(eq(documents.id, id));
+      .where(eq(pdfs.id, id));
   }
 
-  // Document category operations
-  async getDocumentCategories(): Promise<DocumentCategory[]> {
-    return await db.select().from(documentCategories).where(eq(documentCategories.isActive, true))
-      .orderBy(asc(documentCategories.orderIndex), desc(documentCategories.createdAt));
-  }
 
-  async getDocumentCategoriesByFolder(folderId: string): Promise<DocumentCategory[]> {
-    return await db
-      .select()
-      .from(documentCategories)
-      .where(and(eq(documentCategories.folderId, folderId), eq(documentCategories.isActive, true)))
-      .orderBy(asc(documentCategories.orderIndex), desc(documentCategories.createdAt));
-  }
 
-  async createDocumentCategory(categoryData: InsertDocumentCategory): Promise<DocumentCategory> {
-    const [category] = await db.insert(documentCategories).values(categoryData).returning();
-    return category;
-  }
-
-  async updateDocumentCategory(id: string, categoryData: Partial<InsertDocumentCategory>): Promise<DocumentCategory> {
-    const [category] = await db
-      .update(documentCategories)
-      .set(categoryData)
-      .where(eq(documentCategories.id, id))
-      .returning();
-    return category;
-  }
-
-  async deleteDocumentCategory(id: string): Promise<void> {
-    await db.delete(documentCategories).where(eq(documentCategories.id, id));
-  }
-
-  async getDocumentsByCategory(categoryId: string): Promise<Document[]> {
-    const result = await db
-      .select({
-        id: documents.id,
-        title: documents.title,
-        description: documents.description,
-        type: documents.type,
-        fileUrl: documents.fileUrl,
-        embedUrl: documents.embedUrl,
-        platform: documents.platform,
-        thumbnailUrl: documents.thumbnailUrl,
-        pageCount: documents.pageCount,
-        fileSize: documents.fileSize,
-        isActive: documents.isActive,
-        createdAt: documents.createdAt,
-        updatedAt: documents.updatedAt,
-      })
-      .from(documents)
-      .innerJoin(documentCategoryAssignments, eq(documentCategoryAssignments.documentId, documents.id))
-      .where(and(eq(documentCategoryAssignments.categoryId, categoryId), eq(documents.isActive, true)));
-    
-    return result;
-  }
-
-  // Document progress operations
-  async getDocumentProgress(userId: string, documentId: string): Promise<DocumentProgress | undefined> {
+  async getPdfProgress(userId: string, pdfId: string): Promise<PdfProgress | undefined> {
     const [progress] = await db
       .select()
-      .from(documentProgress)
-      .where(and(eq(documentProgress.userId, userId), eq(documentProgress.documentId, documentId)));
+      .from(pdfProgress)
+      .where(and(eq(pdfProgress.userId, userId), eq(pdfProgress.pdfId, pdfId)));
     return progress;
   }
 
-  async updateDocumentProgress(progressData: InsertDocumentProgress): Promise<DocumentProgress> {
+  async updatePdfProgress(progressData: InsertPdfProgress): Promise<PdfProgress> {
     const [progress] = await db
-      .insert(documentProgress)
+      .insert(pdfProgress)
       .values(progressData)
       .onConflictDoUpdate({
-        target: [documentProgress.userId, documentProgress.documentId],
+        target: [pdfProgress.userId, pdfProgress.pdfId],
         set: {
           ...progressData,
           lastViewedAt: new Date(),
@@ -788,190 +650,80 @@ export class DatabaseStorage implements IStorage {
     return progress;
   }
 
-  async getUserDocumentProgress(userId: string): Promise<DocumentProgress[]> {
+  async getUserPdfProgress(userId: string): Promise<PdfProgress[]> {
     return await db
       .select()
-      .from(documentProgress)
-      .where(eq(documentProgress.userId, userId))
-      .orderBy(desc(documentProgress.lastViewedAt));
+      .from(pdfProgress)
+      .where(eq(pdfProgress.userId, userId))
+      .orderBy(desc(pdfProgress.lastViewedAt));
   }
 
-  // PDF Hierarchical operations
-  async getPdfFolders(): Promise<any[]> {
+
+
+  // PPT operations (following batch → course → subject → content structure)  
+  async getPptsBySubject(subjectId: string): Promise<Ppt[]> {
     return await db
       .select()
-      .from(documentFolders)
-      .where(eq(documentFolders.type, 'pdf'))
-      .orderBy(documentFolders.createdAt);
+      .from(ppts)
+      .where(and(eq(ppts.subjectId, subjectId), eq(ppts.isActive, true)))
+      .orderBy(asc(ppts.orderIndex), desc(ppts.createdAt));
   }
 
-  async createPdfFolder(folderData: any): Promise<any> {
-    const [folder] = await db
-      .insert(documentFolders)
-      .values({ ...folderData, type: 'pdf' })
+  async getPpt(id: string): Promise<Ppt | undefined> {
+    const [ppt] = await db.select().from(ppts).where(eq(ppts.id, id));
+    return ppt;
+  }
+
+  async createPpt(pptData: InsertPpt): Promise<Ppt> {
+    const [ppt] = await db.insert(ppts).values(pptData).returning();
+    return ppt;
+  }
+
+  async updatePpt(id: string, pptData: Partial<InsertPpt>): Promise<Ppt> {
+    const [ppt] = await db
+      .update(ppts)
+      .set({ ...pptData, updatedAt: new Date() })
+      .where(eq(ppts.id, id))
       .returning();
-    return folder;
+    return ppt;
   }
 
-  async deletePdfFolder(id: string): Promise<void> {
-    await db.delete(documentFolders).where(eq(documentFolders.id, id));
+  async deletePpt(id: string): Promise<void> {
+    await db.update(ppts)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(ppts.id, id));
   }
 
-  async getPdfCategoriesByFolder(folderId: string): Promise<any[]> {
-    return await db
+  async getPptProgress(userId: string, pptId: string): Promise<PptProgress | undefined> {
+    const [progress] = await db
       .select()
-      .from(documentCategories)
-      .where(eq(documentCategories.folderId, folderId))
-      .orderBy(documentCategories.orderIndex);
+      .from(pptProgress)
+      .where(and(eq(pptProgress.userId, userId), eq(pptProgress.pptId, pptId)));
+    return progress;
   }
 
-  async createPdfCategory(categoryData: any): Promise<any> {
-    const [category] = await db
-      .insert(documentCategories)
-      .values(categoryData)
-      .returning();
-    return category;
-  }
-
-  async deletePdfCategory(id: string): Promise<void> {
-    await db.delete(documentCategories).where(eq(documentCategories.id, id));
-  }
-
-  async getPdfDocumentsByCategory(categoryId: string): Promise<any[]> {
-    return await db
-      .select({
-        id: documents.id,
-        title: documents.title,
-        description: documents.description,
-        type: documents.type,
-        fileUrl: documents.fileUrl,
-        embedUrl: documents.embedUrl,
-        platform: documents.platform,
-        thumbnailUrl: documents.thumbnailUrl,
-        pageCount: documents.pageCount,
-        fileSize: documents.fileSize,
-        orderIndex: documents.orderIndex,
-        isActive: documents.isActive,
-        createdAt: documents.createdAt,
-        updatedAt: documents.updatedAt,
+  async updatePptProgress(progressData: InsertPptProgress): Promise<PptProgress> {
+    const [progress] = await db
+      .insert(pptProgress)
+      .values(progressData)
+      .onConflictDoUpdate({
+        target: [pptProgress.userId, pptProgress.pptId],
+        set: {
+          ...progressData,
+          lastViewedAt: new Date(),
+          updatedAt: new Date(),
+        },
       })
-      .from(documents)
-      .innerJoin(documentCategoryAssignments, eq(documents.id, documentCategoryAssignments.documentId))
-      .where(eq(documentCategoryAssignments.categoryId, categoryId))
-      .orderBy(documents.orderIndex);
-  }
-
-  async createPdfDocument(documentData: any): Promise<any> {
-    const { categoryId, ...docData } = documentData;
-    const [document] = await db
-      .insert(documents)
-      .values(docData)
       .returning();
-    
-    // Create category assignment
-    if (categoryId) {
-      await db
-        .insert(documentCategoryAssignments)
-        .values({
-          documentId: document.id,
-          categoryId: categoryId,
-        });
-    }
-    
-    return document;
+    return progress;
   }
 
-  async deletePdfDocument(id: string): Promise<void> {
-    await db.delete(documents).where(eq(documents.id, id));
-  }
-
-  // PPT Hierarchical operations
-  async getPptFolders(): Promise<any[]> {
+  async getUserPptProgress(userId: string): Promise<PptProgress[]> {
     return await db
       .select()
-      .from(documentFolders)
-      .where(eq(documentFolders.type, 'ppt'))
-      .orderBy(documentFolders.createdAt);
-  }
-
-  async createPptFolder(folderData: any): Promise<any> {
-    const [folder] = await db
-      .insert(documentFolders)
-      .values({ ...folderData, type: 'ppt' })
-      .returning();
-    return folder;
-  }
-
-  async deletePptFolder(id: string): Promise<void> {
-    await db.delete(documentFolders).where(eq(documentFolders.id, id));
-  }
-
-  async getPptCategoriesByFolder(folderId: string): Promise<any[]> {
-    return await db
-      .select()
-      .from(documentCategories)
-      .where(eq(documentCategories.folderId, folderId))
-      .orderBy(documentCategories.orderIndex);
-  }
-
-  async createPptCategory(categoryData: any): Promise<any> {
-    const [category] = await db
-      .insert(documentCategories)
-      .values(categoryData)
-      .returning();
-    return category;
-  }
-
-  async deletePptCategory(id: string): Promise<void> {
-    await db.delete(documentCategories).where(eq(documentCategories.id, id));
-  }
-
-  async getPptDocumentsByCategory(categoryId: string): Promise<any[]> {
-    return await db
-      .select({
-        id: documents.id,
-        title: documents.title,
-        description: documents.description,
-        type: documents.type,
-        fileUrl: documents.fileUrl,
-        embedUrl: documents.embedUrl,
-        platform: documents.platform,
-        thumbnailUrl: documents.thumbnailUrl,
-        pageCount: documents.pageCount,
-        fileSize: documents.fileSize,
-        orderIndex: documents.orderIndex,
-        isActive: documents.isActive,
-        createdAt: documents.createdAt,
-        updatedAt: documents.updatedAt,
-      })
-      .from(documents)
-      .innerJoin(documentCategoryAssignments, eq(documents.id, documentCategoryAssignments.documentId))
-      .where(eq(documentCategoryAssignments.categoryId, categoryId))
-      .orderBy(documents.orderIndex);
-  }
-
-  async createPptDocument(documentData: any): Promise<any> {
-    const { categoryId, ...docData } = documentData;
-    const [document] = await db
-      .insert(documents)
-      .values(docData)
-      .returning();
-    
-    // Create category assignment
-    if (categoryId) {
-      await db
-        .insert(documentCategoryAssignments)
-        .values({
-          documentId: document.id,
-          categoryId: categoryId,
-        });
-    }
-    
-    return document;
-  }
-
-  async deletePptDocument(id: string): Promise<void> {
-    await db.delete(documents).where(eq(documents.id, id));
+      .from(pptProgress)
+      .where(eq(pptProgress.userId, userId))
+      .orderBy(desc(pptProgress.lastViewedAt));
   }
 }
 

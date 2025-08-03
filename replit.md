@@ -1,6 +1,6 @@
 # Overview
 
-This is a high-performance full-stack educational video learning platform built with React, Express, and PostgreSQL, optimized to handle 1-10 lakh (100,000-1,000,000) concurrent users. The application provides structured learning through batches and subjects, with video content delivery, progress tracking, and comprehensive scalability optimizations. It features Replit OAuth authentication with email whitelist access control, ensuring only authorized users can access the learning materials.
+This is a high-performance full-stack educational video learning platform "Learn Here Free" built with React, Express, and PostgreSQL, optimized to handle 1-10 lakh (100,000-1,000,000) concurrent users. The platform consists of three completely separate sections: "Watch Here" (video content), "Read Here" (PDF documents), and "Presentations" (PPT content). Each section follows an identical hierarchical structure: Batch → Course → Subject → Content, providing structured learning with progress tracking and comprehensive scalability optimizations. It features Replit OAuth authentication with email whitelist access control, ensuring only authorized users can access the learning materials.
 
 ## Scalability Features
 - **High-traffic optimizations**: Database connection pooling (100 connections), compression middleware, rate limiting
@@ -32,15 +32,19 @@ Preferred communication style: Simple, everyday language.
 
 ## Database Design
 - **ORM**: Drizzle with PostgreSQL dialect
-- **Schema Structure**:
+- **Hierarchical Schema Structure** (Batch → Course → Subject → Content):
   - Users table for authentication (required for Replit Auth)
   - Sessions table for session storage (required for Replit Auth)
   - Email whitelist table for access control
-  - Batches table for organizing learning content
-  - Subjects table nested under batches
-  - Videos table nested under subjects
-  - User progress tracking table
-  - Ad settings table for admin configuration
+  - Batches table (top-level organization)
+  - Courses table nested under batches
+  - Subjects table nested under courses
+  - Videos table nested under subjects (Watch Here section)
+  - PDFs table nested under subjects (Read Here section)
+  - PPTs table nested under subjects (Presentations section)
+  - Multi-platform videos table for enhanced video support
+  - User progress tracking tables (video, PDF, PPT)
+  - Brand promotion and ad settings tables for monetization
 
 ## Authentication & Authorization
 - **Primary Auth**: Replit OAuth integration with Google Sign-In
@@ -49,7 +53,11 @@ Preferred communication style: Simple, everyday language.
 - **Route Protection**: Middleware-based authentication checks on all protected routes
 
 ## Content Management
-- **Hierarchical Structure**: Batches → Subjects → Videos
+- **Three-Section Platform Structure**:
+  - **Watch Here**: Video content section with hierarchical structure (Batch → Course → Subject → Videos)
+  - **Read Here**: PDF content section following identical hierarchy (Batch → Course → Subject → PDFs)
+  - **Presentations**: PPT content section following identical hierarchy (Batch → Course → Subject → PPTs)
+- **Universal Hierarchical Design**: All three sections use consistent Batch → Course → Subject → Content structure
 - **Video Integration**: YouTube video embedding with privacy-enhanced URLs and comprehensive protection system
 - **Universal Protection System**: Standardized `VideoProtectionSystem` component applied to ALL video embeds automatically
 - **Mandatory Implementation**: Every video embed MUST use `VideoProtectionSystem` for consistent blocking functionality
@@ -59,11 +67,13 @@ Preferred communication style: Simple, everyday language.
 - **Hover Feedback**: Interactive areas become visible on hover to show protection zones
 - **Future-Proof Design**: All new video components automatically inherit protection when using the universal system
 - **Responsive Design**: Protection patches adapt to mobile, tablet, and desktop viewports with percentage-based positioning
-- **Progress Tracking**: User watch time and completion status tracking
-- **Video Seeking Controls**: Custom forward/backward seeking with interactive timeline
-- **Hover Controls**: Video controls appear on hover with play/pause, skip, and volume
-- **Timeline Scrubbing**: Interactive seek bar for precise video navigation
-- **Admin Features**: Admin dashboard for content and user management
+- **Multi-Content Progress Tracking**: Separate progress tracking for videos, PDFs, and PPTs
+- **File Upload/Embed Support**: Each hierarchical level supports file upload and embed capabilities
+- **Content Type Specific Features**:
+  - Videos: Timeline scrubbing, hover controls, seeking functionality
+  - PDFs: Page tracking, completion percentage, bookmark support
+  - PPTs: Slide navigation, presentation progress, view tracking
+- **Admin Features**: Unified admin dashboard for managing all content types across the platform
 
 ## Multi-Network Ad Monetization System
 - **Universal Ad Integration**: Comprehensive ad system supporting AdSense, Adsterra, and promotional ads

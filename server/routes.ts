@@ -15,10 +15,10 @@ import {
   insertBrandAdPlacementSchema,
   insertBrandPromotionAnalyticsSchema,
   insertBannerAdSettingsSchema,
-  insertDocumentFolderSchema,
-  insertDocumentSchema,
-  insertDocumentCategorySchema,
-  insertDocumentProgressSchema
+  insertPdfSchema,
+  insertPptSchema,
+  insertPdfProgressSchema,
+  insertPptProgressSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -777,567 +777,172 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Document Routes
-  // Document folder routes
-  app.get("/api/document-folders", async (req: any, res) => {
+  // CLEAN HIERARCHICAL STRUCTURE: Batch → Course → Subject → Content (PDF/PPT)
+  // All new PDF/PPT routes use this proper structure instead of old folder/category system
+
+  // PDF Routes (Hierarchical: Batch → Course → Subject → PDF Content)
+  app.get("/api/subjects/:subjectId/pdfs", isAuthenticated, async (req, res) => {
     try {
-      const type = req.query.type as 'pdf' | 'ppt' | undefined;
-      const folders = await storage.getDocumentFolders(type);
-      res.json(folders);
+      const pdfs = await storage.getPdfsBySubject(req.params.subjectId);
+      res.json(pdfs);
     } catch (error) {
-      console.error("Error fetching document folders:", error);
-      res.status(500).json({ message: "Failed to fetch document folders" });
+      console.error("Error fetching PDFs:", error);
+      res.status(500).json({ message: "Failed to fetch PDFs" });
     }
   });
 
-  app.get("/api/document-folders/:id", async (req: any, res) => {
+  app.get("/api/pdfs/:id", isAuthenticated, async (req, res) => {
     try {
-      const folder = await storage.getDocumentFolder(req.params.id);
-      if (!folder) {
-        return res.status(404).json({ message: "Document folder not found" });
+      const pdf = await storage.getPdf(req.params.id);
+      if (!pdf) {
+        return res.status(404).json({ message: "PDF not found" });
       }
-      res.json(folder);
+      res.json(pdf);
     } catch (error) {
-      console.error("Error fetching document folder:", error);
-      res.status(500).json({ message: "Failed to fetch document folder" });
+      console.error("Error fetching PDF:", error);
+      res.status(500).json({ message: "Failed to fetch PDF" });
     }
   });
 
-  app.get("/api/document-folders/:id/documents", async (req: any, res) => {
+  app.post("/api/pdfs", isAuthenticated, async (req, res) => {
     try {
-      const documents = await storage.getDocumentsByFolder(req.params.id);
-      res.json(documents);
+      const validatedData = insertPdfSchema.parse(req.body);
+      const pdf = await storage.createPdf(validatedData);
+      res.json(pdf);
     } catch (error) {
-      console.error("Error fetching documents by folder:", error);
-      res.status(500).json({ message: "Failed to fetch documents" });
+      console.error("Error creating PDF:", error);
+      res.status(500).json({ message: "Failed to create PDF" });
     }
   });
 
-  app.get("/api/document-folders/:id/categories", async (req: any, res) => {
+  app.put("/api/pdfs/:id", isAuthenticated, async (req, res) => {
     try {
-      const categories = await storage.getDocumentCategoriesByFolder(req.params.id);
-      res.json(categories);
+      const pdf = await storage.updatePdf(req.params.id, req.body);
+      res.json(pdf);
     } catch (error) {
-      console.error("Error fetching document categories by folder:", error);
-      res.status(500).json({ message: "Failed to fetch document categories" });
+      console.error("Error updating PDF:", error);
+      res.status(500).json({ message: "Failed to update PDF" });
     }
   });
 
-  // Create document folder (Admin only)
-  app.post("/api/admin/document-folders", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/pdfs/:id", isAuthenticated, async (req, res) => {
+    try {
+      await storage.deletePdf(req.params.id);
+      res.json({ message: "PDF deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting PDF:", error);
+      res.status(500).json({ message: "Failed to delete PDF" });
+    }
+  });
+
+  // PDF Progress routes
+  app.post("/api/pdfs/:pdfId/progress", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
-      const folderData = insertDocumentFolderSchema.parse(req.body);
-      const folder = await storage.createDocumentFolder(folderData);
-      res.json(folder);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid folder data", errors: error.errors });
-      }
-      console.error("Error creating document folder:", error);
-      res.status(500).json({ message: "Failed to create document folder" });
-    }
-  });
-
-  // Update document folder (Admin only)
-  app.put("/api/admin/document-folders/:id", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
-      const { id } = req.params;
-      const folderData = insertDocumentFolderSchema.partial().parse(req.body);
-      const folder = await storage.updateDocumentFolder(id, folderData);
-      res.json(folder);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid folder data", errors: error.errors });
-      }
-      console.error("Error updating document folder:", error);
-      res.status(500).json({ message: "Failed to update document folder" });
-    }
-  });
-
-  // Delete document folder (Admin only)
-  app.delete("/api/admin/document-folders/:id", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
-      const { id } = req.params;
-      await storage.deleteDocumentFolder(id);
-      res.json({ message: "Document folder deleted successfully" });
-    } catch (error) {
-      console.error("Error deleting document folder:", error);
-      res.status(500).json({ message: "Failed to delete document folder" });
-    }
-  });
-
-  // Get all documents
-  app.get("/api/documents", isAuthenticated, async (req: any, res) => {
-    try {
-      const { type } = req.query;
-      let documents;
-      
-      if (type && (type === 'pdf' || type === 'ppt')) {
-        documents = await storage.getDocumentsByType(type);
-      } else {
-        documents = await storage.getDocuments();
-      }
-      
-      res.json(documents);
-    } catch (error) {
-      console.error("Error fetching documents:", error);
-      res.status(500).json({ message: "Failed to fetch documents" });
-    }
-  });
-
-  // Get single document
-  app.get("/api/documents/:id", isAuthenticated, async (req: any, res) => {
-    try {
-      const { id } = req.params;
-      const document = await storage.getDocument(id);
-      
-      if (!document) {
-        return res.status(404).json({ message: "Document not found" });
-      }
-      
-      res.json(document);
-    } catch (error) {
-      console.error("Error fetching document:", error);
-      res.status(500).json({ message: "Failed to fetch document" });
-    }
-  });
-
-  // Create new document (Admin only)
-  app.post("/api/admin/documents", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
-      const documentData = insertDocumentSchema.parse(req.body);
-      const document = await storage.createDocument(documentData);
-      res.json(document);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid document data", errors: error.errors });
-      }
-      console.error("Error creating document:", error);
-      res.status(500).json({ message: "Failed to create document" });
-    }
-  });
-
-  // Update document (Admin only)
-  app.put("/api/admin/documents/:id", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
-      const { id } = req.params;
-      const documentData = insertDocumentSchema.partial().parse(req.body);
-      const document = await storage.updateDocument(id, documentData);
-      res.json(document);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid document data", errors: error.errors });
-      }
-      console.error("Error updating document:", error);
-      res.status(500).json({ message: "Failed to update document" });
-    }
-  });
-
-  // Delete document (Admin only)
-  app.delete("/api/admin/documents/:id", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
-      const { id } = req.params;
-      await storage.deleteDocument(id);
-      res.json({ message: "Document deleted successfully" });
-    } catch (error) {
-      console.error("Error deleting document:", error);
-      res.status(500).json({ message: "Failed to delete document" });
-    }
-  });
-
-  // Document Categories Routes
-  app.get("/api/document-categories", isAuthenticated, async (req: any, res) => {
-    try {
-      const categories = await storage.getDocumentCategories();
-      res.json(categories);
-    } catch (error) {
-      console.error("Error fetching document categories:", error);
-      res.status(500).json({ message: "Failed to fetch document categories" });
-    }
-  });
-
-  // Create document category (Admin only)
-  app.post("/api/admin/document-categories", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
-      const categoryData = insertDocumentCategorySchema.parse(req.body);
-      const category = await storage.createDocumentCategory(categoryData);
-      res.json(category);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid category data", errors: error.errors });
-      }
-      console.error("Error creating document category:", error);
-      res.status(500).json({ message: "Failed to create document category" });
-    }
-  });
-
-  app.get("/api/document-categories/:id/documents", isAuthenticated, async (req: any, res) => {
-    try {
-      const { id } = req.params;
-      const documents = await storage.getDocumentsByCategory(id);
-      res.json(documents);
-    } catch (error) {
-      console.error("Error fetching documents by category:", error);
-      res.status(500).json({ message: "Failed to fetch documents by category" });
-    }
-  });
-
-  // Update document category (Admin only)
-  app.put("/api/admin/document-categories/:id", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
-      const { id } = req.params;
-      const categoryData = insertDocumentCategorySchema.partial().parse(req.body);
-      const category = await storage.updateDocumentCategory(id, categoryData);
-      res.json(category);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid category data", errors: error.errors });
-      }
-      console.error("Error updating document category:", error);
-      res.status(500).json({ message: "Failed to update document category" });
-    }
-  });
-
-  // Delete document category (Admin only)
-  app.delete("/api/admin/document-categories/:id", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
-      const { id } = req.params;
-      await storage.deleteDocumentCategory(id);
-      res.json({ message: "Document category deleted successfully" });
-    } catch (error) {
-      console.error("Error deleting document category:", error);
-      res.status(500).json({ message: "Failed to delete document category" });
-    }
-  });
-
-  // Update document folder (Admin only)
-  app.put("/api/admin/document-folders/:id", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
-      const { id } = req.params;
-      const folderData = insertDocumentFolderSchema.partial().parse(req.body);
-      const folder = await storage.updateDocumentFolder(id, folderData);
-      res.json(folder);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid folder data", errors: error.errors });
-      }
-      console.error("Error updating document folder:", error);
-      res.status(500).json({ message: "Failed to update document folder" });
-    }
-  });
-
-  // Delete document folder (Admin only)
-  app.delete("/api/admin/document-folders/:id", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      if (!user) {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-
-      const { id } = req.params;
-      await storage.deleteDocumentFolder(id);
-      res.json({ message: "Document folder deleted successfully" });
-    } catch (error) {
-      console.error("Error deleting document folder:", error);
-      res.status(500).json({ message: "Failed to delete document folder" });
-    }
-  });
-
-  // Document Progress Routes
-  app.get("/api/document-progress/:documentId", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const { documentId } = req.params;
-      
-      const progress = await storage.getDocumentProgress(userId, documentId);
-      res.json(progress);
-    } catch (error) {
-      console.error("Error fetching document progress:", error);
-      res.status(500).json({ message: "Failed to fetch document progress" });
-    }
-  });
-
-  app.post("/api/document-progress", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const progressData = insertDocumentProgressSchema.parse({
+      const validatedData = insertPdfProgressSchema.parse({
         ...req.body,
-        userId
+        userId,
+        pdfId: req.params.pdfId,
       });
-      
-      const progress = await storage.updateDocumentProgress(progressData);
+      const progress = await storage.updatePdfProgress(validatedData);
       res.json(progress);
     } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid progress data", errors: error.errors });
-      }
-      console.error("Error updating document progress:", error);
-      res.status(500).json({ message: "Failed to update document progress" });
+      console.error("Error updating PDF progress:", error);
+      res.status(500).json({ message: "Failed to update PDF progress" });
     }
   });
 
-  app.get("/api/user/document-progress", isAuthenticated, async (req: any, res) => {
+  app.get("/api/user/pdf-progress", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const progress = await storage.getUserDocumentProgress(userId);
+      const progress = await storage.getUserPdfProgress(userId);
       res.json(progress);
     } catch (error) {
-      console.error("Error fetching user document progress:", error);
-      res.status(500).json({ message: "Failed to fetch user document progress" });
+      console.error("Error fetching PDF progress:", error);
+      res.status(500).json({ message: "Failed to fetch PDF progress" });
     }
   });
 
-  // PDF Hierarchical Routes
-  app.get("/api/pdf-folders", isAuthenticated, async (req, res) => {
+  // PPT Routes (Hierarchical: Batch → Course → Subject → PPT Content)
+  app.get("/api/subjects/:subjectId/ppts", isAuthenticated, async (req, res) => {
     try {
-      const folders = await storage.getPdfFolders();
-      res.json(folders);
+      const ppts = await storage.getPptsBySubject(req.params.subjectId);
+      res.json(ppts);
     } catch (error) {
-      console.error("Error fetching PDF folders:", error);
-      res.status(500).json({ message: "Failed to fetch PDF folders" });
+      console.error("Error fetching PPTs:", error);
+      res.status(500).json({ message: "Failed to fetch PPTs" });
     }
   });
 
-  app.post("/api/pdf-folders", isAuthenticated, async (req, res) => {
+  app.get("/api/ppts/:id", isAuthenticated, async (req, res) => {
     try {
-      const folder = await storage.createPdfFolder(req.body);
-      res.json(folder);
+      const ppt = await storage.getPpt(req.params.id);
+      if (!ppt) {
+        return res.status(404).json({ message: "PPT not found" });
+      }
+      res.json(ppt);
     } catch (error) {
-      console.error("Error creating PDF folder:", error);
-      res.status(500).json({ message: "Failed to create PDF folder" });
+      console.error("Error fetching PPT:", error);
+      res.status(500).json({ message: "Failed to fetch PPT" });
     }
   });
 
-  app.delete("/api/pdf-folders/:id", isAuthenticated, async (req, res) => {
+  app.post("/api/ppts", isAuthenticated, async (req, res) => {
     try {
-      await storage.deletePdfFolder(req.params.id);
-      res.json({ message: "PDF folder deleted successfully" });
+      const validatedData = insertPptSchema.parse(req.body);
+      const ppt = await storage.createPpt(validatedData);
+      res.json(ppt);
     } catch (error) {
-      console.error("Error deleting PDF folder:", error);
-      res.status(500).json({ message: "Failed to delete PDF folder" });
+      console.error("Error creating PPT:", error);
+      res.status(500).json({ message: "Failed to create PPT" });
     }
   });
 
-  app.get("/api/pdf-folders/:folderId/categories", isAuthenticated, async (req, res) => {
+  app.put("/api/ppts/:id", isAuthenticated, async (req, res) => {
     try {
-      const categories = await storage.getPdfCategoriesByFolder(req.params.folderId);
-      res.json(categories);
+      const ppt = await storage.updatePpt(req.params.id, req.body);
+      res.json(ppt);
     } catch (error) {
-      console.error("Error fetching PDF categories:", error);
-      res.status(500).json({ message: "Failed to fetch PDF categories" });
+      console.error("Error updating PPT:", error);
+      res.status(500).json({ message: "Failed to update PPT" });
     }
   });
 
-  app.post("/api/pdf-categories", isAuthenticated, async (req, res) => {
+  app.delete("/api/ppts/:id", isAuthenticated, async (req, res) => {
     try {
-      const category = await storage.createPdfCategory(req.body);
-      res.json(category);
+      await storage.deletePpt(req.params.id);
+      res.json({ message: "PPT deleted successfully" });
     } catch (error) {
-      console.error("Error creating PDF category:", error);
-      res.status(500).json({ message: "Failed to create PDF category" });
+      console.error("Error deleting PPT:", error);
+      res.status(500).json({ message: "Failed to delete PPT" });
     }
   });
 
-  app.delete("/api/pdf-categories/:id", isAuthenticated, async (req, res) => {
+  // PPT Progress routes
+  app.post("/api/ppts/:pptId/progress", isAuthenticated, async (req: any, res) => {
     try {
-      await storage.deletePdfCategory(req.params.id);
-      res.json({ message: "PDF category deleted successfully" });
+      const userId = req.user.claims.sub;
+      const validatedData = insertPptProgressSchema.parse({
+        ...req.body,
+        userId,
+        pptId: req.params.pptId,
+      });
+      const progress = await storage.updatePptProgress(validatedData);
+      res.json(progress);
     } catch (error) {
-      console.error("Error deleting PDF category:", error);
-      res.status(500).json({ message: "Failed to delete PDF category" });
+      console.error("Error updating PPT progress:", error);
+      res.status(500).json({ message: "Failed to update PPT progress" });
     }
   });
 
-  app.get("/api/pdf-categories/:categoryId/documents", isAuthenticated, async (req, res) => {
+  app.get("/api/user/ppt-progress", isAuthenticated, async (req: any, res) => {
     try {
-      const documents = await storage.getPdfDocumentsByCategory(req.params.categoryId);
-      res.json(documents);
+      const userId = req.user.claims.sub;
+      const progress = await storage.getUserPptProgress(userId);
+      res.json(progress);
     } catch (error) {
-      console.error("Error fetching PDF documents:", error);
-      res.status(500).json({ message: "Failed to fetch PDF documents" });
-    }
-  });
-
-  app.post("/api/pdf-documents", isAuthenticated, async (req, res) => {
-    try {
-      const document = await storage.createPdfDocument(req.body);
-      res.json(document);
-    } catch (error) {
-      console.error("Error creating PDF document:", error);
-      res.status(500).json({ message: "Failed to create PDF document" });
-    }
-  });
-
-  app.delete("/api/pdf-documents/:id", isAuthenticated, async (req, res) => {
-    try {
-      await storage.deletePdfDocument(req.params.id);
-      res.json({ message: "PDF document deleted successfully" });
-    } catch (error) {
-      console.error("Error deleting PDF document:", error);
-      res.status(500).json({ message: "Failed to delete PDF document" });
-    }
-  });
-
-  // PPT Hierarchical Routes
-  app.get("/api/ppt-folders", isAuthenticated, async (req, res) => {
-    try {
-      const folders = await storage.getPptFolders();
-      res.json(folders);
-    } catch (error) {
-      console.error("Error fetching PPT folders:", error);
-      res.status(500).json({ message: "Failed to fetch PPT folders" });
-    }
-  });
-
-  app.post("/api/ppt-folders", isAuthenticated, async (req, res) => {
-    try {
-      const folder = await storage.createPptFolder(req.body);
-      res.json(folder);
-    } catch (error) {
-      console.error("Error creating PPT folder:", error);
-      res.status(500).json({ message: "Failed to create PPT folder" });
-    }
-  });
-
-  app.delete("/api/ppt-folders/:id", isAuthenticated, async (req, res) => {
-    try {
-      await storage.deletePptFolder(req.params.id);
-      res.json({ message: "PPT folder deleted successfully" });
-    } catch (error) {
-      console.error("Error deleting PPT folder:", error);
-      res.status(500).json({ message: "Failed to delete PPT folder" });
-    }
-  });
-
-  app.get("/api/ppt-folders/:folderId/categories", isAuthenticated, async (req, res) => {
-    try {
-      const categories = await storage.getPptCategoriesByFolder(req.params.folderId);
-      res.json(categories);
-    } catch (error) {
-      console.error("Error fetching PPT categories:", error);
-      res.status(500).json({ message: "Failed to fetch PPT categories" });
-    }
-  });
-
-  app.post("/api/ppt-categories", isAuthenticated, async (req, res) => {
-    try {
-      const category = await storage.createPptCategory(req.body);
-      res.json(category);
-    } catch (error) {
-      console.error("Error creating PPT category:", error);
-      res.status(500).json({ message: "Failed to create PPT category" });
-    }
-  });
-
-  app.delete("/api/ppt-categories/:id", isAuthenticated, async (req, res) => {
-    try {
-      await storage.deletePptCategory(req.params.id);
-      res.json({ message: "PPT category deleted successfully" });
-    } catch (error) {
-      console.error("Error deleting PPT category:", error);
-      res.status(500).json({ message: "Failed to delete PPT category" });
-    }
-  });
-
-  app.get("/api/ppt-categories/:categoryId/documents", isAuthenticated, async (req, res) => {
-    try {
-      const documents = await storage.getPptDocumentsByCategory(req.params.categoryId);
-      res.json(documents);
-    } catch (error) {
-      console.error("Error fetching PPT documents:", error);
-      res.status(500).json({ message: "Failed to fetch PPT documents" });
-    }
-  });
-
-  app.post("/api/ppt-documents", isAuthenticated, async (req, res) => {
-    try {
-      const document = await storage.createPptDocument(req.body);
-      res.json(document);
-    } catch (error) {
-      console.error("Error creating PPT document:", error);
-      res.status(500).json({ message: "Failed to create PPT document" });
-    }
-  });
-
-  app.delete("/api/ppt-documents/:id", isAuthenticated, async (req, res) => {
-    try {
-      await storage.deletePptDocument(req.params.id);
-      res.json({ message: "PPT document deleted successfully" });
-    } catch (error) {
-      console.error("Error deleting PPT document:", error);
-      res.status(500).json({ message: "Failed to delete PPT document" });
+      console.error("Error fetching PPT progress:", error);
+      res.status(500).json({ message: "Failed to fetch PPT progress" });
     }
   });
 
