@@ -220,10 +220,26 @@ export default function PdfManagement() {
                     <span className="font-medium text-sm">{course.title}</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                    <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      className="h-6 w-6 p-0"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toast({ title: "Coming Soon", description: "Edit course functionality will be available soon" });
+                      }}
+                    >
                       <Edit className="h-3 w-3" />
                     </Button>
-                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-red-600 hover:text-red-700">
+                    <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toast({ title: "Coming Soon", description: "Delete course functionality will be available soon" });
+                      }}
+                    >
                       <Trash2 className="h-3 w-3" />
                     </Button>
                   </div>
@@ -279,10 +295,26 @@ export default function PdfManagement() {
                     <span className="font-medium text-sm">{subject.title}</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                    <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      className="h-6 w-6 p-0"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toast({ title: "Coming Soon", description: "Edit subject functionality will be available soon" });
+                      }}
+                    >
                       <Edit className="h-3 w-3" />
                     </Button>
-                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-red-600 hover:text-red-700">
+                    <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toast({ title: "Coming Soon", description: "Delete subject functionality will be available soon" });
+                      }}
+                    >
                       <Trash2 className="h-3 w-3" />
                     </Button>
                   </div>
@@ -333,13 +365,37 @@ export default function PdfManagement() {
                     <Badge variant="secondary" className="text-xs">
                       {file.pageCount} pages
                     </Badge>
-                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                    <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      className="h-6 w-6 p-0"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toast({ title: "Coming Soon", description: "PDF viewer will be available soon" });
+                      }}
+                    >
                       <Eye className="h-3 w-3" />
                     </Button>
-                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                    <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      className="h-6 w-6 p-0"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toast({ title: "Coming Soon", description: "Edit file functionality will be available soon" });
+                      }}
+                    >
                       <Edit className="h-3 w-3" />
                     </Button>
-                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-red-600 hover:text-red-700">
+                    <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toast({ title: "Coming Soon", description: "Delete file functionality will be available soon" });
+                      }}
+                    >
                       <Trash2 className="h-3 w-3" />
                     </Button>
                   </div>
