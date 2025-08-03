@@ -1,6 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { VideoProtectionSystem } from "@/components/video-protection-system";
+import { Button } from "@/components/ui/button";
+import { ChevronUp, ChevronDown } from "lucide-react";
+import VideoSeekControls, { useVideoSeekControls } from "./video-seek-controls";
 
 export type VideoPlatform = 'youtube' | 'vimeo' | 'facebook' | 'dailymotion' | 'twitch' | 'peertube' | 'rumble' | 'telegram';
 
@@ -101,6 +104,12 @@ const getIframeProps = (platform: VideoPlatform) => {
 const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: string }) => {
   const [embedFailed, setEmbedFailed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [showControls, setShowControls] = useState(false);
+  const [controlsManuallyOpened, setControlsManuallyOpened] = useState(false);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  
+  // Video seeking controls for Facebook videos
+  const seekControls = useVideoSeekControls(iframeRef);
 
   // Multiple Facebook embed URL strategies
   const getFacebookEmbedUrls = (url: string) => {
@@ -174,6 +183,7 @@ const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: stri
         </div>
       )}
       <iframe
+        ref={iframeRef}
         key={currentUrlIndex} // Force re-render when URL changes
         src={embedUrls[currentUrlIndex]}
         className="absolute inset-0 w-full h-full rounded-lg"
@@ -243,14 +253,53 @@ const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: stri
 
           {/* Center bottom Facebook ID/text blocker - permanent black patch */}
           <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none" />
+
+          {/* Arrow button to toggle controls - YouTube style */}
+          <div className="absolute bottom-2 right-2 z-[1001]">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setControlsManuallyOpened(!controlsManuallyOpened);
+                setShowControls(!showControls);
+              }}
+              className="bg-black/60 hover:bg-black/80 text-white p-1 h-8 w-8 rounded-full"
+              title={showControls ? "Hide Controls" : "Show Controls"}
+            >
+              {showControls ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+            </Button>
+          </div>
+
+          {/* Video seeking controls - appears when arrow button clicked or on hover */}
+          {showControls && !isLoading && (
+            <div className="absolute bottom-0 left-0 right-0 z-[1000]">
+              <VideoSeekControls
+                isPlaying={seekControls.isPlaying}
+                currentTime={seekControls.currentTime}
+                duration={seekControls.duration}
+                onSeek={seekControls.handleSeek}
+                onPlayPause={seekControls.handlePlayPause}
+                onSkipBackward={seekControls.handleSkipBackward}
+                onSkipForward={seekControls.handleSkipForward}
+                className="rounded-b-lg"
+              />
+            </div>
+          )}
         </>
       )}
     </div>
   );
 };
 
-// Universal Video Protection Component for All Platforms
+// Universal Video Protection Component for All Platforms with Controls
 const UniversalVideoProtection = ({ platform }: { platform: VideoPlatform }) => {
+  const [showControls, setShowControls] = useState(false);
+  const [controlsManuallyOpened, setControlsManuallyOpened] = useState(false);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  
+  // Video seeking controls for all platforms
+  const seekControls = useVideoSeekControls(iframeRef);
+
   return (
     <>
       {/* Top protection bar - 5cm width full player width for ALL platforms */}
@@ -305,6 +354,38 @@ const UniversalVideoProtection = ({ platform }: { platform: VideoPlatform }) => 
 
       {/* Center bottom platform ID/text blocker - permanent black patch */}
       <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none" />
+
+      {/* Arrow button to toggle controls - YouTube style for all platforms */}
+      <div className="absolute bottom-2 right-2 z-[1001]">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            setControlsManuallyOpened(!controlsManuallyOpened);
+            setShowControls(!showControls);
+          }}
+          className="bg-black/60 hover:bg-black/80 text-white p-1 h-8 w-8 rounded-full"
+          title={showControls ? "Hide Controls" : "Show Controls"}
+        >
+          {showControls ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+        </Button>
+      </div>
+
+      {/* Video seeking controls - appears when arrow button clicked */}
+      {showControls && (
+        <div className="absolute bottom-0 left-0 right-0 z-[1000]">
+          <VideoSeekControls
+            isPlaying={seekControls.isPlaying}
+            currentTime={seekControls.currentTime}
+            duration={seekControls.duration}
+            onSeek={seekControls.handleSeek}
+            onPlayPause={seekControls.handlePlayPause}
+            onSkipBackward={seekControls.handleSkipBackward}
+            onSkipForward={seekControls.handleSkipForward}
+            className="rounded-b-lg"
+          />
+        </div>
+      )}
     </>
   );
 };
