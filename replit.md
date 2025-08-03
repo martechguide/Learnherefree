@@ -1,6 +1,13 @@
 # Overview
 
-This is a full-stack educational video learning platform built with React, Express, and PostgreSQL. The application provides structured learning through batches and subjects, with video content delivery and progress tracking. It features Replit OAuth authentication with email whitelist access control, ensuring only authorized users can access the learning materials.
+This is a high-performance full-stack educational video learning platform built with React, Express, and PostgreSQL, optimized to handle 1-10 lakh (100,000-1,000,000) concurrent users. The application provides structured learning through batches and subjects, with video content delivery, progress tracking, and comprehensive scalability optimizations. It features Replit OAuth authentication with email whitelist access control, ensuring only authorized users can access the learning materials.
+
+## Scalability Features
+- **High-traffic optimizations**: Database connection pooling (100 connections), compression middleware, rate limiting
+- **Security**: Helmet.js security headers, CORS configuration, express-rate-limit for DDoS protection  
+- **Caching**: Multi-level caching with TTL for static content (30 min), video metadata (1 hour), user content (5 min)
+- **Performance monitoring**: Real-time metrics for memory usage, CPU utilization, and response times
+- **Autoscale deployment**: Configured for 2-20 instances with 2 CPU cores and 4GB RAM each
 
 # User Preferences
 

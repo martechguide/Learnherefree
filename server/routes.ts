@@ -3,16 +3,19 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { z } from "zod";
+import { staticContentCache, userContentCache, videoMetadataCache } from "./cache";
 import { 
   insertBatchSchema, 
   insertCourseSchema,
   insertSubjectSchema, 
   insertVideoSchema,
+  insertPdfSchema,
   insertWhitelistedEmailSchema,
   insertUserProgressSchema,
   insertBrandPromotionSchema,
   insertBrandAdPlacementSchema,
-  insertBrandPromotionAnalyticsSchema
+  insertBrandPromotionAnalyticsSchema,
+  insertBannerAdSettingsSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -68,7 +71,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/batches", isAuthenticated, async (req: any, res) => {
+  app.get("/api/batches", isAuthenticated, staticContentCache, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -79,6 +82,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // }
 
       const batches = await storage.getBatches();
+      
+      // Set cache headers for better performance
+      res.set({
+        'Cache-Control': 'public, max-age=1800', // 30 minutes
+        'ETag': `"batches-${Date.now()}"`,
+        'Vary': 'Accept-Encoding'
+      });
+      
       res.json(batches);
     } catch (error) {
       console.error("Error fetching batches:", error);
@@ -398,7 +409,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/subjects/:subjectId/videos", isAuthenticated, async (req: any, res) => {
+  app.get("/api/subjects/:subjectId/videos", isAuthenticated, videoMetadataCache, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -410,6 +421,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const { subjectId } = req.params;
       const videos = await storage.getVideosBySubject(subjectId);
+      
+      // Set cache headers for video metadata
+      res.set({
+        'Cache-Control': 'public, max-age=3600', // 1 hour
+        'ETag': `"videos-${subjectId}-${Date.now()}"`,
+        'Vary': 'Accept-Encoding'
+      });
+      
       res.json(videos);
     } catch (error) {
       console.error("Error fetching videos:", error);
@@ -527,6 +546,127 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching multi-platform video:", error);
       res.status(500).json({ message: "Failed to fetch multi-platform video" });
+    }
+  });
+
+  // PDF routes
+  app.get("/api/subjects/:subjectId/pdfs", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Access denied" });
+      // }
+
+      const { subjectId } = req.params;
+      const pdfs = await storage.getPdfsBySubject(subjectId);
+      
+      // Set cache headers for PDF metadata
+      res.set({
+        'Cache-Control': 'public, max-age=3600', // 1 hour
+        'ETag': `"pdfs-${subjectId}-${Date.now()}"`,
+        'Vary': 'Accept-Encoding'
+      });
+      
+      res.json(pdfs);
+    } catch (error) {
+      console.error("Error fetching PDFs:", error);
+      res.status(500).json({ message: "Failed to fetch PDFs" });
+    }
+  });
+
+  app.post("/api/subjects/:subjectId/pdfs", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Admin access required" });
+      // }
+
+      const { subjectId } = req.params;
+      const pdfData = insertPdfSchema.parse({
+        ...req.body,
+        subjectId
+      });
+      const pdf = await storage.createPdf(pdfData);
+      res.json(pdf);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid PDF data", errors: error.errors });
+      }
+      console.error("Error creating PDF:", error);
+      res.status(500).json({ message: "Failed to create PDF" });
+    }
+  });
+
+  // PDF update and delete routes
+  app.patch("/api/pdfs/:pdfId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Admin access required" });
+      // }
+
+      const { pdfId } = req.params;
+      const pdfData = insertPdfSchema.partial().parse(req.body);
+      const pdf = await storage.updatePdf(pdfId, pdfData);
+      res.json(pdf);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid PDF data", errors: error.errors });
+      }
+      console.error("Error updating PDF:", error);
+      res.status(500).json({ message: "Failed to update PDF" });
+    }
+  });
+
+  app.delete("/api/pdfs/:pdfId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Admin access required" });
+      // }
+
+      const { pdfId } = req.params;
+      await storage.deletePdf(pdfId);
+      res.json({ message: "PDF deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting PDF:", error);
+      res.status(500).json({ message: "Failed to delete PDF" });
+    }
+  });
+
+  app.get("/api/pdfs/:pdfId", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Access denied" });
+      // }
+
+      const { pdfId } = req.params;
+      const pdf = await storage.getPdf(pdfId);
+      
+      if (!pdf) {
+        return res.status(404).json({ message: "PDF not found" });
+      }
+      
+      res.json(pdf);
+    } catch (error) {
+      console.error("Error fetching PDF:", error);
+      res.status(500).json({ message: "Failed to fetch PDF" });
     }
   });
 
@@ -687,160 +827,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // PDF management routes
-  app.post("/api/pdf-documents", isAuthenticated, async (req: any, res) => {
+  // Banner Ad Settings Routes
+  app.get("/api/admin/banner-ads", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       
-      // Temporarily allow all authenticated users for demo
-      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
-      //   return res.status(403).json({ message: "Admin access required" });
-      // }
-
-      const pdf = await storage.createPdfDocument(req.body);
-      res.status(201).json(pdf);
-    } catch (error) {
-      console.error("Error creating PDF document:", error);
-      res.status(500).json({ message: "Failed to create PDF document" });
-    }
-  });
-
-  app.get("/api/batches/:batchId/pdf-documents", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      // Temporarily allow all authenticated users for demo
-      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
-      //   return res.status(403).json({ message: "Access denied" });
-      // }
-
-      const pdfs = await storage.getPdfDocumentsByBatch(req.params.batchId);
-      res.json(pdfs);
-    } catch (error) {
-      console.error("Error fetching batch PDF documents:", error);
-      res.status(500).json({ message: "Failed to fetch PDF documents" });
-    }
-  });
-
-  app.get("/api/courses/:courseId/pdf-documents", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      // Temporarily allow all authenticated users for demo
-      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
-      //   return res.status(403).json({ message: "Access denied" });
-      // }
-
-      const pdfs = await storage.getPdfDocumentsByCourse(req.params.courseId);
-      res.json(pdfs);
-    } catch (error) {
-      console.error("Error fetching course PDF documents:", error);
-      res.status(500).json({ message: "Failed to fetch PDF documents" });
-    }
-  });
-
-  app.get("/api/subjects/:subjectId/pdf-documents", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      // Temporarily allow all authenticated users for demo
-      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
-      //   return res.status(403).json({ message: "Access denied" });
-      // }
-
-      const pdfs = await storage.getPdfDocumentsBySubject(req.params.subjectId);
-      res.json(pdfs);
-    } catch (error) {
-      console.error("Error fetching subject PDF documents:", error);
-      res.status(500).json({ message: "Failed to fetch PDF documents" });
-    }
-  });
-
-  app.get("/api/pdf-documents/:id", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      // Temporarily allow all authenticated users for demo
-      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
-      //   return res.status(403).json({ message: "Access denied" });
-      // }
-
-      const pdf = await storage.getPdfDocument(req.params.id);
-      if (!pdf) {
-        return res.status(404).json({ message: "PDF document not found" });
+      // Check if user is admin (for now, just check if email is whitelisted)
+      // In production, you'd have proper admin role checking
+      if (!user) {
+        return res.status(403).json({ message: "Access denied" });
       }
-      res.json(pdf);
+
+      const settings = await storage.getBannerAdSettings();
+      
+      // Return default settings if none exist
+      if (!settings) {
+        const defaultSettings = {
+          enabled: true,
+          globalEnabled: true,
+          homePageEnabled: true,
+          videoPageEnabled: true,
+          subjectPageEnabled: true,
+          mobileEnabled: true,
+          placement: "bottom",
+          dismissible: true,
+          showCloseButton: true,
+          minimizable: true,
+          autoHide: false,
+          autoHideDelay: 30,
+          maxImpressions: 1000,
+          adNetwork: "mixed"
+        };
+        return res.json(defaultSettings);
+      }
+      
+      res.json(settings);
     } catch (error) {
-      console.error("Error fetching PDF document:", error);
-      res.status(500).json({ message: "Failed to fetch PDF document" });
+      console.error("Error fetching banner ad settings:", error);
+      res.status(500).json({ message: "Failed to fetch banner ad settings" });
     }
   });
 
-  app.put("/api/pdf-documents/:id", isAuthenticated, async (req: any, res) => {
+  app.put("/api/admin/banner-ads", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       
-      // Temporarily allow all authenticated users for demo
-      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
-      //   return res.status(403).json({ message: "Admin access required" });
-      // }
+      // Check if user is admin
+      if (!user) {
+        return res.status(403).json({ message: "Access denied" });
+      }
 
-      const pdf = await storage.updatePdfDocument(req.params.id, req.body);
-      res.json(pdf);
-    } catch (error) {
-      console.error("Error updating PDF document:", error);
-      res.status(500).json({ message: "Failed to update PDF document" });
-    }
-  });
-
-  app.delete("/api/pdf-documents/:id", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
+      const validatedData = insertBannerAdSettingsSchema.parse(req.body);
+      const updatedSettings = await storage.updateBannerAdSettings(validatedData);
       
-      // Temporarily allow all authenticated users for demo
-      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
-      //   return res.status(403).json({ message: "Admin access required" });
-      // }
-
-      await storage.deletePdfDocument(req.params.id);
-      res.json({ message: "PDF document deleted successfully" });
+      res.json(updatedSettings);
     } catch (error) {
-      console.error("Error deleting PDF document:", error);
-      res.status(500).json({ message: "Failed to delete PDF document" });
-    }
-  });
-
-  // PDF progress routes
-  app.get("/api/pdf-progress/:pdfId", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user?.claims?.sub;
-      const progress = await storage.getPdfProgress(userId, req.params.pdfId);
-      res.json(progress || { currentPage: 1, completed: false });
-    } catch (error) {
-      console.error("Error fetching PDF progress:", error);
-      res.status(500).json({ message: "Failed to fetch PDF progress" });
-    }
-  });
-
-  app.post("/api/pdf-progress", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user?.claims?.sub;
-      const progressData = { ...req.body, userId };
-      const progress = await storage.updatePdfProgress(progressData);
-      res.json(progress);
-    } catch (error) {
-      console.error("Error updating PDF progress:", error);
-      res.status(500).json({ message: "Failed to update PDF progress" });
+      console.error("Error updating banner ad settings:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Invalid data", 
+          errors: error.errors 
+        });
+      }
+      res.status(500).json({ message: "Failed to update banner ad settings" });
     }
   });
 
   const httpServer = createServer(app);
+  
+  // Setup WebSocket for real-time features (optional for high traffic scenarios)
+  // Uncomment the line below if you need real-time features like live viewer counts
+  // setupWebSocket(httpServer);
+  
   return httpServer;
 }

@@ -5,12 +5,14 @@ import {
   subjects,
   videos,
   multiPlatformVideos,
+  pdfs,
   userProgress,
   adSettings,
   whitelistedEmails,
   brandPromotions,
   brandAdPlacements,
   brandPromotionAnalytics,
+  bannerAdSettings,
   type User,
   type UpsertUser,
   type Batch,
@@ -18,28 +20,26 @@ import {
   type Subject,
   type Video,
   type MultiPlatformVideo,
+  type Pdf,
   type UserProgress,
   type AdSettings,
   type WhitelistedEmail,
   type BrandPromotion,
   type BrandAdPlacement,
   type BrandPromotionAnalytics,
+  type BannerAdSettings,
   type InsertBatch,
   type InsertCourse,
   type InsertSubject,
   type InsertVideo,
   type InsertMultiPlatformVideo,
+  type InsertPdf,
   type InsertWhitelistedEmail,
   type InsertUserProgress,
   type InsertBrandPromotion,
   type InsertBrandAdPlacement,
   type InsertBrandPromotionAnalytics,
-  pdfDocuments,
-  type PdfDocument,
-  type InsertPdfDocument,
-  pdfProgress,
-  type PdfProgress,
-  type InsertPdfProgress,
+  type InsertBannerAdSettings,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, isNull, sql } from "drizzle-orm";
@@ -92,6 +92,13 @@ export interface IStorage {
   updateMultiPlatformVideo(id: string, video: Partial<InsertMultiPlatformVideo>): Promise<MultiPlatformVideo>;
   deleteMultiPlatformVideo(id: string): Promise<void>;
   
+  // PDF operations
+  getPdfsBySubject(subjectId: string): Promise<Pdf[]>;
+  getPdf(id: string): Promise<Pdf | undefined>;
+  createPdf(pdf: InsertPdf): Promise<Pdf>;
+  updatePdf(id: string, pdf: Partial<InsertPdf>): Promise<Pdf>;
+  deletePdf(id: string): Promise<void>;
+  
   // User progress operations
   getUserProgress(userId: string, videoId: string): Promise<UserProgress | undefined>;
   updateUserProgress(progress: InsertUserProgress): Promise<UserProgress>;
@@ -118,6 +125,10 @@ export interface IStorage {
   // Brand promotion analytics operations
   trackBrandPromotionView(analytics: InsertBrandPromotionAnalytics): Promise<void>;
   getBrandPromotionAnalytics(promotionId: string, startDate?: Date, endDate?: Date): Promise<BrandPromotionAnalytics[]>;
+
+  // Banner ad settings operations
+  getBannerAdSettings(): Promise<BannerAdSettings | undefined>;
+  updateBannerAdSettings(settings: Partial<InsertBannerAdSettings>): Promise<BannerAdSettings>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -371,6 +382,40 @@ export class DatabaseStorage implements IStorage {
       .where(eq(multiPlatformVideos.id, id));
   }
 
+  // PDF operations
+  async getPdfsBySubject(subjectId: string): Promise<Pdf[]> {
+    return await db
+      .select()
+      .from(pdfs)
+      .where(and(eq(pdfs.subjectId, subjectId), eq(pdfs.isActive, true)))
+      .orderBy(pdfs.orderIndex);
+  }
+
+  async getPdf(id: string): Promise<Pdf | undefined> {
+    const [pdf] = await db.select().from(pdfs).where(eq(pdfs.id, id));
+    return pdf;
+  }
+
+  async createPdf(pdfData: InsertPdf): Promise<Pdf> {
+    const [pdf] = await db.insert(pdfs).values(pdfData).returning();
+    return pdf;
+  }
+
+  async updatePdf(id: string, pdfData: Partial<InsertPdf>): Promise<Pdf> {
+    const [pdf] = await db
+      .update(pdfs)
+      .set({ ...pdfData, updatedAt: new Date() })
+      .where(eq(pdfs.id, id))
+      .returning();
+    return pdf;
+  }
+
+  async deletePdf(id: string): Promise<void> {
+    await db.update(pdfs)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(pdfs.id, id));
+  }
+
   // User progress operations
   async getUserProgress(userId: string, videoId: string): Promise<UserProgress | undefined> {
     const [progress] = await db
@@ -527,82 +572,31 @@ export class DatabaseStorage implements IStorage {
     return await query.orderBy(desc(brandPromotionAnalytics.timestamp));
   }
 
-  // PDF operations
-  async createPdfDocument(pdfData: InsertPdfDocument): Promise<PdfDocument> {
-    const [pdf] = await db.insert(pdfDocuments).values(pdfData).returning();
-    return pdf;
+  // Banner ad settings operations
+  async getBannerAdSettings(): Promise<BannerAdSettings | undefined> {
+    const [settings] = await db.select().from(bannerAdSettings).limit(1);
+    return settings;
   }
 
-  async getPdfDocumentsBySubject(subjectId: string): Promise<PdfDocument[]> {
-    return await db
-      .select()
-      .from(pdfDocuments)
-      .where(and(eq(pdfDocuments.subjectId, subjectId), eq(pdfDocuments.isActive, true)))
-      .orderBy(pdfDocuments.orderIndex);
-  }
-
-  async getPdfDocumentsByCourse(courseId: string): Promise<PdfDocument[]> {
-    return await db
-      .select()
-      .from(pdfDocuments)
-      .where(and(eq(pdfDocuments.courseId, courseId), eq(pdfDocuments.isActive, true)))
-      .orderBy(pdfDocuments.orderIndex);
-  }
-
-  async getPdfDocumentsByBatch(batchId: string): Promise<PdfDocument[]> {
-    return await db
-      .select()
-      .from(pdfDocuments)
-      .where(and(eq(pdfDocuments.batchId, batchId), eq(pdfDocuments.isActive, true)))
-      .orderBy(pdfDocuments.orderIndex);
-  }
-
-  async getPdfDocument(id: string): Promise<PdfDocument | undefined> {
-    const [pdf] = await db
-      .select()
-      .from(pdfDocuments)
-      .where(eq(pdfDocuments.id, id));
-    return pdf;
-  }
-
-  async updatePdfDocument(id: string, updates: Partial<InsertPdfDocument>): Promise<PdfDocument> {
-    const [pdf] = await db
-      .update(pdfDocuments)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(pdfDocuments.id, id))
-      .returning();
-    return pdf;
-  }
-
-  async deletePdfDocument(id: string): Promise<void> {
-    await db
-      .update(pdfDocuments)
-      .set({ isActive: false, updatedAt: new Date() })
-      .where(eq(pdfDocuments.id, id));
-  }
-
-  // PDF progress operations
-  async getPdfProgress(userId: string, pdfId: string): Promise<PdfProgress | undefined> {
-    const [progress] = await db
-      .select()
-      .from(pdfProgress)
-      .where(and(eq(pdfProgress.userId, userId), eq(pdfProgress.pdfId, pdfId)));
-    return progress;
-  }
-
-  async updatePdfProgress(progressData: InsertPdfProgress): Promise<PdfProgress> {
-    const existingProgress = await this.getPdfProgress(progressData.userId!, progressData.pdfId!);
+  async updateBannerAdSettings(settingsData: Partial<InsertBannerAdSettings>): Promise<BannerAdSettings> {
+    // Check if settings exist
+    const existing = await this.getBannerAdSettings();
     
-    if (existingProgress) {
-      const [progress] = await db
-        .update(pdfProgress)
-        .set({ ...progressData, lastReadAt: new Date() })
-        .where(and(eq(pdfProgress.userId, progressData.userId!), eq(pdfProgress.pdfId, progressData.pdfId!)))
+    if (existing) {
+      // Update existing settings
+      const [updated] = await db
+        .update(bannerAdSettings)
+        .set({ ...settingsData, updatedAt: new Date() })
+        .where(eq(bannerAdSettings.id, existing.id))
         .returning();
-      return progress;
+      return updated;
     } else {
-      const [progress] = await db.insert(pdfProgress).values(progressData).returning();
-      return progress;
+      // Create new settings
+      const [created] = await db
+        .insert(bannerAdSettings)
+        .values(settingsData as InsertBannerAdSettings)
+        .returning();
+      return created;
     }
   }
 }
