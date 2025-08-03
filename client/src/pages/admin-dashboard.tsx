@@ -101,7 +101,7 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
 
   // Data fetching
   const { data: batches = [], isLoading: batchesLoading } = useQuery({
-    queryKey: ['/api/batches'],
+    queryKey: [`/api/document-folders?type=${contentType}`],
     retry: false,
   });
 
@@ -125,17 +125,14 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
 
   // Mutations
   const createBatchMutation = useMutation({
-    mutationFn: async (batchData: any) => {
-      return apiRequest('/api/batches', {
-        method: 'POST',
-        body: JSON.stringify(batchData),
-      });
+    mutationFn: async (folderData: { name: string; description?: string; type: 'pdf' | 'ppt' }) => {
+      return apiRequest("POST", "/api/admin/document-folders", folderData);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/batches'] });
+      queryClient.invalidateQueries({ queryKey: [`/api/document-folders?type=${contentType}`] });
       setIsCreateBatchDialogOpen(false);
       setBatchForm({ name: "", description: "", orderIndex: 0, isActive: true });
-      toast({ title: "Success", description: "Batch created successfully!" });
+      toast({ title: "Success", description: `${contentType.toUpperCase()} folder created successfully!` });
     },
     onError: (error) => {
       if (isUnauthorizedError(error)) {
@@ -233,8 +230,20 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
   });
 
   const handleCreateBatch = () => {
-    if (!batchForm.name.trim()) return;
-    createBatchMutation.mutate(batchForm);
+    if (!batchForm.name.trim()) {
+      toast({
+        title: "Error",
+        description: `Please enter a ${contentType} folder name`,
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    createBatchMutation.mutate({
+      name: batchForm.name,
+      description: batchForm.description || null,
+      type: contentType,
+    });
   };
 
   const handleCreateCourse = () => {
