@@ -665,6 +665,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // PDF CREATE routes
+  app.post("/api/pdf/batches", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const batchData = insertPdfBatchSchema.parse(req.body);
+      const batch = await storage.createPdfBatch(batchData);
+      res.json(batch);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid batch data", errors: error.errors });
+      }
+      console.error("Error creating PDF batch:", error);
+      res.status(500).json({ message: "Failed to create PDF batch" });
+    }
+  });
+
+  app.post("/api/pdf/courses", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const courseData = insertPdfCourseSchema.parse(req.body);
+      const course = await storage.createPdfCourse(courseData);
+      res.json(course);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid course data", errors: error.errors });
+      }
+      console.error("Error creating PDF course:", error);
+      res.status(500).json({ message: "Failed to create PDF course" });
+    }
+  });
+
+  app.post("/api/pdf/subjects", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const subjectData = insertPdfSubjectSchema.parse(req.body);
+      const subject = await storage.createPdfSubject(subjectData);
+      res.json(subject);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid subject data", errors: error.errors });
+      }
+      console.error("Error creating PDF subject:", error);
+      res.status(500).json({ message: "Failed to create PDF subject" });
+    }
+  });
+
+  app.post("/api/pdf/files", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const fileData = insertPdfFileSchema.parse(req.body);
+      const file = await storage.createPdfFile(fileData);
+      res.json(file);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid file data", errors: error.errors });
+      }
+      console.error("Error creating PDF file:", error);
+      res.status(500).json({ message: "Failed to create PDF file" });
+    }
+  });
+
   // PPT Management Routes
   // PPT Batches
   app.get("/api/ppt/batches", isAuthenticated, async (req: any, res) => {
@@ -710,6 +779,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching PPT files:", error);
       res.status(500).json({ message: "Failed to fetch PPT files" });
+    }
+  });
+
+  // PPT CREATE routes
+  app.post("/api/ppt/batches", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const batchData = insertPptBatchSchema.parse(req.body);
+      const batch = await storage.createPptBatch(batchData);
+      res.json(batch);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid batch data", errors: error.errors });
+      }
+      console.error("Error creating PPT batch:", error);
+      res.status(500).json({ message: "Failed to create PPT batch" });
+    }
+  });
+
+  app.post("/api/ppt/courses", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const courseData = insertPptCourseSchema.parse(req.body);
+      const course = await storage.createPptCourse(courseData);
+      res.json(course);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid course data", errors: error.errors });
+      }
+      console.error("Error creating PPT course:", error);
+      res.status(500).json({ message: "Failed to create PPT course" });
+    }
+  });
+
+  app.post("/api/ppt/subjects", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const subjectData = insertPptSubjectSchema.parse(req.body);
+      const subject = await storage.createPptSubject(subjectData);
+      res.json(subject);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid subject data", errors: error.errors });
+      }
+      console.error("Error creating PPT subject:", error);
+      res.status(500).json({ message: "Failed to create PPT subject" });
+    }
+  });
+
+  app.post("/api/ppt/files", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const fileData = insertPptFileSchema.parse(req.body);
+      const file = await storage.createPptFile(fileData);
+      res.json(file);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid file data", errors: error.errors });
+      }
+      console.error("Error creating PPT file:", error);
+      res.status(500).json({ message: "Failed to create PPT file" });
     }
   });
 

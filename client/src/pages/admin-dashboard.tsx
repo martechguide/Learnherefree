@@ -23,9 +23,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft } from "lucide-react";
+import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft, FileText, Presentation } from "lucide-react";
 import type { Batch, Course, Subject, Video as VideoType, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
+import PdfManagement from "./admin/pdf-management";
+import PptManagement from "./admin/ppt-management";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -873,7 +875,20 @@ export default function AdminDashboard() {
                     <Video className="h-4 w-4 mr-2" />
                     Multi-Platform Videos
                   </TabsTrigger>
-
+                  <TabsTrigger 
+                    value="pdf-management" 
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-amber-600 rounded-none px-1 py-4"
+                  >
+                    <FileText className="h-4 w-4 mr-2" />
+                    PDF Management
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="ppt-management" 
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
+                  >
+                    <Presentation className="h-4 w-4 mr-2" />
+                    PPT Management
+                  </TabsTrigger>
                 </div>
               </TabsList>
             </div>
@@ -2382,6 +2397,14 @@ export default function AdminDashboard() {
                   </CardContent>
                 </Card>
               </div>
+            </TabsContent>
+
+            <TabsContent value="pdf-management" className="p-6 mt-0">
+              <PdfManagement />
+            </TabsContent>
+
+            <TabsContent value="ppt-management" className="p-6 mt-0">
+              <PptManagement />
             </TabsContent>
           </Tabs>
         </Card>

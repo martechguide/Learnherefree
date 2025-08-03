@@ -109,12 +109,20 @@ export interface IStorage {
   getPdfCoursesByBatch(batchId: string): Promise<PdfCourse[]>;
   getPdfSubjectsByCourse(courseId: string): Promise<PdfSubject[]>;
   getPdfFilesBySubject(subjectId: string): Promise<PdfFile[]>;
+  createPdfBatch(batch: InsertPdfBatch): Promise<PdfBatch>;
+  createPdfCourse(course: InsertPdfCourse): Promise<PdfCourse>;
+  createPdfSubject(subject: InsertPdfSubject): Promise<PdfSubject>;
+  createPdfFile(file: InsertPdfFile): Promise<PdfFile>;
   
   // PPT Management operations
   getPptBatches(): Promise<PptBatch[]>;
   getPptCoursesByBatch(batchId: string): Promise<PptCourse[]>;
   getPptSubjectsByCourse(courseId: string): Promise<PptSubject[]>;
   getPptFilesBySubject(subjectId: string): Promise<PptFile[]>;
+  createPptBatch(batch: InsertPptBatch): Promise<PptBatch>;
+  createPptCourse(course: InsertPptCourse): Promise<PptCourse>;
+  createPptSubject(subject: InsertPptSubject): Promise<PptSubject>;
+  createPptFile(file: InsertPptFile): Promise<PptFile>;
   getUserProgressBySubject(userId: string, subjectId: string): Promise<UserProgress[]>;
   
 
@@ -452,6 +460,48 @@ export class DatabaseStorage implements IStorage {
 
   async getPptFilesBySubject(subjectId: string): Promise<PptFile[]> {
     return await db.select().from(pptFiles).where(and(eq(pptFiles.subjectId, subjectId), eq(pptFiles.isActive, true))).orderBy(desc(pptFiles.createdAt));
+  }
+
+  // PDF Create operations
+  async createPdfBatch(batchData: InsertPdfBatch): Promise<PdfBatch> {
+    const [batch] = await db.insert(pdfBatches).values(batchData).returning();
+    return batch;
+  }
+
+  async createPdfCourse(courseData: InsertPdfCourse): Promise<PdfCourse> {
+    const [course] = await db.insert(pdfCourses).values(courseData).returning();
+    return course;
+  }
+
+  async createPdfSubject(subjectData: InsertPdfSubject): Promise<PdfSubject> {
+    const [subject] = await db.insert(pdfSubjects).values(subjectData).returning();
+    return subject;
+  }
+
+  async createPdfFile(fileData: InsertPdfFile): Promise<PdfFile> {
+    const [file] = await db.insert(pdfFiles).values(fileData).returning();
+    return file;
+  }
+
+  // PPT Create operations
+  async createPptBatch(batchData: InsertPptBatch): Promise<PptBatch> {
+    const [batch] = await db.insert(pptBatches).values(batchData).returning();
+    return batch;
+  }
+
+  async createPptCourse(courseData: InsertPptCourse): Promise<PptCourse> {
+    const [course] = await db.insert(pptCourses).values(courseData).returning();
+    return course;
+  }
+
+  async createPptSubject(subjectData: InsertPptSubject): Promise<PptSubject> {
+    const [subject] = await db.insert(pptSubjects).values(subjectData).returning();
+    return subject;
+  }
+
+  async createPptFile(fileData: InsertPptFile): Promise<PptFile> {
+    const [file] = await db.insert(pptFiles).values(fileData).returning();
+    return file;
   }
 }
 
