@@ -111,31 +111,33 @@ const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: stri
   const [duration, setDuration] = useState(100);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   
-  // Facebook video controls with visual feedback
-  const [showSkipFeedback, setShowSkipFeedback] = useState<'backward' | 'forward' | null>(null);
+  // Facebook video controls with enhanced feedback
+  const [showSkipFeedback, setShowSkipFeedback] = useState<'backward' | 'forward' | 'notice' | null>(null);
 
   const handlePlayPause = () => {
     setIsPlaying(!isPlaying);
-    // Visual feedback for play/pause state
+    setShowSkipFeedback('notice');
+    setTimeout(() => setShowSkipFeedback(null), 2000);
   };
 
   const handleSkipBackward = () => {
     const newTime = Math.max(0, currentTime - 10);
     setCurrentTime(newTime);
     setShowSkipFeedback('backward');
-    setTimeout(() => setShowSkipFeedback(null), 1500);
+    setTimeout(() => setShowSkipFeedback(null), 2000);
   };
 
   const handleSkipForward = () => {
     const newTime = Math.min(duration, currentTime + 10);
     setCurrentTime(newTime);
     setShowSkipFeedback('forward');
-    setTimeout(() => setShowSkipFeedback(null), 1500);
+    setTimeout(() => setShowSkipFeedback(null), 2000);
   };
 
   const handleSeek = (time: number) => {
     setCurrentTime(time);
-    // Show seek feedback
+    setShowSkipFeedback('notice');
+    setTimeout(() => setShowSkipFeedback(null), 2000);
   };
 
   // Multiple Facebook embed URL strategies
@@ -281,24 +283,45 @@ const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: stri
           {/* Center bottom Facebook ID/text blocker - permanent black patch */}
           <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none" />
 
-          {/* Skip feedback notifications */}
+          {/* Enhanced feedback notifications */}
           {showSkipFeedback && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[1002]">
-              <div className="bg-black/70 text-white px-4 py-2 rounded-lg flex items-center space-x-2 animate-pulse">
+              <div className="bg-black/80 text-white px-6 py-3 rounded-lg flex flex-col items-center space-y-1 animate-pulse max-w-xs text-center">
                 {showSkipFeedback === 'backward' ? (
                   <>
-                    <SkipBack className="h-5 w-5" />
-                    <span>-10s</span>
+                    <div className="flex items-center space-x-2">
+                      <SkipBack className="h-6 w-6" />
+                      <span className="text-lg font-semibold">-10s</span>
+                    </div>
+                    <span className="text-xs text-gray-300">Video controls में manually करें</span>
+                  </>
+                ) : showSkipFeedback === 'forward' ? (
+                  <>
+                    <div className="flex items-center space-x-2">
+                      <SkipForward className="h-6 w-6" />
+                      <span className="text-lg font-semibold">+10s</span>
+                    </div>
+                    <span className="text-xs text-gray-300">Video controls में manually करें</span>
                   </>
                 ) : (
                   <>
-                    <SkipForward className="h-5 w-5" />
-                    <span>+10s</span>
+                    <div className="flex items-center space-x-2">
+                      <span className="text-sm">⚠️</span>
+                      <span className="text-sm font-medium">Direct Control Limited</span>
+                    </div>
+                    <span className="text-xs text-gray-300">कृपया video के अपने controls use करें</span>
                   </>
                 )}
               </div>
             </div>
           )}
+
+          {/* Control hint - permanent small indicator */}
+          <div className="absolute top-2 right-2 z-[1001]">
+            <div className="bg-black/50 text-white px-2 py-1 rounded text-xs">
+              Video controls में manually use करें
+            </div>
+          </div>
 
           {/* Arrow button to toggle controls - YouTube style */}
           <div className="absolute bottom-2 right-2 z-[1001]">
@@ -310,7 +333,7 @@ const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: stri
                 setShowControls(!showControls);
               }}
               className="bg-black/60 hover:bg-black/80 text-white p-1 h-8 w-8 rounded-full"
-              title={showControls ? "Hide Controls" : "Show Controls"}
+              title={showControls ? "Hide Controls" : "Show Controls (UI Only)"}
             >
               {showControls ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
             </Button>
@@ -345,32 +368,33 @@ const UniversalVideoProtection = ({ platform }: { platform: VideoPlatform }) => 
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(100);
 
-  // Multi-platform video controls with visual feedback
-  const [showSkipFeedback, setShowSkipFeedback] = useState<'backward' | 'forward' | null>(null);
+  // Multi-platform video controls with enhanced feedback
+  const [showSkipFeedback, setShowSkipFeedback] = useState<'backward' | 'forward' | 'notice' | null>(null);
 
   const handlePlayPause = () => {
     setIsPlaying(!isPlaying);
-    // Note: Direct iframe control is limited for cross-origin videos
-    // This provides UI feedback but actual control depends on platform
+    setShowSkipFeedback('notice');
+    setTimeout(() => setShowSkipFeedback(null), 2000);
   };
 
   const handleSkipBackward = () => {
     const newTime = Math.max(0, currentTime - 10);
     setCurrentTime(newTime);
     setShowSkipFeedback('backward');
-    setTimeout(() => setShowSkipFeedback(null), 1500);
+    setTimeout(() => setShowSkipFeedback(null), 2000);
   };
 
   const handleSkipForward = () => {
     const newTime = Math.min(duration, currentTime + 10);
     setCurrentTime(newTime);
     setShowSkipFeedback('forward');
-    setTimeout(() => setShowSkipFeedback(null), 1500);
+    setTimeout(() => setShowSkipFeedback(null), 2000);
   };
 
   const handleSeek = (time: number) => {
     setCurrentTime(time);
-    // Show visual feedback for seek action
+    setShowSkipFeedback('notice');
+    setTimeout(() => setShowSkipFeedback(null), 2000);
   };
 
   return (
@@ -428,24 +452,45 @@ const UniversalVideoProtection = ({ platform }: { platform: VideoPlatform }) => 
       {/* Center bottom platform ID/text blocker - permanent black patch */}
       <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none" />
 
-      {/* Skip feedback notifications */}
+      {/* Enhanced feedback notifications */}
       {showSkipFeedback && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[1002]">
-          <div className="bg-black/70 text-white px-4 py-2 rounded-lg flex items-center space-x-2 animate-pulse">
+          <div className="bg-black/80 text-white px-6 py-3 rounded-lg flex flex-col items-center space-y-1 animate-pulse max-w-xs text-center">
             {showSkipFeedback === 'backward' ? (
               <>
-                <SkipBack className="h-5 w-5" />
-                <span>-10s</span>
+                <div className="flex items-center space-x-2">
+                  <SkipBack className="h-6 w-6" />
+                  <span className="text-lg font-semibold">-10s</span>
+                </div>
+                <span className="text-xs text-gray-300">Video controls में manually करें</span>
+              </>
+            ) : showSkipFeedback === 'forward' ? (
+              <>
+                <div className="flex items-center space-x-2">
+                  <SkipForward className="h-6 w-6" />
+                  <span className="text-lg font-semibold">+10s</span>
+                </div>
+                <span className="text-xs text-gray-300">Video controls में manually करें</span>
               </>
             ) : (
               <>
-                <SkipForward className="h-5 w-5" />
-                <span>+10s</span>
+                <div className="flex items-center space-x-2">
+                  <span className="text-sm">⚠️</span>
+                  <span className="text-sm font-medium">Direct Control Limited</span>
+                </div>
+                <span className="text-xs text-gray-300">कृपया video के अपने controls use करें</span>
               </>
             )}
           </div>
         </div>
       )}
+
+      {/* Control hint - permanent small indicator */}
+      <div className="absolute top-2 right-2 z-[1001]">
+        <div className="bg-black/50 text-white px-2 py-1 rounded text-xs">
+          Video controls में manually use करें
+        </div>
+      </div>
 
       {/* Arrow button to toggle controls - YouTube style for all platforms */}
       <div className="absolute bottom-2 right-2 z-[1001]">
@@ -457,7 +502,7 @@ const UniversalVideoProtection = ({ platform }: { platform: VideoPlatform }) => 
             setShowControls(!showControls);
           }}
           className="bg-black/60 hover:bg-black/80 text-white p-1 h-8 w-8 rounded-full"
-          title={showControls ? "Hide Controls" : "Show Controls"}
+          title={showControls ? "Hide Controls" : "Show Controls (UI Only)"}
         >
           {showControls ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
         </Button>
