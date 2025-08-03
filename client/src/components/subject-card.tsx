@@ -14,7 +14,7 @@ import {
 import type { Subject } from "@shared/schema";
 
 interface SubjectCardProps {
-  subject: Subject;
+  subject: Subject & { videoCount?: number };
 }
 
 const iconMap = {
@@ -45,7 +45,8 @@ export default function SubjectCard({ subject }: SubjectCardProps) {
   
   // Mock progress for now - in real app, this would come from user progress data
   const progress = Math.floor(Math.random() * 100);
-  const videoCount = Math.floor(Math.random() * 30) + 10;
+  // Use actual video count from API data
+  const videoCount = subject.videoCount || 0;
   const duration = Math.floor(Math.random() * 15) + 5;
 
   return (

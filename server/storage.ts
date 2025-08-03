@@ -36,7 +36,7 @@ import {
   type InsertBrandPromotionAnalytics,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, isNull, sql } from "drizzle-orm";
 
 // Interface for storage operations
 export interface IStorage {
@@ -226,19 +226,52 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Subject operations
-  async getSubjectsByCourse(courseId: string): Promise<Subject[]> {
-    return await db
-      .select()
+  async getSubjectsByCourse(courseId: string): Promise<(Subject & { videoCount: number })[]> {
+    const subjectsWithCount = await db
+      .select({
+        id: subjects.id,
+        name: subjects.name,
+        description: subjects.description,
+        batchId: subjects.batchId,
+        courseId: subjects.courseId,
+        orderIndex: subjects.orderIndex,
+        icon: subjects.icon,
+        color: subjects.color,
+        createdAt: subjects.createdAt,
+        updatedAt: subjects.updatedAt,
+        videoCount: sql<number>`COALESCE(COUNT(${videos.id}), 0)`.as('videoCount')
+      })
       .from(subjects)
+      .leftJoin(videos, and(eq(videos.subjectId, subjects.id), eq(videos.isActive, true)))
       .where(eq(subjects.courseId, courseId))
+      .groupBy(subjects.id)
       .orderBy(subjects.orderIndex);
+    
+    return subjectsWithCount;
   }
-  async getSubjectsByBatch(batchId: string): Promise<Subject[]> {
-    return await db
-      .select()
+  
+  async getSubjectsByBatch(batchId: string): Promise<(Subject & { videoCount: number })[]> {
+    const subjectsWithCount = await db
+      .select({
+        id: subjects.id,
+        name: subjects.name,
+        description: subjects.description,
+        batchId: subjects.batchId,
+        courseId: subjects.courseId,
+        orderIndex: subjects.orderIndex,
+        icon: subjects.icon,
+        color: subjects.color,
+        createdAt: subjects.createdAt,
+        updatedAt: subjects.updatedAt,
+        videoCount: sql<number>`COALESCE(COUNT(${videos.id}), 0)`.as('videoCount')
+      })
       .from(subjects)
-      .where(eq(subjects.batchId, batchId))
+      .leftJoin(videos, and(eq(videos.subjectId, subjects.id), eq(videos.isActive, true)))
+      .where(and(eq(subjects.batchId, batchId), isNull(subjects.courseId)))
+      .groupBy(subjects.id)
       .orderBy(subjects.orderIndex);
+    
+    return subjectsWithCount;
   }
 
   async getSubject(id: string): Promise<Subject | undefined> {
@@ -483,14 +516,7 @@ export class DatabaseStorage implements IStorage {
       .from(brandPromotionAnalytics)
       .where(eq(brandPromotionAnalytics.promotionId, promotionId));
 
-    if (startDate && endDate) {
-      query = query.where(
-        and(
-          eq(brandPromotionAnalytics.promotionId, promotionId),
-          // Add date range filter when needed
-        )
-      );
-    }
+    // Note: Date range filtering would be implemented here when needed
 
     return await query.orderBy(desc(brandPromotionAnalytics.timestamp));
   }
