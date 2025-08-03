@@ -73,12 +73,7 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
           setIsLoading(false);
           setError(null);
         } else if (data.event === "onStateChange") {
-          // 1 = playing, 2 = paused
-          if (data.info === 1) {
-            setVideoPaused(false);
-          } else if (data.info === 2) {
-            setVideoPaused(true);
-          }
+          // 1 = playing, 2 = paused - ads system removed
         } else if (data.event === "video-progress") {
           const currentTime = data.info || data.currentTime || 0;
           if (currentTime > 0) {
@@ -234,24 +229,7 @@ export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: V
             </div>
           )}
 
-          {/* Pause Overlay Ad */}
-          <PauseOverlayAd
-            isVisible={videoPaused && !isLoading && error !== "primary_failed"}
-            onClose={() => setVideoPaused(false)}
-            onResume={() => {
-              setVideoPaused(false);
-              // Send resume command to YouTube iframe
-              if (iframeRef.current) {
-                const message = {
-                  event: 'command',
-                  func: 'playVideo',
-                  args: []
-                };
-                iframeRef.current.contentWindow?.postMessage(JSON.stringify(message), '*');
-              }
-            }}
-            adConfigs={adConfigs}
-          />
+          {/* Ads system completely removed */}
         </>
       )}
     </div>

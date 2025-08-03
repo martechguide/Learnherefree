@@ -150,30 +150,7 @@ export default function VideoPlayer() {
 
   return (
     <>
-      {/* Promotional Video Ad (Pre-roll) */}
-      {showPromotionalVideoAd && !videoStarted && video && (
-        <PromotionalVideoAd
-          key={`promo-${videoId}`}
-          videoId={videoId}
-          subjectId={video.subjectId}
-          batchId={subject?.batchId}
-          placement="pre-roll"
-          onAdComplete={() => {
-            setShowPromotionalVideoAd(false);
-            setVideoStarted(true);
-          }}
-        />
-      )}
-
-      {/* Fallback Pre-roll ad system */}
-      {!showPromotionalVideoAd && showPreRollAd && videoStarted && (
-        <VideoAds
-          type="pre-roll"
-          adConfigs={adConfigs}
-          onComplete={() => setShowPreRollAd(false)}
-          skipAfter={5}
-        />
-      )}
+      {/* Ads system completely removed */}
 
       <div className="min-h-screen bg-black">
       <div className="bg-gray-900 text-white">
@@ -207,7 +184,6 @@ export default function VideoPlayer() {
               videoId={video.youtubeVideoId} 
               title={video.title}
               onProgress={handleProgressUpdate}
-              adConfigs={adConfigs}
             />
           </div>
         </div>
@@ -228,11 +204,7 @@ export default function VideoPlayer() {
             </div>
           </div>
 
-          {/* Native ads between video and content */}
-          <NativeAds adConfigs={adConfigs} />
-          
-          {/* Between videos ads */}
-          <BetweenVideosAds adConfigs={adConfigs} />
+          {/* Ads system completely removed */}
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2">
@@ -253,13 +225,12 @@ export default function VideoPlayer() {
                 </div>
                 
                 {nextVideo ? (
-                  <Button 
-                    onClick={() => setShowBetweenAd(true)}
-                    className="flex items-center"
-                  >
-                    Next
-                    <ChevronRight className="h-4 w-4 ml-2" />
-                  </Button>
+                  <Link href={`/video/${nextVideo.id}`}>
+                    <Button className="flex items-center">
+                      Next
+                      <ChevronRight className="h-4 w-4 ml-2" />
+                    </Button>
+                  </Link>
                 ) : (
                   <div />
                 )}
@@ -314,31 +285,7 @@ export default function VideoPlayer() {
       </div>
     </div>
 
-    {/* Between Videos Ad Modal */}
-    {showBetweenAd && nextVideo && (
-      <BetweenVideosAd
-        onAdComplete={() => {
-          setShowBetweenAd(false);
-          window.location.href = `/video/${nextVideo.id}`;
-        }}
-        onSkip={() => {
-          setShowBetweenAd(false);
-          window.location.href = `/video/${nextVideo.id}`;
-        }}
-        nextVideoTitle={nextVideo.title}
-      />
-    )}
-
-    {/* Pre-roll Ad */}
-    {showPreRollAd && (
-      <VideoAds
-        type="pre-roll"
-        adConfigs={adConfigs}
-        skipAfter={7}
-        onComplete={() => setShowPreRollAd(false)}
-        onSkip={() => setShowPreRollAd(false)}
-      />
-    )}
+    {/* Ads system completely removed */}
     </>
   );
 }
