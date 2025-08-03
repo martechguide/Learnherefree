@@ -145,7 +145,7 @@ export default function BannerAdsControl() {
             </div>
             <Switch
               id="master-toggle"
-              checked={bannerSettings.enabled}
+              checked={bannerSettings.enabled ?? false}
               onCheckedChange={(checked) => handleToggle('enabled', checked)}
               disabled={updateBannerSettingsMutation.isPending}
             />
@@ -170,7 +170,7 @@ export default function BannerAdsControl() {
                   </div>
                 </div>
                 <Switch
-                  checked={bannerSettings.homePageEnabled}
+                  checked={bannerSettings.homePageEnabled ?? false}
                   onCheckedChange={(checked) => handleToggle('homePageEnabled', checked)}
                   disabled={!bannerSettings.enabled || updateBannerSettingsMutation.isPending}
                 />
@@ -185,7 +185,7 @@ export default function BannerAdsControl() {
                   </div>
                 </div>
                 <Switch
-                  checked={bannerSettings.videoPageEnabled}
+                  checked={bannerSettings.videoPageEnabled ?? false}
                   onCheckedChange={(checked) => handleToggle('videoPageEnabled', checked)}
                   disabled={!bannerSettings.enabled || updateBannerSettingsMutation.isPending}
                 />
@@ -200,7 +200,7 @@ export default function BannerAdsControl() {
                   </div>
                 </div>
                 <Switch
-                  checked={bannerSettings.subjectPageEnabled}
+                  checked={bannerSettings.subjectPageEnabled ?? false}
                   onCheckedChange={(checked) => handleToggle('subjectPageEnabled', checked)}
                   disabled={!bannerSettings.enabled || updateBannerSettingsMutation.isPending}
                 />
@@ -215,7 +215,7 @@ export default function BannerAdsControl() {
                   </div>
                 </div>
                 <Switch
-                  checked={bannerSettings.mobileEnabled}
+                  checked={bannerSettings.mobileEnabled ?? false}
                   onCheckedChange={(checked) => handleToggle('mobileEnabled', checked)}
                   disabled={!bannerSettings.enabled || updateBannerSettingsMutation.isPending}
                 />
@@ -233,7 +233,7 @@ export default function BannerAdsControl() {
               <div className="space-y-2">
                 <Label htmlFor="placement">Ad Placement</Label>
                 <Select
-                  value={bannerSettings.placement}
+                  value={bannerSettings.placement ?? "bottom"}
                   onValueChange={(value) => handleSelectChange('placement', value)}
                   disabled={!bannerSettings.enabled || updateBannerSettingsMutation.isPending}
                 >
@@ -251,7 +251,7 @@ export default function BannerAdsControl() {
               <div className="space-y-2">
                 <Label htmlFor="ad-network">Ad Network</Label>
                 <Select
-                  value={bannerSettings.adNetwork}
+                  value={bannerSettings.adNetwork ?? "mixed"}
                   onValueChange={(value) => handleSelectChange('adNetwork', value)}
                   disabled={!bannerSettings.enabled || updateBannerSettingsMutation.isPending}
                 >
@@ -272,7 +272,7 @@ export default function BannerAdsControl() {
               <div className="flex items-center space-x-2">
                 <Switch
                   id="dismissible"
-                  checked={bannerSettings.dismissible}
+                  checked={bannerSettings.dismissible ?? false}
                   onCheckedChange={(checked) => handleToggle('dismissible', checked)}
                   disabled={!bannerSettings.enabled || updateBannerSettingsMutation.isPending}
                 />
@@ -282,7 +282,7 @@ export default function BannerAdsControl() {
               <div className="flex items-center space-x-2">
                 <Switch
                   id="minimizable"
-                  checked={bannerSettings.minimizable}
+                  checked={bannerSettings.minimizable ?? false}
                   onCheckedChange={(checked) => handleToggle('minimizable', checked)}
                   disabled={!bannerSettings.enabled || updateBannerSettingsMutation.isPending}
                 />
@@ -292,7 +292,7 @@ export default function BannerAdsControl() {
               <div className="flex items-center space-x-2">
                 <Switch
                   id="auto-hide"
-                  checked={bannerSettings.autoHide}
+                  checked={bannerSettings.autoHide ?? false}
                   onCheckedChange={(checked) => handleToggle('autoHide', checked)}
                   disabled={!bannerSettings.enabled || updateBannerSettingsMutation.isPending}
                 />

@@ -321,6 +321,13 @@ export default function AdminDashboard() {
                     <TrendingUp className="h-4 w-4 mr-2" />
                     Brand Promotions
                   </TabsTrigger>
+                  <TabsTrigger 
+                    value="banner-ads" 
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
+                  >
+                    <SettingsIcon className="h-4 w-4 mr-2" />
+                    Banner Ads Control
+                  </TabsTrigger>
                 </div>
               </TabsList>
             </div>
@@ -486,6 +493,10 @@ export default function AdminDashboard() {
 
             <TabsContent value="promotions" className="p-6">
               <BrandPromotions />
+            </TabsContent>
+
+            <TabsContent value="banner-ads" className="p-6">
+              <BannerAdsControl />
             </TabsContent>
           </Tabs>
         </Card>
