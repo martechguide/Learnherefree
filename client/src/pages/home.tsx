@@ -11,7 +11,7 @@ import BatchCard from "@/components/batch-card";
 import GridViewToggle, { getGridClassName } from "@/components/grid-view-toggle";
 
 import { useViewMode } from "@/hooks/use-view-mode";
-import { GraduationCap, LogOut, Settings } from "lucide-react";
+import { GraduationCap, LogOut, Settings, FileText, Presentation } from "lucide-react";
 import type { Batch } from "@shared/schema";
 
 export default function Home() {
@@ -128,13 +128,55 @@ export default function Home() {
           <div className="flex justify-between items-start mb-4">
             <div>
               <h2 className="text-2xl font-bold text-gray-900 mb-2">Welcome back!</h2>
-              <p className="text-gray-600">Choose your batch to continue learning</p>
+              <p className="text-gray-600">Choose your learning path</p>
             </div>
             <GridViewToggle 
               viewMode={viewMode} 
               onViewModeChange={setViewMode}
             />
           </div>
+        </div>
+
+        {/* Content Type Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <Link href="/pdf-content">
+            <Card className="cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-amber-50 to-orange-100 border-amber-200">
+              <CardContent className="p-6 text-center">
+                <div className="inline-flex items-center justify-center w-16 h-16 bg-amber-100 rounded-full mb-4">
+                  <FileText className="h-8 w-8 text-amber-600" />
+                </div>
+                <h3 className="text-xl font-semibold text-gray-800 mb-2">PDF Content</h3>
+                <p className="text-gray-600 text-sm">Access educational PDFs with beautiful book-like reading experience</p>
+              </CardContent>
+            </Card>
+          </Link>
+
+          <Link href="/ppt-content">
+            <Card className="cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-blue-50 to-indigo-100 border-blue-200">
+              <CardContent className="p-6 text-center">
+                <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
+                  <Presentation className="h-8 w-8 text-blue-600" />
+                </div>
+                <h3 className="text-xl font-semibold text-gray-800 mb-2">PPT Presentations</h3>
+                <p className="text-gray-600 text-sm">Interactive presentations with smooth slide transitions and animations</p>
+              </CardContent>
+            </Card>
+          </Link>
+
+          <Card className="bg-gradient-to-br from-green-50 to-emerald-100 border-green-200">
+            <CardContent className="p-6 text-center">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
+                <GraduationCap className="h-8 w-8 text-green-600" />
+              </div>
+              <h3 className="text-xl font-semibold text-gray-800 mb-2">Video Batches</h3>
+              <p className="text-gray-600 text-sm">Structured video learning with progress tracking below</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Video Batches Section */}
+        <div className="mb-4">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Video Learning Batches</h3>
         </div>
 
         {batches && batches.length > 0 ? (

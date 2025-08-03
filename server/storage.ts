@@ -23,6 +23,30 @@ import {
   type InsertMultiPlatformVideo,
   type InsertWhitelistedEmail,
   type InsertUserProgress,
+  pdfBatches,
+  pdfCourses,
+  pdfSubjects,
+  pdfFiles,
+  pptBatches,
+  pptCourses,
+  pptSubjects,
+  pptFiles,
+  type PdfBatch,
+  type PdfCourse,
+  type PdfSubject,
+  type PdfFile,
+  type PptBatch,
+  type PptCourse,
+  type PptSubject,
+  type PptFile,
+  type InsertPdfBatch,
+  type InsertPdfCourse,
+  type InsertPdfSubject,
+  type InsertPdfFile,
+  type InsertPptBatch,
+  type InsertPptCourse,
+  type InsertPptSubject,
+  type InsertPptFile,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, isNull, sql } from "drizzle-orm";
@@ -79,6 +103,18 @@ export interface IStorage {
   // User progress operations
   getUserProgress(userId: string, videoId: string): Promise<UserProgress | undefined>;
   updateUserProgress(progress: InsertUserProgress): Promise<UserProgress>;
+  
+  // PDF Management operations
+  getPdfBatches(): Promise<PdfBatch[]>;
+  getPdfCoursesByBatch(batchId: string): Promise<PdfCourse[]>;
+  getPdfSubjectsByCourse(courseId: string): Promise<PdfSubject[]>;
+  getPdfFilesBySubject(subjectId: string): Promise<PdfFile[]>;
+  
+  // PPT Management operations
+  getPptBatches(): Promise<PptBatch[]>;
+  getPptCoursesByBatch(batchId: string): Promise<PptCourse[]>;
+  getPptSubjectsByCourse(courseId: string): Promise<PptSubject[]>;
+  getPptFilesBySubject(subjectId: string): Promise<PptFile[]>;
   getUserProgressBySubject(userId: string, subjectId: string): Promise<UserProgress[]>;
   
 
@@ -384,7 +420,39 @@ export class DatabaseStorage implements IStorage {
     return result;
   }
 
+  // PDF Management operations
+  async getPdfBatches(): Promise<PdfBatch[]> {
+    return await db.select().from(pdfBatches).where(eq(pdfBatches.isActive, true)).orderBy(desc(pdfBatches.createdAt));
+  }
 
+  async getPdfCoursesByBatch(batchId: string): Promise<PdfCourse[]> {
+    return await db.select().from(pdfCourses).where(and(eq(pdfCourses.batchId, batchId), eq(pdfCourses.isActive, true))).orderBy(desc(pdfCourses.createdAt));
+  }
+
+  async getPdfSubjectsByCourse(courseId: string): Promise<PdfSubject[]> {
+    return await db.select().from(pdfSubjects).where(and(eq(pdfSubjects.courseId, courseId), eq(pdfSubjects.isActive, true))).orderBy(desc(pdfSubjects.createdAt));
+  }
+
+  async getPdfFilesBySubject(subjectId: string): Promise<PdfFile[]> {
+    return await db.select().from(pdfFiles).where(and(eq(pdfFiles.subjectId, subjectId), eq(pdfFiles.isActive, true))).orderBy(desc(pdfFiles.createdAt));
+  }
+
+  // PPT Management operations
+  async getPptBatches(): Promise<PptBatch[]> {
+    return await db.select().from(pptBatches).where(eq(pptBatches.isActive, true)).orderBy(desc(pptBatches.createdAt));
+  }
+
+  async getPptCoursesByBatch(batchId: string): Promise<PptCourse[]> {
+    return await db.select().from(pptCourses).where(and(eq(pptCourses.batchId, batchId), eq(pptCourses.isActive, true))).orderBy(desc(pptCourses.createdAt));
+  }
+
+  async getPptSubjectsByCourse(courseId: string): Promise<PptSubject[]> {
+    return await db.select().from(pptSubjects).where(and(eq(pptSubjects.courseId, courseId), eq(pptSubjects.isActive, true))).orderBy(desc(pptSubjects.createdAt));
+  }
+
+  async getPptFilesBySubject(subjectId: string): Promise<PptFile[]> {
+    return await db.select().from(pptFiles).where(and(eq(pptFiles.subjectId, subjectId), eq(pptFiles.isActive, true))).orderBy(desc(pptFiles.createdAt));
+  }
 }
 
 export const storage = new DatabaseStorage();

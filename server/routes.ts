@@ -10,7 +10,15 @@ import {
   insertVideoSchema,
   insertWhitelistedEmailSchema,
   insertUserProgressSchema,
-  insertMultiPlatformVideoSchema
+  insertMultiPlatformVideoSchema,
+  insertPdfBatchSchema,
+  insertPdfCourseSchema,
+  insertPdfSubjectSchema,
+  insertPdfFileSchema,
+  insertPptBatchSchema,
+  insertPptCourseSchema,
+  insertPptSubjectSchema,
+  insertPptFileSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -609,7 +617,101 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // PDF Management Routes
+  // PDF Batches
+  app.get("/api/pdf/batches", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const batches = await storage.getPdfBatches();
+      res.json(batches);
+    } catch (error) {
+      console.error("Error fetching PDF batches:", error);
+      res.status(500).json({ message: "Failed to fetch PDF batches" });
+    }
+  });
 
+  app.get("/api/pdf/batches/:batchId/courses", isAuthenticated, async (req: any, res) => {
+    try {
+      const { batchId } = req.params;
+      const courses = await storage.getPdfCoursesByBatch(batchId);
+      res.json(courses);
+    } catch (error) {
+      console.error("Error fetching PDF courses:", error);
+      res.status(500).json({ message: "Failed to fetch PDF courses" });
+    }
+  });
+
+  app.get("/api/pdf/courses/:courseId/subjects", isAuthenticated, async (req: any, res) => {
+    try {
+      const { courseId } = req.params;
+      const subjects = await storage.getPdfSubjectsByCourse(courseId);
+      res.json(subjects);
+    } catch (error) {
+      console.error("Error fetching PDF subjects:", error);
+      res.status(500).json({ message: "Failed to fetch PDF subjects" });
+    }
+  });
+
+  app.get("/api/pdf/subjects/:subjectId/files", isAuthenticated, async (req: any, res) => {
+    try {
+      const { subjectId } = req.params;
+      const files = await storage.getPdfFilesBySubject(subjectId);
+      res.json(files);
+    } catch (error) {
+      console.error("Error fetching PDF files:", error);
+      res.status(500).json({ message: "Failed to fetch PDF files" });
+    }
+  });
+
+  // PPT Management Routes
+  // PPT Batches
+  app.get("/api/ppt/batches", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const batches = await storage.getPptBatches();
+      res.json(batches);
+    } catch (error) {
+      console.error("Error fetching PPT batches:", error);
+      res.status(500).json({ message: "Failed to fetch PPT batches" });
+    }
+  });
+
+  app.get("/api/ppt/batches/:batchId/courses", isAuthenticated, async (req: any, res) => {
+    try {
+      const { batchId } = req.params;
+      const courses = await storage.getPptCoursesByBatch(batchId);
+      res.json(courses);
+    } catch (error) {
+      console.error("Error fetching PPT courses:", error);
+      res.status(500).json({ message: "Failed to fetch PPT courses" });
+    }
+  });
+
+  app.get("/api/ppt/courses/:courseId/subjects", isAuthenticated, async (req: any, res) => {
+    try {
+      const { courseId } = req.params;
+      const subjects = await storage.getPptSubjectsByCourse(courseId);
+      res.json(subjects);
+    } catch (error) {
+      console.error("Error fetching PPT subjects:", error);
+      res.status(500).json({ message: "Failed to fetch PPT subjects" });
+    }
+  });
+
+  app.get("/api/ppt/subjects/:subjectId/files", isAuthenticated, async (req: any, res) => {
+    try {
+      const { subjectId } = req.params;
+      const files = await storage.getPptFilesBySubject(subjectId);
+      res.json(files);
+    } catch (error) {
+      console.error("Error fetching PPT files:", error);
+      res.status(500).json({ message: "Failed to fetch PPT files" });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;
