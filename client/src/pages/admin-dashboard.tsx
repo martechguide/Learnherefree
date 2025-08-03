@@ -23,12 +23,237 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft, Settings as SettingsIcon } from "lucide-react";
+import { 
+  Crown, 
+  Users, 
+  PlayCircle, 
+  DollarSign, 
+  Ban, 
+  Check, 
+  Info, 
+  Plus, 
+  Edit2, 
+  Trash2, 
+  FolderOpen, 
+  Video, 
+  ArrowLeft, 
+  Settings as SettingsIcon,
+  FileText,
+  Presentation,
+  Clock,
+  Calendar,
+  BarChart3,
+  Activity,
+  TrendingUp,
+  Eye,
+  Download,
+  Upload,
+  ExternalLink
+} from "lucide-react";
 import AdminAds from "./admin/ads";
 import BrandPromotions from "./admin/brand-promotions";
 import BannerAdsControl from "@/components/admin/banner-ads-control";
-import type { Batch, Course, Subject, Video as VideoType, AdSettings, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
+import type { Batch, Course, Subject, Video as VideoType, AdSettings, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo, DocumentFolder } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
+
+// Document Folder Manager Component
+function DocumentFolderManager({ folderType }: { folderType: 'pdf' | 'ppt' }) {
+  const { toast } = useToast();
+  const [selectedFolder, setSelectedFolder] = useState<DocumentFolder | null>(null);
+  const [isCreateFolderDialogOpen, setIsCreateFolderDialogOpen] = useState(false);
+  const [folderForm, setFolderForm] = useState({
+    name: "",
+    description: "",
+    parentId: null as string | null,
+    type: folderType,
+  });
+
+  const { data: folders = [], isLoading: foldersLoading } = useQuery({
+    queryKey: [`/api/document-folders/type/${folderType}`],
+    retry: false,
+  });
+
+  const createFolderMutation = useMutation({
+    mutationFn: async (folderData: any) => {
+      return apiRequest(`/api/document-folders`, {
+        method: "POST",
+        body: JSON.stringify(folderData),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/document-folders/type/${folderType}`] });
+      setIsCreateFolderDialogOpen(false);
+      setFolderForm({ name: "", description: "", parentId: null, type: folderType });
+      toast({ title: "Success", description: "Folder created successfully!" });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => { window.location.href = "/api/login"; }, 500);
+        return;
+      }
+      toast({ title: "Error", description: "Failed to create folder. Please try again.", variant: "destructive" });
+    },
+  });
+
+  const handleCreateFolder = async () => {
+    if (!folderForm.name.trim()) return;
+    createFolderMutation.mutate(folderForm);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900">
+            {folderType.toUpperCase()} Folder Management
+          </h3>
+          <p className="text-sm text-gray-600">
+            Organize {folderType.toUpperCase()} documents into folders for easy navigation
+          </p>
+        </div>
+        <Dialog open={isCreateFolderDialogOpen} onOpenChange={setIsCreateFolderDialogOpen}>
+          <DialogTrigger asChild>
+            <Button className="bg-primary hover:bg-blue-700">
+              <Plus className="h-4 w-4 mr-2" />
+              Create {folderType.toUpperCase()} Folder
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Create New {folderType.toUpperCase()} Folder</DialogTitle>
+              <DialogDescription>
+                Create a new folder for organizing {folderType.toUpperCase()} documents.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="folder-name" className="text-right">
+                  Name
+                </Label>
+                <Input
+                  id="folder-name"
+                  value={folderForm.name}
+                  onChange={(e) => setFolderForm({ ...folderForm, name: e.target.value })}
+                  className="col-span-3"
+                  placeholder={`e.g., Mathematics ${folderType.toUpperCase()}s`}
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="folder-description" className="text-right">
+                  Description
+                </Label>
+                <Textarea
+                  id="folder-description"
+                  value={folderForm.description}
+                  onChange={(e) => setFolderForm({ ...folderForm, description: e.target.value })}
+                  className="col-span-3"
+                  placeholder="Brief description of the folder..."
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button 
+                type="submit" 
+                onClick={handleCreateFolder}
+                disabled={createFolderMutation.isPending}
+              >
+                {createFolderMutation.isPending ? "Creating..." : "Create Folder"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+      
+      {foldersLoading ? (
+        <div className="grid gap-4">
+          {[...Array(3)].map((_, i) => (
+            <Card key={i} className="border border-gray-200">
+              <CardContent className="p-6">
+                <div className="flex justify-between items-start">
+                  <div className="flex-1">
+                    <Skeleton className="h-6 w-48 mb-2" />
+                    <Skeleton className="h-4 w-64 mb-4" />
+                  </div>
+                  <div className="flex space-x-2">
+                    <Skeleton className="h-8 w-16" />
+                    <Skeleton className="h-8 w-16" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <div className="grid gap-4">
+          {folders.length === 0 ? (
+            <Card className="border border-gray-200">
+              <CardContent className="p-12 text-center">
+                <FolderOpen className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No {folderType.toUpperCase()} folders yet</h3>
+                <p className="text-gray-600 mb-4">Create your first folder to organize {folderType.toUpperCase()} documents.</p>
+                <Button onClick={() => setIsCreateFolderDialogOpen(true)}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create {folderType.toUpperCase()} Folder
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            folders.map((folder: DocumentFolder) => (
+              <Card key={folder.id} className="border border-gray-200 hover:shadow-md transition-shadow cursor-pointer">
+                <CardContent className="p-6">
+                  <div className="flex justify-between items-start">
+                    <div className="flex space-x-4 flex-1">
+                      <div className="flex-1">
+                        <div className="flex items-center space-x-2 mb-2">
+                          <FolderOpen className={`h-5 w-5 ${folderType === 'pdf' ? 'text-red-600' : 'text-orange-600'}`} />
+                          <h4 className="text-lg font-medium text-gray-900">{folder.name}</h4>
+                        </div>
+                        {folder.description && (
+                          <p className="text-gray-600 text-sm mb-3">{folder.description}</p>
+                        )}
+                        <div className="flex items-center space-x-2">
+                          <Badge variant="secondary">
+                            {folderType.toUpperCase()} Folder
+                          </Badge>
+                          <span className="text-sm text-gray-500">
+                            Created {new Date(folder.createdAt!).toLocaleDateString()}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex space-x-2 flex-wrap gap-2">
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => setSelectedFolder(folder)}
+                      >
+                        <FolderOpen className="h-4 w-4 mr-1" />
+                        Manage
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        className="bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200"
+                      >
+                        <Upload className="h-4 w-4 mr-1" />
+                        Add {folderType.toUpperCase()}
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -876,6 +1101,8 @@ export default function AdminDashboard() {
     });
   };
 
+
+
   if (!user) {
     return <div>Loading...</div>;
   }
@@ -913,7 +1140,7 @@ export default function AdminDashboard() {
                     className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
                   >
                     <Users className="h-4 w-4 mr-2" />
-                    Content Management
+                    Video Content
                   </TabsTrigger>
                   <TabsTrigger 
                     value="multi-platform" 
@@ -921,6 +1148,20 @@ export default function AdminDashboard() {
                   >
                     <Video className="h-4 w-4 mr-2" />
                     Multi-Platform Videos
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="pdf-folders" 
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
+                  >
+                    <FileText className="h-4 w-4 mr-2" />
+                    PDF Folders
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="ppt-folders" 
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
+                  >
+                    <Presentation className="h-4 w-4 mr-2" />
+                    PPT Folders
                   </TabsTrigger>
                   <TabsTrigger 
                     value="ads" 
@@ -2256,6 +2497,14 @@ export default function AdminDashboard() {
 
             <TabsContent value="banner-ads" className="p-6 mt-0">
               <BannerAdsControl />
+            </TabsContent>
+
+            <TabsContent value="pdf-folders" className="p-6 mt-0">
+              <DocumentFolderManager folderType="pdf" />
+            </TabsContent>
+
+            <TabsContent value="ppt-folders" className="p-6 mt-0">
+              <DocumentFolderManager folderType="ppt" />
             </TabsContent>
 
             <TabsContent value="multi-platform" className="p-6 mt-0">
