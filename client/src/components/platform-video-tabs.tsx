@@ -67,7 +67,7 @@ export default function PlatformVideoTabs({ youtubeVideos, multiPlatformVideos, 
   
   // Count total videos per platform
   const getVideoCounts = () => {
-    const counts: Record<string, number> = { youtube: youtubeVideos.length };
+    const counts = { youtube: youtubeVideos.length };
     platforms.forEach(platform => {
       counts[platform] = platformGroups[platform].length;
     });
@@ -200,7 +200,7 @@ export default function PlatformVideoTabs({ youtubeVideos, multiPlatformVideos, 
                         <div className="flex justify-between items-center mb-4">
                           <div className="flex items-center text-sm text-gray-500">
                             <Clock className="h-4 w-4 mr-1" />
-                            <span>{formatDuration(video.duration)}</span>
+                            <span>{formatDuration(video.durationSeconds)}</span>
                           </div>
                           <Badge className={`${getPlatformColor(platform)} text-white`}>
                             <span className="capitalize">{platform}</span>

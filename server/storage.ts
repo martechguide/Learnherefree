@@ -5,14 +5,12 @@ import {
   subjects,
   videos,
   multiPlatformVideos,
-  pdfs,
   userProgress,
   adSettings,
   whitelistedEmails,
   brandPromotions,
   brandAdPlacements,
   brandPromotionAnalytics,
-  bannerAdSettings,
   type User,
   type UpsertUser,
   type Batch,
@@ -20,26 +18,22 @@ import {
   type Subject,
   type Video,
   type MultiPlatformVideo,
-  type Pdf,
   type UserProgress,
   type AdSettings,
   type WhitelistedEmail,
   type BrandPromotion,
   type BrandAdPlacement,
   type BrandPromotionAnalytics,
-  type BannerAdSettings,
   type InsertBatch,
   type InsertCourse,
   type InsertSubject,
   type InsertVideo,
   type InsertMultiPlatformVideo,
-  type InsertPdf,
   type InsertWhitelistedEmail,
   type InsertUserProgress,
   type InsertBrandPromotion,
   type InsertBrandAdPlacement,
   type InsertBrandPromotionAnalytics,
-  type InsertBannerAdSettings,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, isNull, sql } from "drizzle-orm";
@@ -92,13 +86,6 @@ export interface IStorage {
   updateMultiPlatformVideo(id: string, video: Partial<InsertMultiPlatformVideo>): Promise<MultiPlatformVideo>;
   deleteMultiPlatformVideo(id: string): Promise<void>;
   
-  // PDF operations
-  getPdfsBySubject(subjectId: string): Promise<Pdf[]>;
-  getPdf(id: string): Promise<Pdf | undefined>;
-  createPdf(pdf: InsertPdf): Promise<Pdf>;
-  updatePdf(id: string, pdf: Partial<InsertPdf>): Promise<Pdf>;
-  deletePdf(id: string): Promise<void>;
-  
   // User progress operations
   getUserProgress(userId: string, videoId: string): Promise<UserProgress | undefined>;
   updateUserProgress(progress: InsertUserProgress): Promise<UserProgress>;
@@ -125,10 +112,6 @@ export interface IStorage {
   // Brand promotion analytics operations
   trackBrandPromotionView(analytics: InsertBrandPromotionAnalytics): Promise<void>;
   getBrandPromotionAnalytics(promotionId: string, startDate?: Date, endDate?: Date): Promise<BrandPromotionAnalytics[]>;
-
-  // Banner ad settings operations
-  getBannerAdSettings(): Promise<BannerAdSettings | undefined>;
-  updateBannerAdSettings(settings: Partial<InsertBannerAdSettings>): Promise<BannerAdSettings>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -382,40 +365,6 @@ export class DatabaseStorage implements IStorage {
       .where(eq(multiPlatformVideos.id, id));
   }
 
-  // PDF operations
-  async getPdfsBySubject(subjectId: string): Promise<Pdf[]> {
-    return await db
-      .select()
-      .from(pdfs)
-      .where(and(eq(pdfs.subjectId, subjectId), eq(pdfs.isActive, true)))
-      .orderBy(pdfs.orderIndex);
-  }
-
-  async getPdf(id: string): Promise<Pdf | undefined> {
-    const [pdf] = await db.select().from(pdfs).where(eq(pdfs.id, id));
-    return pdf;
-  }
-
-  async createPdf(pdfData: InsertPdf): Promise<Pdf> {
-    const [pdf] = await db.insert(pdfs).values(pdfData).returning();
-    return pdf;
-  }
-
-  async updatePdf(id: string, pdfData: Partial<InsertPdf>): Promise<Pdf> {
-    const [pdf] = await db
-      .update(pdfs)
-      .set({ ...pdfData, updatedAt: new Date() })
-      .where(eq(pdfs.id, id))
-      .returning();
-    return pdf;
-  }
-
-  async deletePdf(id: string): Promise<void> {
-    await db.update(pdfs)
-      .set({ isActive: false, updatedAt: new Date() })
-      .where(eq(pdfs.id, id));
-  }
-
   // User progress operations
   async getUserProgress(userId: string, videoId: string): Promise<UserProgress | undefined> {
     const [progress] = await db
@@ -570,34 +519,6 @@ export class DatabaseStorage implements IStorage {
     // Note: Date range filtering would be implemented here when needed
 
     return await query.orderBy(desc(brandPromotionAnalytics.timestamp));
-  }
-
-  // Banner ad settings operations
-  async getBannerAdSettings(): Promise<BannerAdSettings | undefined> {
-    const [settings] = await db.select().from(bannerAdSettings).limit(1);
-    return settings;
-  }
-
-  async updateBannerAdSettings(settingsData: Partial<InsertBannerAdSettings>): Promise<BannerAdSettings> {
-    // Check if settings exist
-    const existing = await this.getBannerAdSettings();
-    
-    if (existing) {
-      // Update existing settings
-      const [updated] = await db
-        .update(bannerAdSettings)
-        .set({ ...settingsData, updatedAt: new Date() })
-        .where(eq(bannerAdSettings.id, existing.id))
-        .returning();
-      return updated;
-    } else {
-      // Create new settings
-      const [created] = await db
-        .insert(bannerAdSettings)
-        .values(settingsData as InsertBannerAdSettings)
-        .returning();
-      return created;
-    }
   }
 }
 
