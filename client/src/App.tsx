@@ -9,18 +9,11 @@ import { MobileResponsiveAd } from "@/components/mobile-responsive-ad";
 import NotFound from "@/pages/not-found";
 import Landing from "@/pages/landing";
 import Home from "@/pages/home";
-import ReadHere from "@/pages/read-here";
-import PresentationsHere from "@/pages/presentations-here";
 import BatchSubjects from "@/pages/batch-subjects";
 import SubjectVideos from "@/pages/subject-videos";
 import VideoPlayer from "@/pages/video-player";
 import MultiVideoViewer from "@/pages/multi-video-viewer";
 import AdminDashboard from "@/pages/admin-dashboard";
-import PDFDocuments from "@/pages/pdf-documents";
-import PPTDocuments from "@/pages/ppt-presentations";
-import PDFFolders from "@/pages/pdf-folders";
-import PPTFolders from "@/pages/ppt-folders";
-import DocumentViewer from "@/pages/document-viewer";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -32,18 +25,12 @@ function Router() {
       ) : (
         <>
           <Route path="/" component={Home} />
-          <Route path="/read-here" component={ReadHere} />
-          <Route path="/presentations" component={PresentationsHere} />
           <Route path="/batch/:batchId" component={BatchSubjects} />
           <Route path="/batch/:batchId/course/:courseId" component={BatchSubjects} />
           <Route path="/batch/:batchId/subject/:subjectId" component={SubjectVideos} />
           <Route path="/batch/:batchId/course/:courseId/subject/:subjectId" component={SubjectVideos} />
           <Route path="/video/:videoId" component={VideoPlayer} />
           <Route path="/multi-video/:videoId" component={MultiVideoViewer} />
-          <Route path="/pdfs" component={PDFFolders} />
-          <Route path="/documents/pdf" component={PDFDocuments} />
-          <Route path="/documents/ppt" component={PPTDocuments} />
-          <Route path="/documents/:type/:id" component={DocumentViewer} />
           <Route path="/admin" component={AdminDashboard} />
           <Route path="/admin-dashboard" component={AdminDashboard} />
         </>

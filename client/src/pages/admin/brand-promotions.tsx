@@ -71,7 +71,10 @@ export default function BrandPromotions() {
 
   const createMutation = useMutation({
     mutationFn: async (data: BrandPromotionFormData) => {
-      return await apiRequest("POST", "/api/admin/brand-promotions", data);
+      return await apiRequest("/api/admin/brand-promotions", {
+        method: "POST",
+        body: JSON.stringify(data),
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/brand-promotions"] });
@@ -93,7 +96,10 @@ export default function BrandPromotions() {
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: Partial<BrandPromotionFormData> }) => {
-      return await apiRequest("PATCH", `/api/admin/brand-promotions/${id}`, data);
+      return await apiRequest(`/api/admin/brand-promotions/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/brand-promotions"] });
@@ -116,7 +122,9 @@ export default function BrandPromotions() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      return await apiRequest("DELETE", `/api/admin/brand-promotions/${id}`);
+      return await apiRequest(`/api/admin/brand-promotions/${id}`, {
+        method: "DELETE",
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/brand-promotions"] });

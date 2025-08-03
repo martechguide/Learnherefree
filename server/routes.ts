@@ -14,11 +14,7 @@ import {
   insertBrandPromotionSchema,
   insertBrandAdPlacementSchema,
   insertBrandPromotionAnalyticsSchema,
-  insertBannerAdSettingsSchema,
-  insertPdfSchema,
-  insertPptSchema,
-  insertPdfProgressSchema,
-  insertPptProgressSchema
+  insertBannerAdSettingsSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -296,21 +292,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching subject:", error);
       res.status(500).json({ message: "Failed to fetch subject" });
-    }
-  });
-
-  // Add route for getting subjects by course ID
-  app.get("/api/courses/:courseId/subjects", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      const { courseId } = req.params;
-      const subjects = await storage.getSubjectsByCourse(courseId);
-      res.json(subjects);
-    } catch (error) {
-      console.error("Error fetching subjects:", error);
-      res.status(500).json({ message: "Failed to fetch subjects" });
     }
   });
 
@@ -789,175 +770,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       res.status(500).json({ message: "Failed to update banner ad settings" });
-    }
-  });
-
-  // CLEAN HIERARCHICAL STRUCTURE: Batch → Course → Subject → Content (PDF/PPT)
-  // All new PDF/PPT routes use this proper structure instead of old folder/category system
-
-  // PDF Routes (Hierarchical: Batch → Course → Subject → PDF Content)
-  app.get("/api/subjects/:subjectId/pdfs", isAuthenticated, async (req, res) => {
-    try {
-      const pdfs = await storage.getPdfsBySubject(req.params.subjectId);
-      res.json(pdfs);
-    } catch (error) {
-      console.error("Error fetching PDFs:", error);
-      res.status(500).json({ message: "Failed to fetch PDFs" });
-    }
-  });
-
-  app.get("/api/pdfs/:id", isAuthenticated, async (req, res) => {
-    try {
-      const pdf = await storage.getPdf(req.params.id);
-      if (!pdf) {
-        return res.status(404).json({ message: "PDF not found" });
-      }
-      res.json(pdf);
-    } catch (error) {
-      console.error("Error fetching PDF:", error);
-      res.status(500).json({ message: "Failed to fetch PDF" });
-    }
-  });
-
-  app.post("/api/pdfs", isAuthenticated, async (req, res) => {
-    try {
-      const validatedData = insertPdfSchema.parse(req.body);
-      const pdf = await storage.createPdf(validatedData);
-      res.json(pdf);
-    } catch (error) {
-      console.error("Error creating PDF:", error);
-      res.status(500).json({ message: "Failed to create PDF" });
-    }
-  });
-
-  app.put("/api/pdfs/:id", isAuthenticated, async (req, res) => {
-    try {
-      const pdf = await storage.updatePdf(req.params.id, req.body);
-      res.json(pdf);
-    } catch (error) {
-      console.error("Error updating PDF:", error);
-      res.status(500).json({ message: "Failed to update PDF" });
-    }
-  });
-
-  app.delete("/api/pdfs/:id", isAuthenticated, async (req, res) => {
-    try {
-      await storage.deletePdf(req.params.id);
-      res.json({ message: "PDF deleted successfully" });
-    } catch (error) {
-      console.error("Error deleting PDF:", error);
-      res.status(500).json({ message: "Failed to delete PDF" });
-    }
-  });
-
-  // PDF Progress routes
-  app.post("/api/pdfs/:pdfId/progress", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const validatedData = insertPdfProgressSchema.parse({
-        ...req.body,
-        userId,
-        pdfId: req.params.pdfId,
-      });
-      const progress = await storage.updatePdfProgress(validatedData);
-      res.json(progress);
-    } catch (error) {
-      console.error("Error updating PDF progress:", error);
-      res.status(500).json({ message: "Failed to update PDF progress" });
-    }
-  });
-
-  app.get("/api/user/pdf-progress", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const progress = await storage.getUserPdfProgress(userId);
-      res.json(progress);
-    } catch (error) {
-      console.error("Error fetching PDF progress:", error);
-      res.status(500).json({ message: "Failed to fetch PDF progress" });
-    }
-  });
-
-  // PPT Routes (Hierarchical: Batch → Course → Subject → PPT Content)
-  app.get("/api/subjects/:subjectId/ppts", isAuthenticated, async (req, res) => {
-    try {
-      const ppts = await storage.getPptsBySubject(req.params.subjectId);
-      res.json(ppts);
-    } catch (error) {
-      console.error("Error fetching PPTs:", error);
-      res.status(500).json({ message: "Failed to fetch PPTs" });
-    }
-  });
-
-  app.get("/api/ppts/:id", isAuthenticated, async (req, res) => {
-    try {
-      const ppt = await storage.getPpt(req.params.id);
-      if (!ppt) {
-        return res.status(404).json({ message: "PPT not found" });
-      }
-      res.json(ppt);
-    } catch (error) {
-      console.error("Error fetching PPT:", error);
-      res.status(500).json({ message: "Failed to fetch PPT" });
-    }
-  });
-
-  app.post("/api/ppts", isAuthenticated, async (req, res) => {
-    try {
-      const validatedData = insertPptSchema.parse(req.body);
-      const ppt = await storage.createPpt(validatedData);
-      res.json(ppt);
-    } catch (error) {
-      console.error("Error creating PPT:", error);
-      res.status(500).json({ message: "Failed to create PPT" });
-    }
-  });
-
-  app.put("/api/ppts/:id", isAuthenticated, async (req, res) => {
-    try {
-      const ppt = await storage.updatePpt(req.params.id, req.body);
-      res.json(ppt);
-    } catch (error) {
-      console.error("Error updating PPT:", error);
-      res.status(500).json({ message: "Failed to update PPT" });
-    }
-  });
-
-  app.delete("/api/ppts/:id", isAuthenticated, async (req, res) => {
-    try {
-      await storage.deletePpt(req.params.id);
-      res.json({ message: "PPT deleted successfully" });
-    } catch (error) {
-      console.error("Error deleting PPT:", error);
-      res.status(500).json({ message: "Failed to delete PPT" });
-    }
-  });
-
-  // PPT Progress routes
-  app.post("/api/ppts/:pptId/progress", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const validatedData = insertPptProgressSchema.parse({
-        ...req.body,
-        userId,
-        pptId: req.params.pptId,
-      });
-      const progress = await storage.updatePptProgress(validatedData);
-      res.json(progress);
-    } catch (error) {
-      console.error("Error updating PPT progress:", error);
-      res.status(500).json({ message: "Failed to update PPT progress" });
-    }
-  });
-
-  app.get("/api/user/ppt-progress", isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const progress = await storage.getUserPptProgress(userId);
-      res.json(progress);
-    } catch (error) {
-      console.error("Error fetching PPT progress:", error);
-      res.status(500).json({ message: "Failed to fetch PPT progress" });
     }
   });
 

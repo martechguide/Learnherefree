@@ -18,7 +18,7 @@ export default function AdminAds() {
   const adsByType = {
     adsense: configs.filter(ad => ad.type === 'adsense'),
     adsterra: configs.filter(ad => ad.type === 'adsterra'),
-    propellerads: configs.filter(ad => ad.type === 'video'),
+    propellerads: configs.filter(ad => ad.type === 'propellerads'),
     promotional: configs.filter(ad => ad.type === 'promotional')
   };
 

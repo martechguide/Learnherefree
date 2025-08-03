@@ -12,10 +12,6 @@ import {
   brandAdPlacements,
   brandPromotionAnalytics,
   bannerAdSettings,
-  pdfs,
-  ppts,
-  pdfProgress,
-  pptProgress,
   type User,
   type UpsertUser,
   type Batch,
@@ -30,10 +26,6 @@ import {
   type BrandAdPlacement,
   type BrandPromotionAnalytics,
   type BannerAdSettings,
-  type Pdf,
-  type Ppt,
-  type PdfProgress,
-  type PptProgress,
   type InsertBatch,
   type InsertCourse,
   type InsertSubject,
@@ -45,13 +37,9 @@ import {
   type InsertBrandAdPlacement,
   type InsertBrandPromotionAnalytics,
   type InsertBannerAdSettings,
-  type InsertPdf,
-  type InsertPpt,
-  type InsertPdfProgress,
-  type InsertPptProgress,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, desc, asc, isNull, sql } from "drizzle-orm";
+import { eq, and, desc, isNull, sql } from "drizzle-orm";
 
 // Interface for storage operations
 export interface IStorage {
@@ -131,26 +119,6 @@ export interface IStorage {
   // Banner ad settings operations
   getBannerAdSettings(): Promise<BannerAdSettings | undefined>;
   updateBannerAdSettings(settings: Partial<InsertBannerAdSettings>): Promise<BannerAdSettings>;
-
-  // PDF operations (following batch → course → subject → content structure)
-  getPdfsBySubject(subjectId: string): Promise<Pdf[]>;
-  getPdf(id: string): Promise<Pdf | undefined>;
-  createPdf(pdf: InsertPdf): Promise<Pdf>;
-  updatePdf(id: string, pdf: Partial<InsertPdf>): Promise<Pdf>;
-  deletePdf(id: string): Promise<void>;
-  getPdfProgress(userId: string, pdfId: string): Promise<PdfProgress | undefined>;
-  updatePdfProgress(progress: InsertPdfProgress): Promise<PdfProgress>;
-  getUserPdfProgress(userId: string): Promise<PdfProgress[]>;
-
-  // PPT operations (following batch → course → subject → content structure)  
-  getPptsBySubject(subjectId: string): Promise<Ppt[]>;
-  getPpt(id: string): Promise<Ppt | undefined>;
-  createPpt(ppt: InsertPpt): Promise<Ppt>;
-  updatePpt(id: string, ppt: Partial<InsertPpt>): Promise<Ppt>;
-  deletePpt(id: string): Promise<void>;
-  getPptProgress(userId: string, pptId: string): Promise<PptProgress | undefined>;
-  updatePptProgress(progress: InsertPptProgress): Promise<PptProgress>;
-  getUserPptProgress(userId: string): Promise<PptProgress[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -586,144 +554,6 @@ export class DatabaseStorage implements IStorage {
         .returning();
       return created;
     }
-  }
-
-
-
-  // PDF operations (following batch → course → subject → content structure)
-  async getPdfsBySubject(subjectId: string): Promise<Pdf[]> {
-    return await db
-      .select()
-      .from(pdfs)
-      .where(and(eq(pdfs.subjectId, subjectId), eq(pdfs.isActive, true)))
-      .orderBy(asc(pdfs.orderIndex), desc(pdfs.createdAt));
-  }
-
-  async getPdf(id: string): Promise<Pdf | undefined> {
-    const [pdf] = await db.select().from(pdfs).where(eq(pdfs.id, id));
-    return pdf;
-  }
-
-  async createPdf(pdfData: InsertPdf): Promise<Pdf> {
-    const [pdf] = await db.insert(pdfs).values(pdfData).returning();
-    return pdf;
-  }
-
-  async updatePdf(id: string, pdfData: Partial<InsertPdf>): Promise<Pdf> {
-    const [pdf] = await db
-      .update(pdfs)
-      .set({ ...pdfData, updatedAt: new Date() })
-      .where(eq(pdfs.id, id))
-      .returning();
-    return pdf;
-  }
-
-  async deletePdf(id: string): Promise<void> {
-    await db.update(pdfs)
-      .set({ isActive: false, updatedAt: new Date() })
-      .where(eq(pdfs.id, id));
-  }
-
-
-
-  async getPdfProgress(userId: string, pdfId: string): Promise<PdfProgress | undefined> {
-    const [progress] = await db
-      .select()
-      .from(pdfProgress)
-      .where(and(eq(pdfProgress.userId, userId), eq(pdfProgress.pdfId, pdfId)));
-    return progress;
-  }
-
-  async updatePdfProgress(progressData: InsertPdfProgress): Promise<PdfProgress> {
-    const [progress] = await db
-      .insert(pdfProgress)
-      .values(progressData)
-      .onConflictDoUpdate({
-        target: [pdfProgress.userId, pdfProgress.pdfId],
-        set: {
-          ...progressData,
-          lastViewedAt: new Date(),
-          updatedAt: new Date(),
-        },
-      })
-      .returning();
-    return progress;
-  }
-
-  async getUserPdfProgress(userId: string): Promise<PdfProgress[]> {
-    return await db
-      .select()
-      .from(pdfProgress)
-      .where(eq(pdfProgress.userId, userId))
-      .orderBy(desc(pdfProgress.lastViewedAt));
-  }
-
-
-
-  // PPT operations (following batch → course → subject → content structure)  
-  async getPptsBySubject(subjectId: string): Promise<Ppt[]> {
-    return await db
-      .select()
-      .from(ppts)
-      .where(and(eq(ppts.subjectId, subjectId), eq(ppts.isActive, true)))
-      .orderBy(asc(ppts.orderIndex), desc(ppts.createdAt));
-  }
-
-  async getPpt(id: string): Promise<Ppt | undefined> {
-    const [ppt] = await db.select().from(ppts).where(eq(ppts.id, id));
-    return ppt;
-  }
-
-  async createPpt(pptData: InsertPpt): Promise<Ppt> {
-    const [ppt] = await db.insert(ppts).values(pptData).returning();
-    return ppt;
-  }
-
-  async updatePpt(id: string, pptData: Partial<InsertPpt>): Promise<Ppt> {
-    const [ppt] = await db
-      .update(ppts)
-      .set({ ...pptData, updatedAt: new Date() })
-      .where(eq(ppts.id, id))
-      .returning();
-    return ppt;
-  }
-
-  async deletePpt(id: string): Promise<void> {
-    await db.update(ppts)
-      .set({ isActive: false, updatedAt: new Date() })
-      .where(eq(ppts.id, id));
-  }
-
-  async getPptProgress(userId: string, pptId: string): Promise<PptProgress | undefined> {
-    const [progress] = await db
-      .select()
-      .from(pptProgress)
-      .where(and(eq(pptProgress.userId, userId), eq(pptProgress.pptId, pptId)));
-    return progress;
-  }
-
-  async updatePptProgress(progressData: InsertPptProgress): Promise<PptProgress> {
-    const [progress] = await db
-      .insert(pptProgress)
-      .values(progressData)
-      .onConflictDoUpdate({
-        target: [pptProgress.userId, pptProgress.pptId],
-        set: {
-          ...progressData,
-          lastViewedAt: new Date(),
-          updatedAt: new Date(),
-        },
-      })
-      .returning();
-    return progress;
-  }
-
-  async getUserPptProgress(userId: string): Promise<PptProgress[]> {
-    return await db
-      .select()
-      .from(pptProgress)
-      .where(eq(pptProgress.userId, userId))
-      .orderBy(desc(pptProgress.lastViewedAt));
   }
 }
 

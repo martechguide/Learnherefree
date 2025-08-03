@@ -214,8 +214,6 @@ export const subjectsRelations = relations(subjects, ({ one, many }) => ({
   }),
   videos: many(videos),
   multiPlatformVideos: many(multiPlatformVideos),
-  pdfs: many(pdfs),
-  ppts: many(ppts),
 }));
 
 export const videosRelations = relations(videos, ({ one, many }) => ({
@@ -291,72 +289,6 @@ export const bannerAdSettings = pgTable("banner_ad_settings", {
   updatedAt: timestamp("updated_at").default(sql`now()`),
 });
 
-// PDF documents within subjects (following same structure as videos)
-export const pdfs = pgTable("pdfs", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  subjectId: varchar("subject_id").references(() => subjects.id, { onDelete: "cascade" }),
-  courseId: varchar("course_id").references(() => courses.id, { onDelete: "cascade" }),
-  batchId: varchar("batch_id").notNull().references(() => batches.id, { onDelete: "cascade" }),
-  title: varchar("title").notNull(),
-  description: text("description"),
-  fileUrl: varchar("file_url"),
-  embedUrl: varchar("embed_url"),
-  platform: varchar("platform"), // 'google_drive', 'onedrive', 'upload'
-  thumbnailUrl: varchar("thumbnail_url"),
-  pageCount: integer("page_count"),
-  fileSize: integer("file_size"),
-  orderIndex: integer("order_index").default(0),
-  isActive: boolean("is_active").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-// PPT documents within subjects (following same structure as videos)
-export const ppts = pgTable("ppts", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  subjectId: varchar("subject_id").references(() => subjects.id, { onDelete: "cascade" }),
-  courseId: varchar("course_id").references(() => courses.id, { onDelete: "cascade" }),
-  batchId: varchar("batch_id").notNull().references(() => batches.id, { onDelete: "cascade" }),
-  title: varchar("title").notNull(),
-  description: text("description"),
-  fileUrl: varchar("file_url"),
-  embedUrl: varchar("embed_url"),
-  platform: varchar("platform"), // 'google_drive', 'onedrive', 'upload'
-  thumbnailUrl: varchar("thumbnail_url"),
-  slideCount: integer("slide_count"),
-  fileSize: integer("file_size"),
-  orderIndex: integer("order_index").default(0),
-  isActive: boolean("is_active").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-// User PDF progress tracking
-export const pdfProgress = pgTable("pdf_progress", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  pdfId: varchar("pdf_id").notNull().references(() => pdfs.id, { onDelete: "cascade" }),
-  currentPage: integer("current_page").default(1),
-  totalPages: integer("total_pages"),
-  completionPercentage: integer("completion_percentage").default(0),
-  lastViewedAt: timestamp("last_viewed_at").defaultNow(),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-// User PPT progress tracking
-export const pptProgress = pgTable("ppt_progress", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  pptId: varchar("ppt_id").notNull().references(() => ppts.id, { onDelete: "cascade" }),
-  currentSlide: integer("current_slide").default(1),
-  totalSlides: integer("total_slides"),
-  completionPercentage: integer("completion_percentage").default(0),
-  lastViewedAt: timestamp("last_viewed_at").defaultNow(),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
 // Schemas for validation
 export const insertBatchSchema = createInsertSchema(batches).omit({
   id: true,
@@ -427,85 +359,6 @@ export const insertBannerAdSettingsSchema = createInsertSchema(bannerAdSettings)
   updatedAt: true,
 });
 
-export const insertPdfSchema = createInsertSchema(pdfs).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export const insertPptSchema = createInsertSchema(ppts).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export const insertPdfProgressSchema = createInsertSchema(pdfProgress).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export const insertPptProgressSchema = createInsertSchema(pptProgress).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-// PDF and PPT relations (following same pattern as videos)
-export const pdfsRelations = relations(pdfs, ({ one, many }) => ({
-  subject: one(subjects, {
-    fields: [pdfs.subjectId],
-    references: [subjects.id],
-  }),
-  course: one(courses, {
-    fields: [pdfs.courseId],
-    references: [courses.id],
-  }),
-  batch: one(batches, {
-    fields: [pdfs.batchId],
-    references: [batches.id],
-  }),
-  progress: many(pdfProgress),
-}));
-
-export const pptsRelations = relations(ppts, ({ one, many }) => ({
-  subject: one(subjects, {
-    fields: [ppts.subjectId],
-    references: [subjects.id],
-  }),
-  course: one(courses, {
-    fields: [ppts.courseId],
-    references: [courses.id],
-  }),
-  batch: one(batches, {
-    fields: [ppts.batchId],
-    references: [batches.id],
-  }),
-  progress: many(pptProgress),
-}));
-
-export const pdfProgressRelations = relations(pdfProgress, ({ one }) => ({
-  user: one(users, {
-    fields: [pdfProgress.userId],
-    references: [users.id],
-  }),
-  pdf: one(pdfs, {
-    fields: [pdfProgress.pdfId],
-    references: [pdfs.id],
-  }),
-}));
-
-export const pptProgressRelations = relations(pptProgress, ({ one }) => ({
-  user: one(users, {
-    fields: [pptProgress.userId],
-    references: [users.id],
-  }),
-  ppt: one(ppts, {
-    fields: [pptProgress.pptId],
-    references: [ppts.id],
-  }),
-}));
-
 // Types
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
@@ -521,10 +374,6 @@ export type BrandPromotion = typeof brandPromotions.$inferSelect;
 export type BrandAdPlacement = typeof brandAdPlacements.$inferSelect;
 export type BrandPromotionAnalytics = typeof brandPromotionAnalytics.$inferSelect;
 export type BannerAdSettings = typeof bannerAdSettings.$inferSelect;
-export type Pdf = typeof pdfs.$inferSelect;
-export type Ppt = typeof ppts.$inferSelect;
-export type PdfProgress = typeof pdfProgress.$inferSelect;
-export type PptProgress = typeof pptProgress.$inferSelect;
 
 export type InsertBatch = z.infer<typeof insertBatchSchema>;
 export type InsertCourse = z.infer<typeof insertCourseSchema>;
@@ -538,9 +387,3 @@ export type InsertBrandAdPlacement = z.infer<typeof insertBrandAdPlacementSchema
 export type InsertBrandPromotionAnalytics = z.infer<typeof insertBrandPromotionAnalyticsSchema>;
 export type InsertAdSettings = z.infer<typeof insertAdSettingsSchema>;
 export type InsertBannerAdSettings = z.infer<typeof insertBannerAdSettingsSchema>;
-export type InsertPdf = z.infer<typeof insertPdfSchema>;
-export type InsertPpt = z.infer<typeof insertPptSchema>;
-export type InsertPdfProgress = z.infer<typeof insertPdfProgressSchema>;
-export type InsertPptProgress = z.infer<typeof insertPptProgressSchema>;
-
-
