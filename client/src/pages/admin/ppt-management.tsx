@@ -141,6 +141,14 @@ export default function PptManagement() {
                     )}
                     <span className="font-medium text-sm">{batch.title}</span>
                   </div>
+                  <div className="flex items-center gap-1">
+                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                      <Edit className="h-3 w-3" />
+                    </Button>
+                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-red-600 hover:text-red-700">
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  </div>
                 </div>
                 <p className="text-xs text-gray-600 mt-1 ml-6">{batch.description}</p>
               </div>
@@ -190,9 +198,19 @@ export default function PptManagement() {
                     : "bg-gray-50 hover:bg-gray-100"
                 }`}
               >
-                <div className="flex items-center">
-                  <BookOpen className="h-4 w-4 mr-2 text-indigo-600" />
-                  <span className="font-medium text-sm">{course.title}</span>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center">
+                    <BookOpen className="h-4 w-4 mr-2 text-indigo-600" />
+                    <span className="font-medium text-sm">{course.title}</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                      <Edit className="h-3 w-3" />
+                    </Button>
+                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-red-600 hover:text-red-700">
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  </div>
                 </div>
                 <p className="text-xs text-gray-600 mt-1 ml-6">{course.description}</p>
               </div>
@@ -239,9 +257,19 @@ export default function PptManagement() {
                     : "bg-gray-50 hover:bg-gray-100"
                 }`}
               >
-                <div className="flex items-center">
-                  <Presentation className="h-4 w-4 mr-2 text-purple-600" />
-                  <span className="font-medium text-sm">{subject.title}</span>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center">
+                    <Presentation className="h-4 w-4 mr-2 text-purple-600" />
+                    <span className="font-medium text-sm">{subject.title}</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                      <Edit className="h-3 w-3" />
+                    </Button>
+                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-red-600 hover:text-red-700">
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  </div>
                 </div>
                 <p className="text-xs text-gray-600 mt-1 ml-6">{subject.description}</p>
               </div>
@@ -289,8 +317,14 @@ export default function PptManagement() {
                     <Badge variant="secondary" className="text-xs">
                       {file.slideCount} slides
                     </Badge>
-                    <Button size="sm" variant="ghost">
+                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
                       <Play className="h-3 w-3" />
+                    </Button>
+                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                      <Edit className="h-3 w-3" />
+                    </Button>
+                    <Button size="sm" variant="ghost" className="h-6 w-6 p-0 text-red-600 hover:text-red-700">
+                      <Trash2 className="h-3 w-3" />
                     </Button>
                   </div>
                 </div>
@@ -323,7 +357,17 @@ function BatchForm({ onClose }: { onClose: () => void }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/ppt/batches"] });
       toast({ title: "Success", description: "PPT Batch created successfully" });
+      setTitle("");
+      setDescription("");
       onClose();
+    },
+    onError: (error: Error) => {
+      console.error("Error creating PPT batch:", error);
+      toast({ 
+        title: "Error", 
+        description: "Failed to create PPT batch. Please try again.",
+        variant: "destructive"
+      });
     },
   });
 
@@ -378,7 +422,17 @@ function CourseForm({ batchId, onClose }: { batchId: string; onClose: () => void
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/ppt/batches", batchId, "courses"] });
       toast({ title: "Success", description: "PPT Course created successfully" });
+      setTitle("");
+      setDescription("");
       onClose();
+    },
+    onError: (error: Error) => {
+      console.error("Error creating PPT course:", error);
+      toast({ 
+        title: "Error", 
+        description: "Failed to create PPT course. Please try again.",
+        variant: "destructive"
+      });
     },
   });
 
@@ -433,7 +487,17 @@ function SubjectForm({ courseId, onClose }: { courseId: string; onClose: () => v
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/ppt/courses", courseId, "subjects"] });
       toast({ title: "Success", description: "PPT Subject created successfully" });
+      setTitle("");
+      setDescription("");
       onClose();
+    },
+    onError: (error: Error) => {
+      console.error("Error creating PPT subject:", error);
+      toast({ 
+        title: "Error", 
+        description: "Failed to create PPT subject. Please try again.",
+        variant: "destructive"
+      });
     },
   });
 
@@ -493,6 +557,14 @@ function FileForm({ subjectId, onClose }: { subjectId: string; onClose: () => vo
       queryClient.invalidateQueries({ queryKey: ["/api/ppt/subjects", subjectId, "files"] });
       toast({ title: "Success", description: "PPT File added successfully" });
       onClose();
+    },
+    onError: (error: Error) => {
+      console.error("Error creating PPT file:", error);
+      toast({ 
+        title: "Error", 
+        description: "Failed to add PPT file. Please try again.",
+        variant: "destructive"
+      });
     },
   });
 
