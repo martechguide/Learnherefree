@@ -234,8 +234,16 @@ const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: stri
             title="Facebook branding blocked"
           />
 
-          {/* Center bottom Facebook ID/text blocker - permanent black patch */}
-          <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none" />
+          {/* Center bottom Facebook ID/text blocker - permanent black patch with no interactions */}
+          <div 
+            className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none"
+            style={{ pointerEvents: 'none', userSelect: 'none' }}
+            onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            onMouseUp={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            onDoubleClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}
+          />
 
           {/* All feedback notifications and hints removed */}
 
@@ -292,8 +300,16 @@ const UniversalVideoProtection = ({ platform }: { platform: VideoPlatform }) => 
         title={`${platform} branding blocked`}
       />
 
-      {/* Center bottom platform ID/text blocker - permanent black patch */}
-      <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none" />
+      {/* Center bottom platform ID/text blocker - permanent black patch with no interactions */}
+      <div 
+        className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none"
+        style={{ pointerEvents: 'none', userSelect: 'none' }}
+        onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
+        onMouseUp={(e) => { e.preventDefault(); e.stopPropagation(); }}
+        onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+        onDoubleClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+        onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}
+      />
 
       {/* All feedback notifications and hints removed */}
 

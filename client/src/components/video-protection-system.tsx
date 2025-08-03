@@ -34,8 +34,16 @@ export default function VideoProtectionSystem({ className = "" }: VideoProtectio
         title="Protected YouTube branding area"
       />
       
-      {/* Hide bottom video ID area - black patch over video ID numbers */}
-      <div className={`absolute bottom-0 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none ${className}`} />
+      {/* Hide bottom video ID area - black patch over video ID numbers - completely non-interactive */}
+      <div 
+        className={`absolute bottom-0 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none ${className}`}
+        style={{ pointerEvents: 'none', userSelect: 'none' }}
+        onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
+        onMouseUp={(e) => { e.preventDefault(); e.stopPropagation(); }}
+        onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+        onDoubleClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+        onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}
+      />
       
       {/* Bottom-left YouTube text blocker - transparent with hover visibility - extended 3cm wider */}
       <div 
