@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
@@ -19,20 +19,49 @@ import {
   Eye,
   Clock,
   Video,
-  FileText
+  FileText,
+  FolderOpen,
+  ArrowLeft
 } from "lucide-react";
-import type { DocumentFolder } from "@shared/schema";
+import type { Batch, Course, Subject, Ppt } from "@shared/schema";
 
 export default function PresentationsHere() {
   const { user } = useAuth();
   const { toast } = useToast();
 
-  const { data: pptFolders, isLoading, error } = useQuery<DocumentFolder[]>({
-    queryKey: ["/api/document-folders?type=ppt"],
+  // Navigation states
+  const [selectedBatch, setSelectedBatch] = useState<Batch | null>(null);
+  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+  const [selectedSubject, setSelectedSubject] = useState<Subject | null>(null);
+  const [view, setView] = useState<'batches' | 'courses' | 'subjects' | 'presentations'>('batches');
+
+  // Queries
+  const { data: batches = [], isLoading: batchesLoading, error: batchesError } = useQuery<Batch[]>({
+    queryKey: ["/api/batches"],
     retry: false,
   });
 
+  const { data: courses = [], isLoading: coursesLoading, error: coursesError } = useQuery<Course[]>({
+    queryKey: ["/api/batches", selectedBatch?.id, "courses"],
+    enabled: !!selectedBatch?.id,
+    retry: false,
+  });
+
+  const { data: subjects = [], isLoading: subjectsLoading, error: subjectsError } = useQuery<Subject[]>({
+    queryKey: ["/api/courses", selectedCourse?.id, "subjects"],
+    enabled: !!selectedCourse?.id,
+    retry: false,
+  });
+
+  const { data: presentations = [], isLoading: presentationsLoading, error: presentationsError } = useQuery<Ppt[]>({
+    queryKey: ["/api/subjects", selectedSubject?.id, "ppts"],
+    enabled: !!selectedSubject?.id,
+    retry: false,
+  });
+
+  // Error handling
   useEffect(() => {
+    const error = batchesError || coursesError || subjectsError || presentationsError;
     if (error && isUnauthorizedError(error as Error)) {
       toast({
         title: "Unauthorized",
@@ -43,9 +72,25 @@ export default function PresentationsHere() {
         window.location.href = "/api/login";
       }, 500);
     }
-  }, [error, toast]);
+  }, [batchesError, coursesError, subjectsError, presentationsError, toast]);
 
-  if (isLoading) {
+  // Navigation helpers
+  const goBack = () => {
+    if (view === 'presentations') {
+      setView('subjects');
+      setSelectedSubject(null);
+    } else if (view === 'subjects') {
+      setView('courses');
+      setSelectedCourse(null);
+    } else if (view === 'courses') {
+      setView('batches');
+      setSelectedBatch(null);
+    }
+  };
+
+  const isLoading = batchesLoading || coursesLoading || subjectsLoading || presentationsLoading;
+
+  if (isLoading && view === 'batches') {
     return (
       <div className="min-h-screen bg-gradient-to-br from-orange-50 via-yellow-50 to-amber-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
         <EnhancedHeader />
@@ -75,133 +120,327 @@ export default function PresentationsHere() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 via-yellow-50 to-amber-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
       <EnhancedHeader />
-
+      
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Hero Section */}
+        {/* Page Header */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-100 mb-4">
-            Presentations - Interactive Slide Decks
-          </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-300 mb-8">
-            Comprehensive presentation materials and interactive slides
-          </p>
-          
-          {/* Navigation Links */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-            <Link href="/">
-              <Card className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 hover:shadow-lg transition-all cursor-pointer">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-center mb-4">
-                    <Video className="h-12 w-12 text-blue-600" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-2">Watch Here</h3>
-                  <p className="text-blue-700 dark:text-blue-300 text-sm mb-4">Video Learning Platform</p>
-                  <Badge className="bg-blue-600 text-white">Browse Videos</Badge>
-                </CardContent>
-              </Card>
-            </Link>
-            
-            <Link href="/read-here">
-              <Card className="bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 hover:shadow-lg transition-all cursor-pointer">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-center mb-4">
-                    <FileText className="h-12 w-12 text-red-600" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-red-900 dark:text-red-100 mb-2">Read Here</h3>
-                  <p className="text-red-700 dark:text-red-300 text-sm mb-4">PDF Study Materials</p>
-                  <Badge className="bg-red-600 text-white">Browse PDFs</Badge>
-                </CardContent>
-              </Card>
-            </Link>
-            
-            <Card className="bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-center mb-4">
-                  <Presentation className="h-12 w-12 text-orange-600" />
-                </div>
-                <h3 className="text-lg font-semibold text-orange-900 dark:text-orange-100 mb-2">Presentations</h3>
-                <p className="text-orange-700 dark:text-orange-300 text-sm mb-4">Interactive Slide Decks</p>
-                <Badge className="bg-orange-600 text-white">Current Page</Badge>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-
-        {/* Banner Ad */}
-        <div className="mb-12">
-          <ResponsiveBannerAd placement="ppt-top" pageType="ppt" />
-        </div>
-
-        {/* PPT Collections Section */}
-        <section>
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2 flex items-center">
-                <Presentation className="h-8 w-8 text-orange-600 mr-3" />
-                Presentation Collections
-              </h2>
-              <p className="text-gray-600 dark:text-gray-300">Browse our organized presentation materials</p>
+          <div className="flex items-center justify-center space-x-3 mb-4">
+            <div className="p-3 bg-orange-100 dark:bg-orange-900/20 rounded-full">
+              <Presentation className="h-8 w-8 text-orange-600 dark:text-orange-400" />
             </div>
-            <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">
-              {pptFolders?.length || 0} Collections Available
-            </Badge>
+            <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-orange-600 via-yellow-500 to-amber-600 bg-clip-text text-transparent">
+              Presentations
+            </h1>
           </div>
+          <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+            Access comprehensive presentation slides and learning materials organized by subjects
+          </p>
+        </div>
 
-          {pptFolders && pptFolders.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {pptFolders.map((folder) => (
-                <Link key={folder.id} href={`/documents/ppt/${folder.id}`}>
-                  <Card className="h-full hover:shadow-lg transition-all duration-300 hover:scale-105 bg-white/80 dark:bg-gray-800/80 backdrop-blur border-orange-200 dark:border-orange-800">
-                    <CardHeader className="pb-4">
-                      <div className="flex items-center justify-between">
-                        <div className="bg-orange-100 dark:bg-orange-900/30 rounded-full p-3 w-12 h-12 flex items-center justify-center">
-                          <Presentation className="h-6 w-6 text-orange-600" />
+        {/* Navigation breadcrumb */}
+        <div className="mb-6 flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+          <span className="font-medium">Presentations</span>
+          {selectedBatch && (
+            <>
+              <span>/</span>
+              <span>{selectedBatch.name}</span>
+            </>
+          )}
+          {selectedCourse && (
+            <>
+              <span>/</span>
+              <span>{selectedCourse.name}</span>
+            </>
+          )}
+          {selectedSubject && (
+            <>
+              <span>/</span>
+              <span>{selectedSubject.name}</span>
+            </>
+          )}
+        </div>
+
+        {/* Back button */}
+        {view !== 'batches' && (
+          <Button 
+            variant="ghost" 
+            onClick={goBack}
+            className="mb-6"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back
+          </Button>
+        )}
+
+        {/* Navigation indicators */}
+        <div className="flex justify-center mb-8">
+          <div className="flex items-center space-x-8">
+            <Link href="/" className="flex items-center space-x-2 text-gray-500 hover:text-blue-600 transition-colors">
+              <Video className="h-5 w-5" />
+              <span>Watch Here</span>
+            </Link>
+            <Link href="/read-here" className="flex items-center space-x-2 text-gray-500 hover:text-red-600 transition-colors">
+              <FileText className="h-5 w-5" />
+              <span>Read Here</span>
+            </Link>
+            <div className="flex items-center space-x-2 text-orange-600 font-medium">
+              <Presentation className="h-5 w-5" />
+              <span>Presentations</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Ad placement */}
+        <div className="mb-8">
+          <ResponsiveBannerAd />
+        </div>
+
+        {/* Content Area */}
+        {view === 'batches' && (
+          <div>
+            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-6">Available Batches</h2>
+            
+            {batchesLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[...Array(6)].map((_, i) => (
+                  <Card key={i} className="shadow-sm">
+                    <CardContent className="p-6">
+                      <Skeleton className="h-6 w-32 mb-2" />
+                      <Skeleton className="h-4 w-full mb-4" />
+                      <Skeleton className="h-8 w-24" />
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {batches.filter(batch => batch.isActive).map((batch) => (
+                  <Card 
+                    key={batch.id} 
+                    className="shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer group border-2 border-orange-100 hover:border-orange-300"
+                    onClick={() => {
+                      setSelectedBatch(batch);
+                      setView('courses');
+                    }}
+                  >
+                    <CardContent className="p-6">
+                      <div className="flex items-center space-x-3 mb-4">
+                        <div className="p-2 bg-orange-100 dark:bg-orange-900/20 rounded-lg group-hover:bg-orange-200 transition-colors">
+                          <FolderOpen className="h-6 w-6 text-orange-600" />
                         </div>
-                        <Badge className="bg-orange-600 text-white">PPT Collection</Badge>
+                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-orange-600 transition-colors">
+                          {batch.name}
+                        </h3>
                       </div>
-                    </CardHeader>
-                    <CardContent className="pt-0">
-                      <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-2">
-                        {folder.name}
-                      </h3>
-                      {folder.description && (
-                        <p className="text-gray-600 dark:text-gray-300 text-sm mb-4 line-clamp-3">
-                          {folder.description}
+                      {batch.description && (
+                        <p className="text-gray-600 dark:text-gray-400 text-sm mb-4 line-clamp-2">
+                          {batch.description}
                         </p>
                       )}
-                      
-                      <div className="flex items-center justify-between mt-4 pt-4 border-t">
-                        <div className="flex items-center gap-2 text-sm text-gray-500">
-                          <Monitor className="h-4 w-4" />
-                          <span>Interactive Slides</span>
-                        </div>
-                        <ArrowRight className="h-5 w-5 text-orange-600" />
+                      <div className="flex items-center justify-between">
+                        <Badge variant="default" className="bg-orange-100 text-orange-800 hover:bg-orange-200">
+                          Active
+                        </Badge>
+                        <ArrowRight className="h-4 w-4 text-orange-600 group-hover:translate-x-1 transition-transform" />
                       </div>
                     </CardContent>
                   </Card>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <Card className="text-center py-12 bg-white/50 dark:bg-gray-800/50 backdrop-blur border-orange-200 dark:border-orange-800">
-              <CardContent>
-                <Presentation className="mx-auto h-16 w-16 text-gray-400 mb-4" />
-                <h3 className="text-xl font-medium text-gray-900 dark:text-gray-100 mb-2">No presentation collections available</h3>
-                <p className="text-gray-600 dark:text-gray-300 mb-6">Presentation materials will be available soon. Check back later for new content.</p>
-                <Button asChild>
-                  <Link href="/">
-                    <Video className="h-4 w-4 mr-2" />
-                    Browse Video Content Instead
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-          )}
-        </section>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
-        {/* Banner Ad */}
-        <div className="mt-12 pt-8">
-          <ResponsiveBannerAd placement="ppt-bottom" pageType="ppt" />
+        {view === 'courses' && selectedBatch && (
+          <div>
+            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-6">
+              Courses in {selectedBatch.name}
+            </h2>
+            
+            {coursesLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[...Array(3)].map((_, i) => (
+                  <Card key={i} className="shadow-sm">
+                    <CardContent className="p-6">
+                      <Skeleton className="h-6 w-32 mb-2" />
+                      <Skeleton className="h-4 w-full mb-4" />
+                      <Skeleton className="h-8 w-24" />
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {courses.filter(course => course.isActive).map((course) => (
+                  <Card 
+                    key={course.id} 
+                    className="shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer group border-2 border-yellow-100 hover:border-yellow-300"
+                    onClick={() => {
+                      setSelectedCourse(course);
+                      setView('subjects');
+                    }}
+                  >
+                    <CardContent className="p-6">
+                      <div className="flex items-center space-x-3 mb-4">
+                        <div className="p-2 bg-yellow-100 dark:bg-yellow-900/20 rounded-lg group-hover:bg-yellow-200 transition-colors">
+                          <FolderOpen className="h-6 w-6 text-yellow-600" />
+                        </div>
+                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-yellow-600 transition-colors">
+                          {course.name}
+                        </h3>
+                      </div>
+                      {course.description && (
+                        <p className="text-gray-600 dark:text-gray-400 text-sm mb-4 line-clamp-2">
+                          {course.description}
+                        </p>
+                      )}
+                      <div className="flex items-center justify-between">
+                        <Badge variant="default" className="bg-yellow-100 text-yellow-800 hover:bg-yellow-200">
+                          Active
+                        </Badge>
+                        <ArrowRight className="h-4 w-4 text-yellow-600 group-hover:translate-x-1 transition-transform" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {view === 'subjects' && selectedCourse && (
+          <div>
+            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-6">
+              Subjects in {selectedCourse.name}
+            </h2>
+            
+            {subjectsLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[...Array(3)].map((_, i) => (
+                  <Card key={i} className="shadow-sm">
+                    <CardContent className="p-6">
+                      <Skeleton className="h-6 w-32 mb-2" />
+                      <Skeleton className="h-4 w-full mb-4" />
+                      <Skeleton className="h-8 w-24" />
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {subjects.map((subject) => (
+                  <Card 
+                    key={subject.id} 
+                    className="shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer group border-2 border-amber-100 hover:border-amber-300"
+                    onClick={() => {
+                      setSelectedSubject(subject);
+                      setView('presentations');
+                    }}
+                  >
+                    <CardContent className="p-6">
+                      <div className="flex items-center space-x-3 mb-4">
+                        <div className="p-2 bg-amber-100 dark:bg-amber-900/20 rounded-lg group-hover:bg-amber-200 transition-colors">
+                          <Monitor className="h-6 w-6 text-amber-600" />
+                        </div>
+                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-amber-600 transition-colors">
+                          {subject.name}
+                        </h3>
+                      </div>
+                      {subject.description && (
+                        <p className="text-gray-600 dark:text-gray-400 text-sm mb-4 line-clamp-2">
+                          {subject.description}
+                        </p>
+                      )}
+                      <div className="flex items-center justify-between">
+                        <Badge variant="default" className="bg-amber-100 text-amber-800 hover:bg-amber-200">
+                          Active
+                        </Badge>
+                        <ArrowRight className="h-4 w-4 text-amber-600 group-hover:translate-x-1 transition-transform" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {view === 'presentations' && selectedSubject && (
+          <div>
+            <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-6">
+              Presentations in {selectedSubject.name}
+            </h2>
+            
+            {presentationsLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[...Array(3)].map((_, i) => (
+                  <Card key={i} className="shadow-sm">
+                    <CardContent className="p-6">
+                      <Skeleton className="h-6 w-32 mb-2" />
+                      <Skeleton className="h-4 w-full mb-4" />
+                      <Skeleton className="h-8 w-24" />
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : presentations.length === 0 ? (
+              <div className="text-center py-12">
+                <Presentation className="h-16 w-16 text-gray-300 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                  No Presentations Available
+                </h3>
+                <p className="text-gray-600 dark:text-gray-400">
+                  No presentation slides have been added to this subject yet.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {presentations.filter(ppt => ppt.isActive).map((ppt) => (
+                  <Card 
+                    key={ppt.id} 
+                    className="shadow-sm hover:shadow-lg transition-all duration-300 group border-2 border-orange-100 hover:border-orange-300"
+                  >
+                    <CardContent className="p-6">
+                      <div className="flex items-center space-x-3 mb-4">
+                        <div className="p-2 bg-orange-100 dark:bg-orange-900/20 rounded-lg group-hover:bg-orange-200 transition-colors">
+                          <Presentation className="h-6 w-6 text-orange-600" />
+                        </div>
+                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-orange-600 transition-colors">
+                          {ppt.title}
+                        </h3>
+                      </div>
+                      {ppt.description && (
+                        <p className="text-gray-600 dark:text-gray-400 text-sm mb-4 line-clamp-2">
+                          {ppt.description}
+                        </p>
+                      )}
+                      <div className="flex items-center justify-between">
+                        <Badge variant="default" className="bg-orange-100 text-orange-800 hover:bg-orange-200">
+                          PPT
+                        </Badge>
+                        {(ppt.fileUrl || ppt.embedUrl) && (
+                          <a
+                            href={ppt.fileUrl || ppt.embedUrl || '#'}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center space-x-1 text-orange-600 hover:text-orange-800 transition-colors"
+                          >
+                            <Eye className="h-4 w-4" />
+                            <span className="text-sm">View</span>
+                          </a>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Ad placement */}
+        <div className="mt-12">
+          <ResponsiveBannerAd />
         </div>
       </main>
     </div>
