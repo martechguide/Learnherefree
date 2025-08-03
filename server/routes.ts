@@ -998,6 +998,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create document category (Admin only)
+  app.post("/api/admin/document-categories", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const categoryData = insertDocumentCategorySchema.parse(req.body);
+      const category = await storage.createDocumentCategory(categoryData);
+      res.json(category);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid category data", errors: error.errors });
+      }
+      console.error("Error creating document category:", error);
+      res.status(500).json({ message: "Failed to create document category" });
+    }
+  });
+
   app.get("/api/document-categories/:id/documents", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;

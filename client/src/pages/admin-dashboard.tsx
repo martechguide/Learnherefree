@@ -53,7 +53,7 @@ import {
 import AdminAds from "./admin/ads";
 import BrandPromotions from "./admin/brand-promotions";
 import BannerAdsControl from "@/components/admin/banner-ads-control";
-import type { Batch, Course, Subject, Video as VideoType, AdSettings, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo, DocumentFolder, Pdf, Ppt, InsertPdf, InsertPpt } from "@shared/schema";
+import type { Batch, Course, Subject, Video as VideoType, AdSettings, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo, DocumentFolder, DocumentCategory, Document, InsertDocumentFolder, InsertDocumentCategory, InsertDocument, Pdf, Ppt, InsertPdf, InsertPpt } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 
 // Content Manager Component with exact video content functionality
@@ -100,25 +100,25 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
   });
 
   // Data fetching
-  const { data: batches = [], isLoading: batchesLoading } = useQuery({
+  const { data: batches = [], isLoading: batchesLoading } = useQuery<DocumentFolder[]>({
     queryKey: [`/api/document-folders?type=${contentType}`],
     retry: false,
   });
 
-  const { data: courses = [], isLoading: coursesLoading } = useQuery({
-    queryKey: ['/api/batches', selectedBatch?.id, 'courses'],
+  const { data: courses = [], isLoading: coursesLoading } = useQuery<DocumentCategory[]>({
+    queryKey: [`/api/document-folders/${selectedBatch?.id}/categories`],
     enabled: !!selectedBatch && view === 'courses',
     retry: false,
   });
 
-  const { data: subjects = [], isLoading: subjectsLoading } = useQuery({
-    queryKey: ['/api/courses', selectedCourse?.id, 'subjects'],
+  const { data: subjects = [], isLoading: subjectsLoading } = useQuery<Document[]>({
+    queryKey: [`/api/document-categories/${selectedCourse?.id}/documents`],
     enabled: !!selectedCourse && view === 'subjects',
     retry: false,
   });
 
-  const { data: contentItems = [], isLoading: contentLoading } = useQuery({
-    queryKey: [`/api/subjects/${selectedSubject?.id}/${contentType}s`],
+  const { data: contentItems = [], isLoading: contentLoading } = useQuery<Document[]>({
+    queryKey: [`/api/document-folders/${selectedBatch?.id}/documents`],
     enabled: !!selectedSubject && view === 'content',
     retry: false,
   });
@@ -149,17 +149,18 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
   });
 
   const createCourseMutation = useMutation({
-    mutationFn: async (courseData: any) => {
-      return apiRequest('/api/courses', {
-        method: 'POST',
-        body: JSON.stringify({ ...courseData, batchId: selectedBatch!.id }),
+    mutationFn: async (categoryData: any) => {
+      return apiRequest("POST", "/api/admin/document-categories", {
+        ...categoryData, 
+        folderId: selectedBatch!.id,
+        type: contentType
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/batches', selectedBatch?.id, 'courses'] });
+      queryClient.invalidateQueries({ queryKey: [`/api/document-folders/${selectedBatch?.id}/categories`] });
       setIsCreateCourseDialogOpen(false);
       setCourseForm({ name: "", description: "", orderIndex: 0, isActive: true });
-      toast({ title: "Success", description: "Course created successfully!" });
+      toast({ title: "Success", description: `${contentType.toUpperCase()} category created successfully!` });
     },
     onError: (error) => {
       if (isUnauthorizedError(error)) {
@@ -176,17 +177,19 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
   });
 
   const createSubjectMutation = useMutation({
-    mutationFn: async (subjectData: any) => {
-      return apiRequest('/api/subjects', {
-        method: 'POST',
-        body: JSON.stringify({ ...subjectData, courseId: selectedCourse!.id }),
+    mutationFn: async (documentData: any) => {
+      return apiRequest("POST", "/api/admin/documents", {
+        ...documentData, 
+        folderId: selectedBatch!.id,
+        categoryId: selectedCourse?.id,
+        type: contentType
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/courses', selectedCourse?.id, 'subjects'] });
+      queryClient.invalidateQueries({ queryKey: [`/api/document-categories/${selectedCourse?.id}/documents`] });
       setIsCreateSubjectDialogOpen(false);
       setSubjectForm({ name: "", description: "", orderIndex: 0, isActive: true });
-      toast({ title: "Success", description: "Subject created successfully!" });
+      toast({ title: "Success", description: `${contentType.toUpperCase()} document created successfully!` });
     },
     onError: (error) => {
       if (isUnauthorizedError(error)) {
@@ -204,16 +207,18 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
 
   const createContentMutation = useMutation({
     mutationFn: async (contentData: any) => {
-      return apiRequest(`/api/${contentType}s`, {
-        method: 'POST',
-        body: JSON.stringify({ ...contentData, subjectId: selectedSubject!.id }),
+      return apiRequest("POST", "/api/admin/documents", {
+        ...contentData, 
+        folderId: selectedBatch!.id,
+        categoryId: selectedCourse?.id || null,
+        type: contentType
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/subjects/${selectedSubject?.id}/${contentType}s`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/document-folders/${selectedBatch?.id}/documents`] });
       setIsCreateContentDialogOpen(false);
       setContentForm({ title: "", description: "", fileUrl: "", orderIndex: 0, isActive: true });
-      toast({ title: "Success", description: `${contentType.toUpperCase()} added successfully!` });
+      toast({ title: "Success", description: `${contentType.toUpperCase()} file added successfully!` });
     },
     onError: (error) => {
       if (isUnauthorizedError(error)) {
@@ -241,7 +246,7 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
     
     createBatchMutation.mutate({
       name: batchForm.name,
-      description: batchForm.description || null,
+      description: batchForm.description || undefined,
       type: contentType,
     });
   };
@@ -692,14 +697,30 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
                     />
                   </div>
                   <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="content-url" className="text-right">File URL</Label>
-                    <Input
-                      id="content-url"
-                      value={contentForm.fileUrl}
-                      onChange={(e) => setContentForm({ ...contentForm, fileUrl: e.target.value })}
-                      className="col-span-3"
-                      placeholder={`https://example.com/file.${contentType}`}
-                    />
+                    <Label htmlFor="content-url" className="text-right">File Upload</Label>
+                    <div className="col-span-3 space-y-2">
+                      <Input
+                        id="content-file"
+                        type="file"
+                        accept={contentType === 'pdf' ? '.pdf' : '.ppt,.pptx'}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            setContentForm({ ...contentForm, fileUrl: file.name });
+                          }
+                        }}
+                        className="mb-2"
+                      />
+                      <Input
+                        id="content-url"
+                        value={contentForm.fileUrl}
+                        onChange={(e) => setContentForm({ ...contentForm, fileUrl: e.target.value })}
+                        placeholder={`Or paste ${contentType.toUpperCase()} URL here`}
+                      />
+                      <p className="text-xs text-gray-500">
+                        Upload a {contentType.toUpperCase()} file or enter a direct URL to embed
+                      </p>
+                    </div>
                   </div>
                   <div className="grid grid-cols-4 items-center gap-4">
                     <Label htmlFor="content-description" className="text-right">Description</Label>
