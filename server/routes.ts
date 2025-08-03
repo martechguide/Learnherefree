@@ -1159,85 +1159,185 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // PDF Routes
-  app.get("/api/subjects/:subjectId/pdfs", isAuthenticated, async (req, res) => {
+  // PDF Hierarchical Routes
+  app.get("/api/pdf-folders", isAuthenticated, async (req, res) => {
     try {
-      const pdfs = await storage.getPdfsBySubject(req.params.subjectId);
-      res.json(pdfs);
+      const folders = await storage.getPdfFolders();
+      res.json(folders);
     } catch (error) {
-      console.error("Error fetching PDFs:", error);
-      res.status(500).json({ message: "Failed to fetch PDFs" });
+      console.error("Error fetching PDF folders:", error);
+      res.status(500).json({ message: "Failed to fetch PDF folders" });
     }
   });
 
-  app.post("/api/pdfs", isAuthenticated, async (req, res) => {
+  app.post("/api/pdf-folders", isAuthenticated, async (req, res) => {
     try {
-      const pdf = await storage.createPdf(req.body);
-      res.json(pdf);
+      const folder = await storage.createPdfFolder(req.body);
+      res.json(folder);
     } catch (error) {
-      console.error("Error creating PDF:", error);
-      res.status(500).json({ message: "Failed to create PDF" });
+      console.error("Error creating PDF folder:", error);
+      res.status(500).json({ message: "Failed to create PDF folder" });
     }
   });
 
-  app.put("/api/pdfs/:id", isAuthenticated, async (req, res) => {
+  app.delete("/api/pdf-folders/:id", isAuthenticated, async (req, res) => {
     try {
-      const pdf = await storage.updatePdf(req.params.id, req.body);
-      res.json(pdf);
+      await storage.deletePdfFolder(req.params.id);
+      res.json({ message: "PDF folder deleted successfully" });
     } catch (error) {
-      console.error("Error updating PDF:", error);
-      res.status(500).json({ message: "Failed to update PDF" });
+      console.error("Error deleting PDF folder:", error);
+      res.status(500).json({ message: "Failed to delete PDF folder" });
     }
   });
 
-  app.delete("/api/pdfs/:id", isAuthenticated, async (req, res) => {
+  app.get("/api/pdf-folders/:folderId/categories", isAuthenticated, async (req, res) => {
     try {
-      await storage.deletePdf(req.params.id);
-      res.json({ message: "PDF deleted successfully" });
+      const categories = await storage.getPdfCategoriesByFolder(req.params.folderId);
+      res.json(categories);
     } catch (error) {
-      console.error("Error deleting PDF:", error);
-      res.status(500).json({ message: "Failed to delete PDF" });
+      console.error("Error fetching PDF categories:", error);
+      res.status(500).json({ message: "Failed to fetch PDF categories" });
     }
   });
 
-  // PPT Routes
-  app.get("/api/subjects/:subjectId/ppts", isAuthenticated, async (req, res) => {
+  app.post("/api/pdf-categories", isAuthenticated, async (req, res) => {
     try {
-      const ppts = await storage.getPptsBySubject(req.params.subjectId);
-      res.json(ppts);
+      const category = await storage.createPdfCategory(req.body);
+      res.json(category);
     } catch (error) {
-      console.error("Error fetching PPTs:", error);
-      res.status(500).json({ message: "Failed to fetch PPTs" });
+      console.error("Error creating PDF category:", error);
+      res.status(500).json({ message: "Failed to create PDF category" });
     }
   });
 
-  app.post("/api/ppts", isAuthenticated, async (req, res) => {
+  app.delete("/api/pdf-categories/:id", isAuthenticated, async (req, res) => {
     try {
-      const ppt = await storage.createPpt(req.body);
-      res.json(ppt);
+      await storage.deletePdfCategory(req.params.id);
+      res.json({ message: "PDF category deleted successfully" });
     } catch (error) {
-      console.error("Error creating PPT:", error);
-      res.status(500).json({ message: "Failed to create PPT" });
+      console.error("Error deleting PDF category:", error);
+      res.status(500).json({ message: "Failed to delete PDF category" });
     }
   });
 
-  app.put("/api/ppts/:id", isAuthenticated, async (req, res) => {
+  app.get("/api/pdf-categories/:categoryId/documents", isAuthenticated, async (req, res) => {
     try {
-      const ppt = await storage.updatePpt(req.params.id, req.body);
-      res.json(ppt);
+      const documents = await storage.getPdfDocumentsByCategory(req.params.categoryId);
+      res.json(documents);
     } catch (error) {
-      console.error("Error updating PPT:", error);
-      res.status(500).json({ message: "Failed to update PPT" });
+      console.error("Error fetching PDF documents:", error);
+      res.status(500).json({ message: "Failed to fetch PDF documents" });
     }
   });
 
-  app.delete("/api/ppts/:id", isAuthenticated, async (req, res) => {
+  app.post("/api/pdf-documents", isAuthenticated, async (req, res) => {
     try {
-      await storage.deletePpt(req.params.id);
-      res.json({ message: "PPT deleted successfully" });
+      const document = await storage.createPdfDocument(req.body);
+      res.json(document);
     } catch (error) {
-      console.error("Error deleting PPT:", error);
-      res.status(500).json({ message: "Failed to delete PPT" });
+      console.error("Error creating PDF document:", error);
+      res.status(500).json({ message: "Failed to create PDF document" });
+    }
+  });
+
+  app.delete("/api/pdf-documents/:id", isAuthenticated, async (req, res) => {
+    try {
+      await storage.deletePdfDocument(req.params.id);
+      res.json({ message: "PDF document deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting PDF document:", error);
+      res.status(500).json({ message: "Failed to delete PDF document" });
+    }
+  });
+
+  // PPT Hierarchical Routes
+  app.get("/api/ppt-folders", isAuthenticated, async (req, res) => {
+    try {
+      const folders = await storage.getPptFolders();
+      res.json(folders);
+    } catch (error) {
+      console.error("Error fetching PPT folders:", error);
+      res.status(500).json({ message: "Failed to fetch PPT folders" });
+    }
+  });
+
+  app.post("/api/ppt-folders", isAuthenticated, async (req, res) => {
+    try {
+      const folder = await storage.createPptFolder(req.body);
+      res.json(folder);
+    } catch (error) {
+      console.error("Error creating PPT folder:", error);
+      res.status(500).json({ message: "Failed to create PPT folder" });
+    }
+  });
+
+  app.delete("/api/ppt-folders/:id", isAuthenticated, async (req, res) => {
+    try {
+      await storage.deletePptFolder(req.params.id);
+      res.json({ message: "PPT folder deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting PPT folder:", error);
+      res.status(500).json({ message: "Failed to delete PPT folder" });
+    }
+  });
+
+  app.get("/api/ppt-folders/:folderId/categories", isAuthenticated, async (req, res) => {
+    try {
+      const categories = await storage.getPptCategoriesByFolder(req.params.folderId);
+      res.json(categories);
+    } catch (error) {
+      console.error("Error fetching PPT categories:", error);
+      res.status(500).json({ message: "Failed to fetch PPT categories" });
+    }
+  });
+
+  app.post("/api/ppt-categories", isAuthenticated, async (req, res) => {
+    try {
+      const category = await storage.createPptCategory(req.body);
+      res.json(category);
+    } catch (error) {
+      console.error("Error creating PPT category:", error);
+      res.status(500).json({ message: "Failed to create PPT category" });
+    }
+  });
+
+  app.delete("/api/ppt-categories/:id", isAuthenticated, async (req, res) => {
+    try {
+      await storage.deletePptCategory(req.params.id);
+      res.json({ message: "PPT category deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting PPT category:", error);
+      res.status(500).json({ message: "Failed to delete PPT category" });
+    }
+  });
+
+  app.get("/api/ppt-categories/:categoryId/documents", isAuthenticated, async (req, res) => {
+    try {
+      const documents = await storage.getPptDocumentsByCategory(req.params.categoryId);
+      res.json(documents);
+    } catch (error) {
+      console.error("Error fetching PPT documents:", error);
+      res.status(500).json({ message: "Failed to fetch PPT documents" });
+    }
+  });
+
+  app.post("/api/ppt-documents", isAuthenticated, async (req, res) => {
+    try {
+      const document = await storage.createPptDocument(req.body);
+      res.json(document);
+    } catch (error) {
+      console.error("Error creating PPT document:", error);
+      res.status(500).json({ message: "Failed to create PPT document" });
+    }
+  });
+
+  app.delete("/api/ppt-documents/:id", isAuthenticated, async (req, res) => {
+    try {
+      await storage.deletePptDocument(req.params.id);
+      res.json({ message: "PPT document deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting PPT document:", error);
+      res.status(500).json({ message: "Failed to delete PPT document" });
     }
   });
 

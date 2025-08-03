@@ -1146,6 +1146,66 @@ export default function AdminDashboard() {
     orderIndex: 0
   });
 
+  // PDF Management State
+  const [selectedPdfFolder, setSelectedPdfFolder] = useState<any>(null);
+  const [selectedPdfCategory, setSelectedPdfCategory] = useState<any>(null);
+  const [isCreatePdfFolderDialogOpen, setIsCreatePdfFolderDialogOpen] = useState(false);
+  const [isCreatePdfCategoryDialogOpen, setIsCreatePdfCategoryDialogOpen] = useState(false);
+  const [isCreatePdfDocumentDialogOpen, setIsCreatePdfDocumentDialogOpen] = useState(false);
+  const [pdfUploadType, setPdfUploadType] = useState<'upload' | 'url'>('upload');
+  
+  const [pdfFolderForm, setPdfFolderForm] = useState({
+    name: "",
+    description: "",
+    isActive: true
+  });
+  
+  const [pdfCategoryForm, setPdfCategoryForm] = useState({
+    name: "",
+    description: "",
+    orderIndex: 0,
+    isActive: true
+  });
+  
+  const [pdfDocumentForm, setPdfDocumentForm] = useState({
+    title: "",
+    description: "",
+    fileUrl: "",
+    fileName: "",
+    orderIndex: 0,
+    isActive: true
+  });
+
+  // PPT Management State
+  const [selectedPptFolder, setSelectedPptFolder] = useState<any>(null);
+  const [selectedPptCategory, setSelectedPptCategory] = useState<any>(null);
+  const [isCreatePptFolderDialogOpen, setIsCreatePptFolderDialogOpen] = useState(false);
+  const [isCreatePptCategoryDialogOpen, setIsCreatePptCategoryDialogOpen] = useState(false);
+  const [isCreatePptDocumentDialogOpen, setIsCreatePptDocumentDialogOpen] = useState(false);
+  const [pptUploadType, setPptUploadType] = useState<'upload' | 'url'>('upload');
+  
+  const [pptFolderForm, setPptFolderForm] = useState({
+    name: "",
+    description: "",
+    isActive: true
+  });
+  
+  const [pptCategoryForm, setPptCategoryForm] = useState({
+    name: "",
+    description: "",
+    orderIndex: 0,
+    isActive: true
+  });
+  
+  const [pptDocumentForm, setPptDocumentForm] = useState({
+    title: "",
+    description: "",
+    fileUrl: "",
+    fileName: "",
+    orderIndex: 0,
+    isActive: true
+  });
+
   // Queries
   const { data: batches = [], isLoading: batchesLoading } = useQuery<Batch[]>({
     queryKey: ["/api/batches"],
@@ -1172,6 +1232,36 @@ export default function AdminDashboard() {
 
   const { data: platformVideos = [], isLoading: platformVideosLoading } = useQuery<MultiPlatformVideo[]>({
     queryKey: ["/api/multi-platform-videos"],
+  });
+
+  // PDF Queries
+  const { data: pdfFolders = [], isLoading: pdfFoldersLoading } = useQuery<any[]>({
+    queryKey: ["/api/pdf-folders"],
+  });
+
+  const { data: pdfCategories = [], isLoading: pdfCategoriesLoading } = useQuery<any[]>({
+    queryKey: ["/api/pdf-folders", selectedPdfFolder?.id, "categories"],
+    enabled: !!selectedPdfFolder?.id,
+  });
+
+  const { data: pdfDocuments = [], isLoading: pdfDocumentsLoading } = useQuery<any[]>({
+    queryKey: ["/api/pdf-categories", selectedPdfCategory?.id, "documents"],
+    enabled: !!selectedPdfCategory?.id,
+  });
+
+  // PPT Queries
+  const { data: pptFolders = [], isLoading: pptFoldersLoading } = useQuery<any[]>({
+    queryKey: ["/api/ppt-folders"],
+  });
+
+  const { data: pptCategories = [], isLoading: pptCategoriesLoading } = useQuery<any[]>({
+    queryKey: ["/api/ppt-folders", selectedPptFolder?.id, "categories"],
+    enabled: !!selectedPptFolder?.id,
+  });
+
+  const { data: pptDocuments = [], isLoading: pptDocumentsLoading } = useQuery<any[]>({
+    queryKey: ["/api/ppt-categories", selectedPptCategory?.id, "documents"],
+    enabled: !!selectedPptCategory?.id,
   });
 
   // Batch mutations
@@ -1645,6 +1735,206 @@ export default function AdminDashboard() {
     },
   });
 
+  // PDF Mutations
+  const createPdfFolderMutation = useMutation({
+    mutationFn: async (folderData: any) => {
+      await apiRequest("POST", "/api/pdf-folders", folderData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/pdf-folders"] });
+      setIsCreatePdfFolderDialogOpen(false);
+      setPdfFolderForm({ name: "", description: "", isActive: true });
+      toast({ title: "Success", description: "PDF folder created successfully" });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({ title: "Unauthorized", description: "You are logged out. Logging in again...", variant: "destructive" });
+        setTimeout(() => { window.location.href = "/api/login"; }, 500);
+      } else {
+        toast({ title: "Error", description: "Failed to create PDF folder", variant: "destructive" });
+      }
+    },
+  });
+
+  const deletePdfFolderMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/pdf-folders/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/pdf-folders"] });
+      toast({ title: "Success", description: "PDF folder deleted successfully" });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to delete PDF folder", variant: "destructive" });
+    },
+  });
+
+  const createPdfCategoryMutation = useMutation({
+    mutationFn: async (categoryData: any) => {
+      await apiRequest("POST", "/api/pdf-categories", { ...categoryData, folderId: selectedPdfFolder.id });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/pdf-folders", selectedPdfFolder?.id, "categories"] });
+      setIsCreatePdfCategoryDialogOpen(false);
+      setPdfCategoryForm({ name: "", description: "", orderIndex: 0, isActive: true });
+      toast({ title: "Success", description: "PDF category created successfully" });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({ title: "Unauthorized", description: "You are logged out. Logging in again...", variant: "destructive" });
+        setTimeout(() => { window.location.href = "/api/login"; }, 500);
+      } else {
+        toast({ title: "Error", description: "Failed to create PDF category", variant: "destructive" });
+      }
+    },
+  });
+
+  const deletePdfCategoryMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/pdf-categories/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/pdf-folders", selectedPdfFolder?.id, "categories"] });
+      toast({ title: "Success", description: "PDF category deleted successfully" });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to delete PDF category", variant: "destructive" });
+    },
+  });
+
+  const createPdfDocumentMutation = useMutation({
+    mutationFn: async (documentData: any) => {
+      await apiRequest("POST", "/api/pdf-documents", { ...documentData, categoryId: selectedPdfCategory.id });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/pdf-categories", selectedPdfCategory?.id, "documents"] });
+      setIsCreatePdfDocumentDialogOpen(false);
+      setPdfDocumentForm({ title: "", description: "", fileUrl: "", fileName: "", orderIndex: 0, isActive: true });
+      toast({ title: "Success", description: "PDF document created successfully" });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({ title: "Unauthorized", description: "You are logged out. Logging in again...", variant: "destructive" });
+        setTimeout(() => { window.location.href = "/api/login"; }, 500);
+      } else {
+        toast({ title: "Error", description: "Failed to create PDF document", variant: "destructive" });
+      }
+    },
+  });
+
+  const deletePdfDocumentMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/pdf-documents/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/pdf-categories", selectedPdfCategory?.id, "documents"] });
+      toast({ title: "Success", description: "PDF document deleted successfully" });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to delete PDF document", variant: "destructive" });
+    },
+  });
+
+  // PPT Mutations
+  const createPptFolderMutation = useMutation({
+    mutationFn: async (folderData: any) => {
+      await apiRequest("POST", "/api/ppt-folders", folderData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/ppt-folders"] });
+      setIsCreatePptFolderDialogOpen(false);
+      setPptFolderForm({ name: "", description: "", isActive: true });
+      toast({ title: "Success", description: "PPT folder created successfully" });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({ title: "Unauthorized", description: "You are logged out. Logging in again...", variant: "destructive" });
+        setTimeout(() => { window.location.href = "/api/login"; }, 500);
+      } else {
+        toast({ title: "Error", description: "Failed to create PPT folder", variant: "destructive" });
+      }
+    },
+  });
+
+  const deletePptFolderMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/ppt-folders/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/ppt-folders"] });
+      toast({ title: "Success", description: "PPT folder deleted successfully" });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to delete PPT folder", variant: "destructive" });
+    },
+  });
+
+  const createPptCategoryMutation = useMutation({
+    mutationFn: async (categoryData: any) => {
+      await apiRequest("POST", "/api/ppt-categories", { ...categoryData, folderId: selectedPptFolder.id });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/ppt-folders", selectedPptFolder?.id, "categories"] });
+      setIsCreatePptCategoryDialogOpen(false);
+      setPptCategoryForm({ name: "", description: "", orderIndex: 0, isActive: true });
+      toast({ title: "Success", description: "PPT category created successfully" });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({ title: "Unauthorized", description: "You are logged out. Logging in again...", variant: "destructive" });
+        setTimeout(() => { window.location.href = "/api/login"; }, 500);
+      } else {
+        toast({ title: "Error", description: "Failed to create PPT category", variant: "destructive" });
+      }
+    },
+  });
+
+  const deletePptCategoryMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/ppt-categories/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/ppt-folders", selectedPptFolder?.id, "categories"] });
+      toast({ title: "Success", description: "PPT category deleted successfully" });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to delete PPT category", variant: "destructive" });
+    },
+  });
+
+  const createPptDocumentMutation = useMutation({
+    mutationFn: async (documentData: any) => {
+      await apiRequest("POST", "/api/ppt-documents", { ...documentData, categoryId: selectedPptCategory.id });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/ppt-categories", selectedPptCategory?.id, "documents"] });
+      setIsCreatePptDocumentDialogOpen(false);
+      setPptDocumentForm({ title: "", description: "", fileUrl: "", fileName: "", orderIndex: 0, isActive: true });
+      toast({ title: "Success", description: "PPT document created successfully" });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({ title: "Unauthorized", description: "You are logged out. Logging in again...", variant: "destructive" });
+        setTimeout(() => { window.location.href = "/api/login"; }, 500);
+      } else {
+        toast({ title: "Error", description: "Failed to create PPT document", variant: "destructive" });
+      }
+    },
+  });
+
+  const deletePptDocumentMutation = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/ppt-documents/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/ppt-categories", selectedPptCategory?.id, "documents"] });
+      toast({ title: "Success", description: "PPT document deleted successfully" });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to delete PPT document", variant: "destructive" });
+    },
+  });
+
   // Handler functions
   const handleCreateBatch = () => {
     if (!batchForm.name.trim()) {
@@ -1930,7 +2220,55 @@ export default function AdminDashboard() {
     });
   };
 
+  // PDF Handler Functions
+  const handleCreatePdfFolder = () => {
+    if (!pdfFolderForm.name.trim()) {
+      toast({ title: "Error", description: "Please enter a folder name", variant: "destructive" });
+      return;
+    }
+    createPdfFolderMutation.mutate(pdfFolderForm);
+  };
 
+  const handleCreatePdfCategory = () => {
+    if (!pdfCategoryForm.name.trim()) {
+      toast({ title: "Error", description: "Please enter a category name", variant: "destructive" });
+      return;
+    }
+    createPdfCategoryMutation.mutate(pdfCategoryForm);
+  };
+
+  const handleCreatePdfDocument = () => {
+    if (!pdfDocumentForm.title.trim() || !pdfDocumentForm.fileUrl.trim()) {
+      toast({ title: "Error", description: "Please enter document title and file URL", variant: "destructive" });
+      return;
+    }
+    createPdfDocumentMutation.mutate(pdfDocumentForm);
+  };
+
+  // PPT Handler Functions
+  const handleCreatePptFolder = () => {
+    if (!pptFolderForm.name.trim()) {
+      toast({ title: "Error", description: "Please enter a folder name", variant: "destructive" });
+      return;
+    }
+    createPptFolderMutation.mutate(pptFolderForm);
+  };
+
+  const handleCreatePptCategory = () => {
+    if (!pptCategoryForm.name.trim()) {
+      toast({ title: "Error", description: "Please enter a category name", variant: "destructive" });
+      return;
+    }
+    createPptCategoryMutation.mutate(pptCategoryForm);
+  };
+
+  const handleCreatePptDocument = () => {
+    if (!pptDocumentForm.title.trim() || !pptDocumentForm.fileUrl.trim()) {
+      toast({ title: "Error", description: "Please enter document title and file URL", variant: "destructive" });
+      return;
+    }
+    createPptDocumentMutation.mutate(pptDocumentForm);
+  };
 
   if (!user) {
     return <div>Loading...</div>;
@@ -3328,12 +3666,1112 @@ export default function AdminDashboard() {
               <BannerAdsControl />
             </TabsContent>
 
+            {/* PDF Contents Management */}
             <TabsContent value="pdf-contents" className="p-6 mt-0">
-              <ContentManager contentType="pdf" />
+              {/* PDF Navigation Breadcrumbs */}
+              <div className="flex items-center gap-2 mb-6 text-sm text-gray-600">
+                <button 
+                  className={`hover:text-blue-600 ${!selectedPdfFolder ? 'font-semibold text-gray-900' : ''}`}
+                  onClick={() => { setSelectedPdfFolder(null); setSelectedPdfCategory(null); }}
+                >
+                  PDF Folders
+                </button>
+                {selectedPdfFolder && (
+                  <>
+                    <span>/</span>
+                    <button 
+                      className={`hover:text-blue-600 ${!selectedPdfCategory ? 'font-semibold text-gray-900' : ''}`}
+                      onClick={() => setSelectedPdfCategory(null)}
+                    >
+                      {selectedPdfFolder.name}
+                    </button>
+                  </>
+                )}
+                {selectedPdfCategory && (
+                  <>
+                    <span>/</span>
+                    <span className="font-semibold text-gray-900">{selectedPdfCategory.name}</span>
+                  </>
+                )}
+              </div>
+
+              {/* PDF Content based on selection */}
+              {!selectedPdfFolder ? (
+                // PDF Folder list view
+                <div>
+                  <div className="flex justify-between items-center mb-6">
+                    <h3 className="text-lg font-semibold text-gray-900">Manage PDF Folders</h3>
+                    <Dialog open={isCreatePdfFolderDialogOpen} onOpenChange={setIsCreatePdfFolderDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button className="bg-primary hover:bg-blue-700">
+                          <Plus className="h-4 w-4 mr-2" />
+                          Create PDF Folder
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                          <DialogTitle>Create New PDF Folder</DialogTitle>
+                          <DialogDescription>
+                            Create a new PDF folder to organize your PDF documents.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="pdf-folder-name" className="text-right">
+                              Name
+                            </Label>
+                            <Input
+                              id="pdf-folder-name"
+                              value={pdfFolderForm.name}
+                              onChange={(e) => setPdfFolderForm({ ...pdfFolderForm, name: e.target.value })}
+                              className="col-span-3"
+                              placeholder="e.g., Engineering PDFs"
+                            />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="pdf-folder-description" className="text-right">
+                              Description
+                            </Label>
+                            <Textarea
+                              id="pdf-folder-description"
+                              value={pdfFolderForm.description}
+                              onChange={(e) => setPdfFolderForm({ ...pdfFolderForm, description: e.target.value })}
+                              className="col-span-3"
+                              placeholder="Brief description of the PDF folder..."
+                            />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="pdf-folder-active" className="text-right">
+                              Active
+                            </Label>
+                            <Switch
+                              id="pdf-folder-active"
+                              checked={pdfFolderForm.isActive}
+                              onCheckedChange={(checked) => setPdfFolderForm({ ...pdfFolderForm, isActive: checked })}
+                            />
+                          </div>
+                        </div>
+                        <DialogFooter>
+                          <Button 
+                            type="submit" 
+                            onClick={handleCreatePdfFolder}
+                            disabled={createPdfFolderMutation.isPending}
+                          >
+                            {createPdfFolderMutation.isPending ? "Creating..." : "Create PDF Folder"}
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                  
+                  {pdfFoldersLoading ? (
+                    <div className="grid gap-4">
+                      {[...Array(3)].map((_, i) => (
+                        <Card key={i} className="border border-gray-200">
+                          <CardContent className="p-6">
+                            <div className="flex justify-between items-start">
+                              <div className="flex-1">
+                                <Skeleton className="h-6 w-48 mb-2" />
+                                <Skeleton className="h-4 w-64 mb-4" />
+                                <div className="flex items-center space-x-2">
+                                  <Skeleton className="h-6 w-16" />
+                                  <Skeleton className="h-4 w-32" />
+                                </div>
+                              </div>
+                              <div className="flex space-x-2">
+                                <Skeleton className="h-8 w-16" />
+                                <Skeleton className="h-8 w-16" />
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="grid gap-4">
+                      {pdfFolders.map((folder: any) => (
+                        <Card key={folder.id} className="border border-gray-200 hover:shadow-md transition-shadow cursor-pointer">
+                          <CardContent className="p-6">
+                            <div className="flex justify-between items-start">
+                              <div 
+                                className="flex-1 cursor-pointer"
+                                onClick={() => setSelectedPdfFolder(folder)}
+                              >
+                                <div className="flex items-center space-x-2 mb-2">
+                                  <FolderOpen className="h-5 w-5 text-red-600" />
+                                  <h4 className="text-lg font-medium text-gray-900">{folder.name}</h4>
+                                </div>
+                                {folder.description && (
+                                  <p className="text-gray-600 text-sm mb-3">{folder.description}</p>
+                                )}
+                                <div className="flex items-center space-x-2">
+                                  <Badge variant={folder.isActive ? "default" : "secondary"}>
+                                    {folder.isActive ? "Active" : "Inactive"}
+                                  </Badge>
+                                  <span className="text-sm text-gray-500">
+                                    Created {new Date(folder.createdAt!).toLocaleDateString()}
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="flex space-x-2">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleEditPdfFolder(folder);
+                                  }}
+                                >
+                                  <Edit2 className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (confirm('Are you sure you want to delete this PDF folder?')) {
+                                      deletePdfFolderMutation.mutate(folder.id);
+                                    }
+                                  }}
+                                >
+                                  <Trash2 className="h-4 w-4 text-red-500" />
+                                </Button>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : !selectedPdfCategory ? (
+                // PDF Category list view
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center gap-3">
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => setSelectedPdfFolder(null)}
+                      >
+                        <ArrowLeft className="h-4 w-4 mr-1" />
+                        Back
+                      </Button>
+                      <h3 className="text-lg font-semibold text-gray-900">
+                        PDF Categories in {selectedPdfFolder.name}
+                      </h3>
+                    </div>
+                    <Dialog open={isCreatePdfCategoryDialogOpen} onOpenChange={setIsCreatePdfCategoryDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button className="bg-primary hover:bg-blue-700">
+                          <Plus className="h-4 w-4 mr-2" />
+                          Create PDF Category
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                          <DialogTitle>Create New PDF Category</DialogTitle>
+                          <DialogDescription>
+                            Create a new PDF category within {selectedPdfFolder.name}.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="pdf-category-name" className="text-right">
+                              Name
+                            </Label>
+                            <Input
+                              id="pdf-category-name"
+                              value={pdfCategoryForm.name}
+                              onChange={(e) => setPdfCategoryForm({ ...pdfCategoryForm, name: e.target.value })}
+                              className="col-span-3"
+                              placeholder="e.g., Textbooks"
+                            />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="pdf-category-description" className="text-right">
+                              Description
+                            </Label>
+                            <Textarea
+                              id="pdf-category-description"
+                              value={pdfCategoryForm.description}
+                              onChange={(e) => setPdfCategoryForm({ ...pdfCategoryForm, description: e.target.value })}
+                              className="col-span-3"
+                              placeholder="Brief description of the PDF category..."
+                            />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="pdf-category-order" className="text-right">
+                              Order
+                            </Label>
+                            <Input
+                              id="pdf-category-order"
+                              type="number"
+                              value={pdfCategoryForm.orderIndex}
+                              onChange={(e) => setPdfCategoryForm({ ...pdfCategoryForm, orderIndex: parseInt(e.target.value) || 0 })}
+                              className="col-span-3"
+                              placeholder="0"
+                            />
+                          </div>
+                        </div>
+                        <DialogFooter>
+                          <Button 
+                            type="submit" 
+                            onClick={handleCreatePdfCategory}
+                            disabled={createPdfCategoryMutation.isPending}
+                          >
+                            {createPdfCategoryMutation.isPending ? "Creating..." : "Create PDF Category"}
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                  
+                  {pdfCategoriesLoading ? (
+                    <div className="grid gap-4">
+                      {[...Array(3)].map((_, i) => (
+                        <Card key={i} className="border border-gray-200">
+                          <CardContent className="p-6">
+                            <Skeleton className="h-6 w-48 mb-2" />
+                            <Skeleton className="h-4 w-64" />
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="grid gap-4">
+                      {pdfCategories.map((category: any) => (
+                        <Card key={category.id} className="border border-gray-200 hover:shadow-md transition-shadow cursor-pointer">
+                          <CardContent className="p-6">
+                            <div className="flex justify-between items-start">
+                              <div 
+                                className="flex-1 cursor-pointer"
+                                onClick={() => setSelectedPdfCategory(category)}
+                              >
+                                <div className="flex items-center space-x-2 mb-2">
+                                  <FileText className="h-5 w-5 text-red-600" />
+                                  <h4 className="text-lg font-medium text-gray-900">{category.name}</h4>
+                                </div>
+                                {category.description && (
+                                  <p className="text-gray-600 text-sm mb-3">{category.description}</p>
+                                )}
+                                <div className="flex items-center space-x-2">
+                                  <Badge variant={category.isActive ? "default" : "secondary"}>
+                                    {category.isActive ? "Active" : "Inactive"}
+                                  </Badge>
+                                  <span className="text-sm text-gray-500">
+                                    Order: {category.orderIndex}
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="flex space-x-2">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleEditPdfCategory(category);
+                                  }}
+                                >
+                                  <Edit2 className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (confirm('Are you sure you want to delete this PDF category?')) {
+                                      deletePdfCategoryMutation.mutate(category.id);
+                                    }
+                                  }}
+                                >
+                                  <Trash2 className="h-4 w-4 text-red-500" />
+                                </Button>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                // PDF Documents list view
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center gap-3">
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => setSelectedPdfCategory(null)}
+                      >
+                        <ArrowLeft className="h-4 w-4 mr-1" />
+                        Back
+                      </Button>
+                      <h3 className="text-lg font-semibold text-gray-900">
+                        PDF Documents in {selectedPdfCategory.name}
+                      </h3>
+                    </div>
+                    <Dialog open={isCreatePdfDocumentDialogOpen} onOpenChange={setIsCreatePdfDocumentDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button className="bg-primary hover:bg-blue-700">
+                          <Plus className="h-4 w-4 mr-2" />
+                          Add PDF Document
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-[600px]">
+                        <DialogHeader>
+                          <DialogTitle>Add PDF Document</DialogTitle>
+                          <DialogDescription>
+                            Add a new PDF document to {selectedPdfCategory.name}.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="pdf-doc-title" className="text-right">
+                              Title
+                            </Label>
+                            <Input
+                              id="pdf-doc-title"
+                              value={pdfDocumentForm.title}
+                              onChange={(e) => setPdfDocumentForm({ ...pdfDocumentForm, title: e.target.value })}
+                              className="col-span-3"
+                              placeholder="PDF document title"
+                            />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="pdf-doc-description" className="text-right">
+                              Description
+                            </Label>
+                            <Textarea
+                              id="pdf-doc-description"
+                              value={pdfDocumentForm.description}
+                              onChange={(e) => setPdfDocumentForm({ ...pdfDocumentForm, description: e.target.value })}
+                              className="col-span-3"
+                              placeholder="PDF document description (optional)"
+                            />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label className="text-right">Upload Type</Label>
+                            <div className="col-span-3 flex gap-4">
+                              <label className="flex items-center space-x-2">
+                                <input
+                                  type="radio"
+                                  name="pdf-upload-type"
+                                  value="upload"
+                                  checked={pdfUploadType === 'upload'}
+                                  onChange={() => setPdfUploadType('upload')}
+                                />
+                                <span>Upload File</span>
+                              </label>
+                              <label className="flex items-center space-x-2">
+                                <input
+                                  type="radio"
+                                  name="pdf-upload-type"
+                                  value="url"
+                                  checked={pdfUploadType === 'url'}
+                                  onChange={() => setPdfUploadType('url')}
+                                />
+                                <span>Embed URL</span>
+                              </label>
+                            </div>
+                          </div>
+                          {pdfUploadType === 'upload' ? (
+                            <div className="grid grid-cols-4 items-center gap-4">
+                              <Label htmlFor="pdf-file-upload" className="text-right">
+                                PDF File
+                              </Label>
+                              <div className="col-span-3">
+                                <Input
+                                  id="pdf-file-upload"
+                                  type="file"
+                                  accept=".pdf"
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) {
+                                      setPdfDocumentForm({ ...pdfDocumentForm, fileName: file.name });
+                                    }
+                                  }}
+                                  className="cursor-pointer"
+                                />
+                                <p className="text-xs text-gray-500 mt-1">
+                                  Upload a PDF file from your computer
+                                </p>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="grid grid-cols-4 items-center gap-4">
+                              <Label htmlFor="pdf-embed-url" className="text-right">
+                                PDF URL
+                              </Label>
+                              <Input
+                                id="pdf-embed-url"
+                                value={pdfDocumentForm.fileUrl}
+                                onChange={(e) => setPdfDocumentForm({ ...pdfDocumentForm, fileUrl: e.target.value })}
+                                className="col-span-3"
+                                placeholder="https://example.com/document.pdf"
+                              />
+                            </div>
+                          )}
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="pdf-doc-order" className="text-right">
+                              Order
+                            </Label>
+                            <Input
+                              id="pdf-doc-order"
+                              type="number"
+                              value={pdfDocumentForm.orderIndex}
+                              onChange={(e) => setPdfDocumentForm({ ...pdfDocumentForm, orderIndex: parseInt(e.target.value) || 0 })}
+                              className="col-span-3"
+                              placeholder="0"
+                            />
+                          </div>
+                        </div>
+                        <DialogFooter>
+                          <Button 
+                            type="submit" 
+                            onClick={handleCreatePdfDocument}
+                            disabled={createPdfDocumentMutation.isPending}
+                          >
+                            {createPdfDocumentMutation.isPending ? "Creating..." : "Add PDF Document"}
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                  
+                  {pdfDocumentsLoading ? (
+                    <div className="grid gap-4">
+                      {[...Array(3)].map((_, i) => (
+                        <Card key={i} className="border border-gray-200">
+                          <CardContent className="p-6">
+                            <Skeleton className="h-6 w-48 mb-2" />
+                            <Skeleton className="h-4 w-64" />
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="grid gap-4">
+                      {pdfDocuments.map((document: any) => (
+                        <Card key={document.id} className="border border-gray-200 hover:shadow-md transition-shadow">
+                          <CardContent className="p-6">
+                            <div className="flex justify-between items-start">
+                              <div className="flex-1">
+                                <div className="flex items-center space-x-2 mb-2">
+                                  <FileText className="h-5 w-5 text-red-600" />
+                                  <h4 className="text-lg font-medium text-gray-900">{document.title}</h4>
+                                </div>
+                                {document.description && (
+                                  <p className="text-gray-600 text-sm mb-3">{document.description}</p>
+                                )}
+                                <div className="flex items-center space-x-2">
+                                  <Badge variant={document.isActive ? "default" : "secondary"}>
+                                    {document.isActive ? "Active" : "Inactive"}
+                                  </Badge>
+                                  <span className="text-sm text-gray-500">
+                                    Order: {document.orderIndex}
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="flex space-x-2">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleEditPdfDocument(document);
+                                  }}
+                                >
+                                  <Edit2 className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (confirm('Are you sure you want to delete this PDF document?')) {
+                                      deletePdfDocumentMutation.mutate(document.id);
+                                    }
+                                  }}
+                                >
+                                  <Trash2 className="h-4 w-4 text-red-500" />
+                                </Button>
+                                {document.fileUrl && (
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      window.open(document.fileUrl, '_blank');
+                                    }}
+                                  >
+                                    <ExternalLink className="h-4 w-4" />
+                                  </Button>
+                                )}
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </TabsContent>
 
+            {/* PPT Contents Management */}
             <TabsContent value="ppt-contents" className="p-6 mt-0">
-              <ContentManager contentType="ppt" />
+              {/* PPT Navigation Breadcrumbs */}
+              <div className="flex items-center gap-2 mb-6 text-sm text-gray-600">
+                <button 
+                  className={`hover:text-blue-600 ${!selectedPptFolder ? 'font-semibold text-gray-900' : ''}`}
+                  onClick={() => { setSelectedPptFolder(null); setSelectedPptCategory(null); }}
+                >
+                  PPT Folders
+                </button>
+                {selectedPptFolder && (
+                  <>
+                    <span>/</span>
+                    <button 
+                      className={`hover:text-blue-600 ${!selectedPptCategory ? 'font-semibold text-gray-900' : ''}`}
+                      onClick={() => setSelectedPptCategory(null)}
+                    >
+                      {selectedPptFolder.name}
+                    </button>
+                  </>
+                )}
+                {selectedPptCategory && (
+                  <>
+                    <span>/</span>
+                    <span className="font-semibold text-gray-900">{selectedPptCategory.name}</span>
+                  </>
+                )}
+              </div>
+
+              {/* PPT Content based on selection */}
+              {!selectedPptFolder ? (
+                // PPT Folder list view
+                <div>
+                  <div className="flex justify-between items-center mb-6">
+                    <h3 className="text-lg font-semibold text-gray-900">Manage PPT Folders</h3>
+                    <Dialog open={isCreatePptFolderDialogOpen} onOpenChange={setIsCreatePptFolderDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button className="bg-primary hover:bg-blue-700">
+                          <Plus className="h-4 w-4 mr-2" />
+                          Create PPT Folder
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                          <DialogTitle>Create New PPT Folder</DialogTitle>
+                          <DialogDescription>
+                            Create a new PPT folder to organize your presentation documents.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="ppt-folder-name" className="text-right">
+                              Name
+                            </Label>
+                            <Input
+                              id="ppt-folder-name"
+                              value={pptFolderForm.name}
+                              onChange={(e) => setPptFolderForm({ ...pptFolderForm, name: e.target.value })}
+                              className="col-span-3"
+                              placeholder="e.g., Business Presentations"
+                            />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="ppt-folder-description" className="text-right">
+                              Description
+                            </Label>
+                            <Textarea
+                              id="ppt-folder-description"
+                              value={pptFolderForm.description}
+                              onChange={(e) => setPptFolderForm({ ...pptFolderForm, description: e.target.value })}
+                              className="col-span-3"
+                              placeholder="Brief description of the PPT folder..."
+                            />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="ppt-folder-active" className="text-right">
+                              Active
+                            </Label>
+                            <Switch
+                              id="ppt-folder-active"
+                              checked={pptFolderForm.isActive}
+                              onCheckedChange={(checked) => setPptFolderForm({ ...pptFolderForm, isActive: checked })}
+                            />
+                          </div>
+                        </div>
+                        <DialogFooter>
+                          <Button 
+                            type="submit" 
+                            onClick={handleCreatePptFolder}
+                            disabled={createPptFolderMutation.isPending}
+                          >
+                            {createPptFolderMutation.isPending ? "Creating..." : "Create PPT Folder"}
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                  
+                  {pptFoldersLoading ? (
+                    <div className="grid gap-4">
+                      {[...Array(3)].map((_, i) => (
+                        <Card key={i} className="border border-gray-200">
+                          <CardContent className="p-6">
+                            <div className="flex justify-between items-start">
+                              <div className="flex-1">
+                                <Skeleton className="h-6 w-48 mb-2" />
+                                <Skeleton className="h-4 w-64 mb-4" />
+                                <div className="flex items-center space-x-2">
+                                  <Skeleton className="h-6 w-16" />
+                                  <Skeleton className="h-4 w-32" />
+                                </div>
+                              </div>
+                              <div className="flex space-x-2">
+                                <Skeleton className="h-8 w-16" />
+                                <Skeleton className="h-8 w-16" />
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="grid gap-4">
+                      {pptFolders.map((folder: any) => (
+                        <Card key={folder.id} className="border border-gray-200 hover:shadow-md transition-shadow cursor-pointer">
+                          <CardContent className="p-6">
+                            <div className="flex justify-between items-start">
+                              <div 
+                                className="flex-1 cursor-pointer"
+                                onClick={() => setSelectedPptFolder(folder)}
+                              >
+                                <div className="flex items-center space-x-2 mb-2">
+                                  <FolderOpen className="h-5 w-5 text-orange-600" />
+                                  <h4 className="text-lg font-medium text-gray-900">{folder.name}</h4>
+                                </div>
+                                {folder.description && (
+                                  <p className="text-gray-600 text-sm mb-3">{folder.description}</p>
+                                )}
+                                <div className="flex items-center space-x-2">
+                                  <Badge variant={folder.isActive ? "default" : "secondary"}>
+                                    {folder.isActive ? "Active" : "Inactive"}
+                                  </Badge>
+                                  <span className="text-sm text-gray-500">
+                                    Created {new Date(folder.createdAt!).toLocaleDateString()}
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="flex space-x-2">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleEditPptFolder(folder);
+                                  }}
+                                >
+                                  <Edit2 className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (confirm('Are you sure you want to delete this PPT folder?')) {
+                                      deletePptFolderMutation.mutate(folder.id);
+                                    }
+                                  }}
+                                >
+                                  <Trash2 className="h-4 w-4 text-red-500" />
+                                </Button>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : !selectedPptCategory ? (
+                // PPT Category list view
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center gap-3">
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => setSelectedPptFolder(null)}
+                      >
+                        <ArrowLeft className="h-4 w-4 mr-1" />
+                        Back
+                      </Button>
+                      <h3 className="text-lg font-semibold text-gray-900">
+                        PPT Categories in {selectedPptFolder.name}
+                      </h3>
+                    </div>
+                    <Dialog open={isCreatePptCategoryDialogOpen} onOpenChange={setIsCreatePptCategoryDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button className="bg-primary hover:bg-blue-700">
+                          <Plus className="h-4 w-4 mr-2" />
+                          Create PPT Category
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                          <DialogTitle>Create New PPT Category</DialogTitle>
+                          <DialogDescription>
+                            Create a new PPT category within {selectedPptFolder.name}.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="ppt-category-name" className="text-right">
+                              Name
+                            </Label>
+                            <Input
+                              id="ppt-category-name"
+                              value={pptCategoryForm.name}
+                              onChange={(e) => setPptCategoryForm({ ...pptCategoryForm, name: e.target.value })}
+                              className="col-span-3"
+                              placeholder="e.g., Lectures"
+                            />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="ppt-category-description" className="text-right">
+                              Description
+                            </Label>
+                            <Textarea
+                              id="ppt-category-description"
+                              value={pptCategoryForm.description}
+                              onChange={(e) => setPptCategoryForm({ ...pptCategoryForm, description: e.target.value })}
+                              className="col-span-3"
+                              placeholder="Brief description of the PPT category..."
+                            />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="ppt-category-order" className="text-right">
+                              Order
+                            </Label>
+                            <Input
+                              id="ppt-category-order"
+                              type="number"
+                              value={pptCategoryForm.orderIndex}
+                              onChange={(e) => setPptCategoryForm({ ...pptCategoryForm, orderIndex: parseInt(e.target.value) || 0 })}
+                              className="col-span-3"
+                              placeholder="0"
+                            />
+                          </div>
+                        </div>
+                        <DialogFooter>
+                          <Button 
+                            type="submit" 
+                            onClick={handleCreatePptCategory}
+                            disabled={createPptCategoryMutation.isPending}
+                          >
+                            {createPptCategoryMutation.isPending ? "Creating..." : "Create PPT Category"}
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                  
+                  {pptCategoriesLoading ? (
+                    <div className="grid gap-4">
+                      {[...Array(3)].map((_, i) => (
+                        <Card key={i} className="border border-gray-200">
+                          <CardContent className="p-6">
+                            <Skeleton className="h-6 w-48 mb-2" />
+                            <Skeleton className="h-4 w-64" />
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="grid gap-4">
+                      {pptCategories.map((category: any) => (
+                        <Card key={category.id} className="border border-gray-200 hover:shadow-md transition-shadow cursor-pointer">
+                          <CardContent className="p-6">
+                            <div className="flex justify-between items-start">
+                              <div 
+                                className="flex-1 cursor-pointer"
+                                onClick={() => setSelectedPptCategory(category)}
+                              >
+                                <div className="flex items-center space-x-2 mb-2">
+                                  <Presentation className="h-5 w-5 text-orange-600" />
+                                  <h4 className="text-lg font-medium text-gray-900">{category.name}</h4>
+                                </div>
+                                {category.description && (
+                                  <p className="text-gray-600 text-sm mb-3">{category.description}</p>
+                                )}
+                                <div className="flex items-center space-x-2">
+                                  <Badge variant={category.isActive ? "default" : "secondary"}>
+                                    {category.isActive ? "Active" : "Inactive"}
+                                  </Badge>
+                                  <span className="text-sm text-gray-500">
+                                    Order: {category.orderIndex}
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="flex space-x-2">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleEditPptCategory(category);
+                                  }}
+                                >
+                                  <Edit2 className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (confirm('Are you sure you want to delete this PPT category?')) {
+                                      deletePptCategoryMutation.mutate(category.id);
+                                    }
+                                  }}
+                                >
+                                  <Trash2 className="h-4 w-4 text-red-500" />
+                                </Button>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                // PPT Documents list view
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center gap-3">
+                      <Button 
+                        variant="ghost" 
+                        size="sm"
+                        onClick={() => setSelectedPptCategory(null)}
+                      >
+                        <ArrowLeft className="h-4 w-4 mr-1" />
+                        Back
+                      </Button>
+                      <h3 className="text-lg font-semibold text-gray-900">
+                        PPT Documents in {selectedPptCategory.name}
+                      </h3>
+                    </div>
+                    <Dialog open={isCreatePptDocumentDialogOpen} onOpenChange={setIsCreatePptDocumentDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button className="bg-primary hover:bg-blue-700">
+                          <Plus className="h-4 w-4 mr-2" />
+                          Add PPT Document
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-[600px]">
+                        <DialogHeader>
+                          <DialogTitle>Add PPT Document</DialogTitle>
+                          <DialogDescription>
+                            Add a new PPT document to {selectedPptCategory.name}.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="ppt-doc-title" className="text-right">
+                              Title
+                            </Label>
+                            <Input
+                              id="ppt-doc-title"
+                              value={pptDocumentForm.title}
+                              onChange={(e) => setPptDocumentForm({ ...pptDocumentForm, title: e.target.value })}
+                              className="col-span-3"
+                              placeholder="PPT document title"
+                            />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="ppt-doc-description" className="text-right">
+                              Description
+                            </Label>
+                            <Textarea
+                              id="ppt-doc-description"
+                              value={pptDocumentForm.description}
+                              onChange={(e) => setPptDocumentForm({ ...pptDocumentForm, description: e.target.value })}
+                              className="col-span-3"
+                              placeholder="PPT document description (optional)"
+                            />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label className="text-right">Upload Type</Label>
+                            <div className="col-span-3 flex gap-4">
+                              <label className="flex items-center space-x-2">
+                                <input
+                                  type="radio"
+                                  name="ppt-upload-type"
+                                  value="upload"
+                                  checked={pptUploadType === 'upload'}
+                                  onChange={() => setPptUploadType('upload')}
+                                />
+                                <span>Upload File</span>
+                              </label>
+                              <label className="flex items-center space-x-2">
+                                <input
+                                  type="radio"
+                                  name="ppt-upload-type"
+                                  value="url"
+                                  checked={pptUploadType === 'url'}
+                                  onChange={() => setPptUploadType('url')}
+                                />
+                                <span>Embed URL</span>
+                              </label>
+                            </div>
+                          </div>
+                          {pptUploadType === 'upload' ? (
+                            <div className="grid grid-cols-4 items-center gap-4">
+                              <Label htmlFor="ppt-file-upload" className="text-right">
+                                PPT File
+                              </Label>
+                              <div className="col-span-3">
+                                <Input
+                                  id="ppt-file-upload"
+                                  type="file"
+                                  accept=".ppt,.pptx"
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) {
+                                      setPptDocumentForm({ ...pptDocumentForm, fileName: file.name });
+                                    }
+                                  }}
+                                  className="cursor-pointer"
+                                />
+                                <p className="text-xs text-gray-500 mt-1">
+                                  Upload a PPT/PPTX file from your computer
+                                </p>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="grid grid-cols-4 items-center gap-4">
+                              <Label htmlFor="ppt-embed-url" className="text-right">
+                                PPT URL
+                              </Label>
+                              <Input
+                                id="ppt-embed-url"
+                                value={pptDocumentForm.fileUrl}
+                                onChange={(e) => setPptDocumentForm({ ...pptDocumentForm, fileUrl: e.target.value })}
+                                className="col-span-3"
+                                placeholder="https://example.com/presentation.pptx"
+                              />
+                            </div>
+                          )}
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="ppt-doc-order" className="text-right">
+                              Order
+                            </Label>
+                            <Input
+                              id="ppt-doc-order"
+                              type="number"
+                              value={pptDocumentForm.orderIndex}
+                              onChange={(e) => setPptDocumentForm({ ...pptDocumentForm, orderIndex: parseInt(e.target.value) || 0 })}
+                              className="col-span-3"
+                              placeholder="0"
+                            />
+                          </div>
+                        </div>
+                        <DialogFooter>
+                          <Button 
+                            type="submit" 
+                            onClick={handleCreatePptDocument}
+                            disabled={createPptDocumentMutation.isPending}
+                          >
+                            {createPptDocumentMutation.isPending ? "Creating..." : "Add PPT Document"}
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                  
+                  {pptDocumentsLoading ? (
+                    <div className="grid gap-4">
+                      {[...Array(3)].map((_, i) => (
+                        <Card key={i} className="border border-gray-200">
+                          <CardContent className="p-6">
+                            <Skeleton className="h-6 w-48 mb-2" />
+                            <Skeleton className="h-4 w-64" />
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="grid gap-4">
+                      {pptDocuments.map((document: any) => (
+                        <Card key={document.id} className="border border-gray-200 hover:shadow-md transition-shadow">
+                          <CardContent className="p-6">
+                            <div className="flex justify-between items-start">
+                              <div className="flex-1">
+                                <div className="flex items-center space-x-2 mb-2">
+                                  <Presentation className="h-5 w-5 text-orange-600" />
+                                  <h4 className="text-lg font-medium text-gray-900">{document.title}</h4>
+                                </div>
+                                {document.description && (
+                                  <p className="text-gray-600 text-sm mb-3">{document.description}</p>
+                                )}
+                                <div className="flex items-center space-x-2">
+                                  <Badge variant={document.isActive ? "default" : "secondary"}>
+                                    {document.isActive ? "Active" : "Inactive"}
+                                  </Badge>
+                                  <span className="text-sm text-gray-500">
+                                    Order: {document.orderIndex}
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="flex space-x-2">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleEditPptDocument(document);
+                                  }}
+                                >
+                                  <Edit2 className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (confirm('Are you sure you want to delete this PPT document?')) {
+                                      deletePptDocumentMutation.mutate(document.id);
+                                    }
+                                  }}
+                                >
+                                  <Trash2 className="h-4 w-4 text-red-500" />
+                                </Button>
+                                {document.fileUrl && (
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      window.open(document.fileUrl, '_blank');
+                                    }}
+                                  >
+                                    <ExternalLink className="h-4 w-4" />
+                                  </Button>
+                                )}
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </TabsContent>
 
             <TabsContent value="multi-platform" className="p-6 mt-0">
