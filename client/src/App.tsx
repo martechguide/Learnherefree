@@ -24,7 +24,9 @@ function Router() {
         <>
           <Route path="/" component={Home} />
           <Route path="/batch/:batchId" component={BatchSubjects} />
+          <Route path="/batch/:batchId/course/:courseId" component={BatchSubjects} />
           <Route path="/batch/:batchId/subject/:subjectId" component={SubjectVideos} />
+          <Route path="/batch/:batchId/course/:courseId/subject/:subjectId" component={SubjectVideos} />
           <Route path="/video/:videoId" component={VideoPlayer} />
           <Route path="/multi-video/:videoId" component={MultiVideoViewer} />
           <Route path="/admin" component={AdminDashboard} />

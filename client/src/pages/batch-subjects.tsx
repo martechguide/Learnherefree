@@ -8,14 +8,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import SubjectCard from "@/components/subject-card";
+import CourseCard from "@/components/course-card";
 import GridViewToggle, { getGridClassName } from "@/components/grid-view-toggle";
 
 import { useViewMode } from "@/hooks/use-view-mode";
 import { GraduationCap, ArrowLeft } from "lucide-react";
-import type { Subject, Batch } from "@shared/schema";
+import type { Subject, Batch, Course } from "@shared/schema";
 
 export default function BatchSubjects() {
-  const { batchId } = useParams<{ batchId: string }>();
+  const { batchId, courseId } = useParams<{ batchId: string; courseId?: string }>();
   const { user } = useAuth();
   const { toast } = useToast();
   const [viewMode, setViewMode] = useViewMode('batch-subjects-view-mode', 'grid-medium');
@@ -25,8 +26,17 @@ export default function BatchSubjects() {
     retry: false,
   });
 
+  // Fetch courses if no courseId (showing batch level)
+  const { data: courses } = useQuery<Course[]>({
+    queryKey: [`/api/batches/${batchId}/courses`],
+    retry: false,
+    enabled: !courseId, // Only fetch when not viewing a specific course
+  });
+
   const { data: subjects, isLoading, error } = useQuery<Subject[]>({
-    queryKey: [`/api/batches/${batchId}/subjects`],
+    queryKey: courseId 
+      ? [`/api/courses/${courseId}/subjects`]
+      : [`/api/batches/${batchId}/subjects`],
     retry: false,
   });
 
@@ -126,31 +136,63 @@ export default function BatchSubjects() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-6">
-          <div className="flex justify-between items-center">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Subjects</h2>
-              <p className="text-gray-600">Choose a subject to continue learning</p>
+        {/* Show courses if no courseId (batch level) */}
+        {!courseId && courses && courses.length > 0 && (
+          <>
+            <div className="mb-6">
+              <div className="flex justify-between items-center">
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-900 mb-2">Courses</h2>
+                  <p className="text-gray-600">Choose a course to view subjects</p>
+                </div>
+                <GridViewToggle 
+                  viewMode={viewMode} 
+                  onViewModeChange={setViewMode}
+                />
+              </div>
             </div>
-            <GridViewToggle 
-              viewMode={viewMode} 
-              onViewModeChange={setViewMode}
-            />
-          </div>
-        </div>
+            <div className={getGridClassName(viewMode)}>
+              {courses.map((course) => (
+                <CourseCard key={course.id} course={course} batchId={batchId} />
+              ))}
+            </div>
+          </>
+        )}
 
-        {subjects && subjects.length > 0 ? (
-          <div className={getGridClassName(viewMode)}>
-            {subjects.map((subject) => (
-              <SubjectCard key={subject.id} subject={subject} />
-            ))}
-          </div>
-        ) : (
+        {/* Show subjects (either batch-level or course-level) */}
+        {subjects && subjects.length > 0 && (
+          <>
+            <div className="mb-6">
+              <div className="flex justify-between items-center">
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                    {courseId ? "Course Subjects" : "Direct Subjects"}
+                  </h2>
+                  <p className="text-gray-600">Choose a subject to continue learning</p>
+                </div>
+                {(!courseId || !courses || courses.length === 0) && (
+                  <GridViewToggle 
+                    viewMode={viewMode} 
+                    onViewModeChange={setViewMode}
+                  />
+                )}
+              </div>
+            </div>
+            <div className={getGridClassName(viewMode)}>
+              {subjects.map((subject) => (
+                <SubjectCard key={subject.id} subject={subject} />
+              ))}
+            </div>
+          </>
+        )}
+
+        {/* No content available message */}
+        {(!subjects || subjects.length === 0) && (!courses || courses.length === 0) && (
           <Card className="text-center py-12">
             <CardContent>
               <GraduationCap className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No subjects available</h3>
-              <p className="text-gray-600">This batch doesn't have any subjects yet.</p>
+              <h3 className="text-lg font-medium text-gray-900 mb-2">No content available</h3>
+              <p className="text-gray-600">This batch doesn't have any courses or subjects yet.</p>
             </CardContent>
           </Card>
         )}
