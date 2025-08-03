@@ -12,6 +12,7 @@ import {
   brandAdPlacements,
   brandPromotionAnalytics,
   bannerAdSettings,
+  documentFolders,
   documents,
   documentCategories,
   documentCategoryAssignments,
@@ -30,6 +31,7 @@ import {
   type BrandAdPlacement,
   type BrandPromotionAnalytics,
   type BannerAdSettings,
+  type DocumentFolder,
   type Document,
   type DocumentCategory,
   type DocumentProgress,
@@ -44,6 +46,7 @@ import {
   type InsertBrandAdPlacement,
   type InsertBrandPromotionAnalytics,
   type InsertBannerAdSettings,
+  type InsertDocumentFolder,
   type InsertDocument,
   type InsertDocumentCategory,
   type InsertDocumentProgress,
@@ -130,16 +133,25 @@ export interface IStorage {
   getBannerAdSettings(): Promise<BannerAdSettings | undefined>;
   updateBannerAdSettings(settings: Partial<InsertBannerAdSettings>): Promise<BannerAdSettings>;
 
+  // Document folder operations
+  getDocumentFolders(type?: 'pdf' | 'ppt'): Promise<DocumentFolder[]>;
+  getDocumentFolder(id: string): Promise<DocumentFolder | undefined>;
+  createDocumentFolder(folder: InsertDocumentFolder): Promise<DocumentFolder>;
+  updateDocumentFolder(id: string, folder: Partial<InsertDocumentFolder>): Promise<DocumentFolder>;
+  deleteDocumentFolder(id: string): Promise<void>;
+
   // Document operations
   getDocuments(): Promise<Document[]>;
   getDocument(id: string): Promise<Document | undefined>;
   getDocumentsByType(type: 'pdf' | 'ppt'): Promise<Document[]>;
+  getDocumentsByFolder(folderId: string): Promise<Document[]>;
   createDocument(document: InsertDocument): Promise<Document>;
   updateDocument(id: string, document: Partial<InsertDocument>): Promise<Document>;
   deleteDocument(id: string): Promise<void>;
 
   // Document category operations
   getDocumentCategories(): Promise<DocumentCategory[]>;
+  getDocumentCategoriesByFolder(folderId: string): Promise<DocumentCategory[]>;
   createDocumentCategory(category: InsertDocumentCategory): Promise<DocumentCategory>;
   getDocumentsByCategory(categoryId: string): Promise<Document[]>;
 
@@ -584,6 +596,45 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
+  // Document folder operations
+  async getDocumentFolders(type?: 'pdf' | 'ppt'): Promise<DocumentFolder[]> {
+    if (type) {
+      return await db
+        .select()
+        .from(documentFolders)
+        .where(and(eq(documentFolders.type, type), eq(documentFolders.isActive, true)))
+        .orderBy(asc(documentFolders.orderIndex), asc(documentFolders.createdAt));
+    }
+    return await db
+      .select()
+      .from(documentFolders)
+      .where(eq(documentFolders.isActive, true))
+      .orderBy(asc(documentFolders.orderIndex), asc(documentFolders.createdAt));
+  }
+
+  async getDocumentFolder(id: string): Promise<DocumentFolder | undefined> {
+    const [folder] = await db.select().from(documentFolders).where(eq(documentFolders.id, id));
+    return folder;
+  }
+
+  async createDocumentFolder(folderData: InsertDocumentFolder): Promise<DocumentFolder> {
+    const [folder] = await db.insert(documentFolders).values(folderData).returning();
+    return folder;
+  }
+
+  async updateDocumentFolder(id: string, folderData: Partial<InsertDocumentFolder>): Promise<DocumentFolder> {
+    const [folder] = await db
+      .update(documentFolders)
+      .set({ ...folderData, updatedAt: new Date() })
+      .where(eq(documentFolders.id, id))
+      .returning();
+    return folder;
+  }
+
+  async deleteDocumentFolder(id: string): Promise<void> {
+    await db.delete(documentFolders).where(eq(documentFolders.id, id));
+  }
+
   // Document operations
   async getDocuments(): Promise<Document[]> {
     return await db.select().from(documents).where(eq(documents.isActive, true)).orderBy(desc(documents.createdAt));
@@ -595,7 +646,15 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getDocumentsByType(type: 'pdf' | 'ppt'): Promise<Document[]> {
-    return await db.select().from(documents).where(and(eq(documents.type, type), eq(documents.isActive, true))).orderBy(desc(documents.createdAt));
+    return await db.select().from(documents).where(and(eq(documents.type, type), eq(documents.isActive, true))).orderBy(asc(documents.orderIndex), desc(documents.createdAt));
+  }
+
+  async getDocumentsByFolder(folderId: string): Promise<Document[]> {
+    return await db
+      .select()
+      .from(documents)
+      .where(and(eq(documents.folderId, folderId), eq(documents.isActive, true)))
+      .orderBy(asc(documents.orderIndex), desc(documents.createdAt));
   }
 
   async createDocument(documentData: InsertDocument): Promise<Document> {
@@ -620,7 +679,16 @@ export class DatabaseStorage implements IStorage {
 
   // Document category operations
   async getDocumentCategories(): Promise<DocumentCategory[]> {
-    return await db.select().from(documentCategories).where(eq(documentCategories.isActive, true));
+    return await db.select().from(documentCategories).where(eq(documentCategories.isActive, true))
+      .orderBy(asc(documentCategories.orderIndex), desc(documentCategories.createdAt));
+  }
+
+  async getDocumentCategoriesByFolder(folderId: string): Promise<DocumentCategory[]> {
+    return await db
+      .select()
+      .from(documentCategories)
+      .where(and(eq(documentCategories.folderId, folderId), eq(documentCategories.isActive, true)))
+      .orderBy(asc(documentCategories.orderIndex), desc(documentCategories.createdAt));
   }
 
   async createDocumentCategory(categoryData: InsertDocumentCategory): Promise<DocumentCategory> {

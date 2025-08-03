@@ -21,28 +21,22 @@ export function EnhancedHeader() {
 
   const navigationItems = [
     {
-      label: "Home",
-      href: "/",
-      icon: Home,
-      description: "Dashboard"
-    },
-    {
       label: "Watch Here",
-      href: "/videos",
+      href: "/",
       icon: Video,
       description: "Video Lessons",
       highlight: true
     },
     {
       label: "Read Here", 
-      href: "/documents/pdf",
-      icon: BookOpen,
+      href: "/pdfs",
+      icon: FileText,
       description: "PDF Documents",
       highlight: true
     },
     {
       label: "Presentations",
-      href: "/documents/ppt", 
+      href: "/presentations", 
       icon: Presentation,
       description: "PPT Slides",
       highlight: true
@@ -66,7 +60,7 @@ export function EnhancedHeader() {
                 <FileText className="w-4 h-4 text-white" />
               </div>
               <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                EduPortal
+                Learn Here Free
               </span>
             </div>
           </Link>

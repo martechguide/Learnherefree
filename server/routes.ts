@@ -15,6 +15,7 @@ import {
   insertBrandAdPlacementSchema,
   insertBrandPromotionAnalyticsSchema,
   insertBannerAdSettingsSchema,
+  insertDocumentFolderSchema,
   insertDocumentSchema,
   insertDocumentCategorySchema,
   insertDocumentProgressSchema
@@ -777,6 +778,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Document Routes
+  // Document folder routes
+  app.get("/api/document-folders", async (req: any, res) => {
+    try {
+      const type = req.query.type as 'pdf' | 'ppt' | undefined;
+      const folders = await storage.getDocumentFolders(type);
+      res.json(folders);
+    } catch (error) {
+      console.error("Error fetching document folders:", error);
+      res.status(500).json({ message: "Failed to fetch document folders" });
+    }
+  });
+
+  app.get("/api/document-folders/:id", async (req: any, res) => {
+    try {
+      const folder = await storage.getDocumentFolder(req.params.id);
+      if (!folder) {
+        return res.status(404).json({ message: "Document folder not found" });
+      }
+      res.json(folder);
+    } catch (error) {
+      console.error("Error fetching document folder:", error);
+      res.status(500).json({ message: "Failed to fetch document folder" });
+    }
+  });
+
+  app.get("/api/document-folders/:id/documents", async (req: any, res) => {
+    try {
+      const documents = await storage.getDocumentsByFolder(req.params.id);
+      res.json(documents);
+    } catch (error) {
+      console.error("Error fetching documents by folder:", error);
+      res.status(500).json({ message: "Failed to fetch documents" });
+    }
+  });
+
+  app.get("/api/document-folders/:id/categories", async (req: any, res) => {
+    try {
+      const categories = await storage.getDocumentCategoriesByFolder(req.params.id);
+      res.json(categories);
+    } catch (error) {
+      console.error("Error fetching document categories by folder:", error);
+      res.status(500).json({ message: "Failed to fetch document categories" });
+    }
+  });
+
   // Get all documents
   app.get("/api/documents", isAuthenticated, async (req: any, res) => {
     try {

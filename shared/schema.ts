@@ -289,9 +289,24 @@ export const bannerAdSettings = pgTable("banner_ad_settings", {
   updatedAt: timestamp("updated_at").default(sql`now()`),
 });
 
+// Document folders (like batches for videos)
+export const documentFolders = pgTable("document_folders", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  type: varchar("type").notNull(), // 'pdf' or 'ppt'
+  thumbnailUrl: varchar("thumbnail_url"),
+  color: varchar("color").default("#3B82F6"),
+  isActive: boolean("is_active").default(true),
+  orderIndex: integer("order_index").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Documents table for PDF and PPT management
 export const documents = pgTable("documents", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  folderId: varchar("folder_id").references(() => documentFolders.id, { onDelete: "cascade" }),
   title: varchar("title").notNull(),
   description: text("description"),
   type: varchar("type").notNull(), // 'pdf' or 'ppt'
@@ -301,20 +316,25 @@ export const documents = pgTable("documents", {
   thumbnailUrl: varchar("thumbnail_url"),
   pageCount: integer("page_count"),
   fileSize: integer("file_size"),
+  orderIndex: integer("order_index").default(0),
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Document categories for organization
+// Document categories for organization (like subjects within folders)
 export const documentCategories = pgTable("document_categories", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  folderId: varchar("folder_id").references(() => documentFolders.id, { onDelete: "cascade" }),
   name: varchar("name").notNull(),
   description: text("description"),
+  type: varchar("type").notNull(), // 'pdf' or 'ppt'
   icon: varchar("icon"),
   color: varchar("color"),
+  orderIndex: integer("order_index").default(0),
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 // Document-Category relationship table
@@ -414,9 +434,16 @@ export const insertDocumentSchema = createInsertSchema(documents).omit({
   updatedAt: true,
 });
 
+export const insertDocumentFolderSchema = createInsertSchema(documentFolders).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertDocumentCategorySchema = createInsertSchema(documentCategories).omit({
   id: true,
   createdAt: true,
+  updatedAt: true,
 });
 
 export const insertDocumentProgressSchema = createInsertSchema(documentProgress).omit({
@@ -426,12 +453,25 @@ export const insertDocumentProgressSchema = createInsertSchema(documentProgress)
 });
 
 // Document relations
-export const documentsRelations = relations(documents, ({ many }) => ({
+export const documentFoldersRelations = relations(documentFolders, ({ many }) => ({
+  documents: many(documents),
+  categories: many(documentCategories),
+}));
+
+export const documentsRelations = relations(documents, ({ one, many }) => ({
+  folder: one(documentFolders, {
+    fields: [documents.folderId],
+    references: [documentFolders.id],
+  }),
   categoryAssignments: many(documentCategoryAssignments),
   progress: many(documentProgress),
 }));
 
-export const documentCategoriesRelations = relations(documentCategories, ({ many }) => ({
+export const documentCategoriesRelations = relations(documentCategories, ({ one, many }) => ({
+  folder: one(documentFolders, {
+    fields: [documentCategories.folderId],
+    references: [documentFolders.id],
+  }),
   assignments: many(documentCategoryAssignments),
 }));
 
@@ -472,6 +512,7 @@ export type BrandPromotion = typeof brandPromotions.$inferSelect;
 export type BrandAdPlacement = typeof brandAdPlacements.$inferSelect;
 export type BrandPromotionAnalytics = typeof brandPromotionAnalytics.$inferSelect;
 export type BannerAdSettings = typeof bannerAdSettings.$inferSelect;
+export type DocumentFolder = typeof documentFolders.$inferSelect;
 export type Document = typeof documents.$inferSelect;
 export type DocumentCategory = typeof documentCategories.$inferSelect;
 export type DocumentProgress = typeof documentProgress.$inferSelect;
@@ -488,6 +529,7 @@ export type InsertBrandAdPlacement = z.infer<typeof insertBrandAdPlacementSchema
 export type InsertBrandPromotionAnalytics = z.infer<typeof insertBrandPromotionAnalyticsSchema>;
 export type InsertAdSettings = z.infer<typeof insertAdSettingsSchema>;
 export type InsertBannerAdSettings = z.infer<typeof insertBannerAdSettingsSchema>;
+export type InsertDocumentFolder = z.infer<typeof insertDocumentFolderSchema>;
 export type InsertDocument = z.infer<typeof insertDocumentSchema>;
 export type InsertDocumentCategory = z.infer<typeof insertDocumentCategorySchema>;
 export type InsertDocumentProgress = z.infer<typeof insertDocumentProgressSchema>;
