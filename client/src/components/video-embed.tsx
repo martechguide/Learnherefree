@@ -4,14 +4,12 @@ import { Button } from "@/components/ui/button";
 import { ExternalLink, AlertCircle } from "lucide-react";
 import VideoProtectionSystem from "./video-protection-system";
 import VideoSeekControls, { useVideoSeekControls } from "./video-seek-controls";
-import PauseOverlayAd from "./ads/pause-overlay-ad";
-import { AdConfig } from "./ads/ad-manager";
+// Ads system completely removed
 
 interface VideoEmbedProps {
   videoId: string;
   title: string;
   onProgress?: (watchTime: number, completed?: boolean) => void;
-  adConfigs?: AdConfig[];
 }
 
 // Extract YouTube video ID from various URL formats
@@ -36,12 +34,12 @@ function extractVideoId(url: string): string {
   return url; // Return original if no match
 }
 
-export default function VideoEmbed({ videoId: rawVideoId, title, onProgress, adConfigs = [] }: VideoEmbedProps) {
+export default function VideoEmbed({ videoId: rawVideoId, title, onProgress }: VideoEmbedProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const [showControls, setShowControls] = useState(false);
-  const [videoPaused, setVideoPaused] = useState(false);
+  // Ads system removed
   const progressRef = useRef<number>(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);

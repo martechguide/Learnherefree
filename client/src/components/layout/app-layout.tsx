@@ -1,6 +1,4 @@
 import React from 'react';
-import { HeaderAds, SidebarAds, FooterAds } from '@/components/ads/ad-placements';
-import { useAdSystem } from '@/hooks/use-ad-system';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -8,33 +6,21 @@ interface AppLayoutProps {
 }
 
 export default function AppLayout({ children, showSidebar = true }: AppLayoutProps) {
-  const { configs } = useAdSystem();
-
   return (
     <div className="min-h-screen bg-background">
-      {/* Header Ads */}
-      <div className="border-b border-border">
-        <HeaderAds adConfigs={configs} />
-      </div>
-
       <div className="flex">
         {/* Main Content */}
         <main className={`flex-1 ${showSidebar ? 'pr-4' : ''}`}>
           {children}
         </main>
 
-        {/* Sidebar with Ads */}
+        {/* Sidebar - Clean layout without ads */}
         {showSidebar && (
           <aside className="w-80 flex-shrink-0 p-4 border-l border-border">
-            <SidebarAds adConfigs={configs} />
+            {/* Clean sidebar content */}
           </aside>
         )}
       </div>
-
-      {/* Footer Ads */}
-      <footer className="border-t border-border mt-8">
-        <FooterAds adConfigs={configs} />
-      </footer>
     </div>
   );
 }

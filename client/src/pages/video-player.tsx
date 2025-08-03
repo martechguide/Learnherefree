@@ -10,12 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import SecureVideoEmbed from "@/components/secure-video-embed";
-import { BetweenVideosAds, NativeAds } from "@/components/ads/ad-placements";
-
-import { useAdSystem } from "@/hooks/use-ad-system";
-import VideoAds from "@/components/ads/video-ads";
-import BetweenVideosAd from "@/components/ads/between-videos-ad";
-import PromotionalVideoAd from "@/components/ads/promotional-video-ad";
+// Ads system completely removed
 import { ArrowLeft, ChevronLeft, ChevronRight, Expand, Play, Pause } from "lucide-react";
 import type { Video, Subject, UserProgress } from "@shared/schema";
 
@@ -24,13 +19,7 @@ export default function VideoPlayer() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [showPreRollAd, setShowPreRollAd] = useState(true);
-  const [showBetweenAd, setShowBetweenAd] = useState(false);
-  const [showPromotionalVideoAd, setShowPromotionalVideoAd] = useState(true);
-  const [videoStarted, setVideoStarted] = useState(false);
-  
-  // Ad system integration
-  const { configs: adConfigs } = useAdSystem();
+  // Ads system completely removed
 
   const { data: video, isLoading: videoLoading } = useQuery<Video>({
     queryKey: [`/api/videos/${videoId}`],
