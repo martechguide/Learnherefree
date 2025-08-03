@@ -109,9 +109,6 @@ export function EnhancedHeader() {
               <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
                 {user?.firstName} {user?.lastName}
               </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                {user?.email}
-              </p>
             </div>
           </div>
 
