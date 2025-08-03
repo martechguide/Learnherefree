@@ -179,10 +179,13 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
   const createSubjectMutation = useMutation({
     mutationFn: async (documentData: any) => {
       return apiRequest("POST", "/api/admin/documents", {
-        ...documentData, 
+        title: documentData.name,
+        description: documentData.description,
         folderId: selectedBatch!.id,
-        categoryId: selectedCourse?.id,
-        type: contentType
+        type: contentType,
+        fileUrl: documentData.fileUrl || "https://example.com/sample.pdf",
+        orderIndex: documentData.orderIndex || 0,
+        isActive: documentData.isActive !== false
       });
     },
     onSuccess: () => {
@@ -208,10 +211,13 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
   const createContentMutation = useMutation({
     mutationFn: async (contentData: any) => {
       return apiRequest("POST", "/api/admin/documents", {
-        ...contentData, 
+        title: contentData.title,
+        description: contentData.description,
         folderId: selectedBatch!.id,
-        categoryId: selectedCourse?.id || null,
-        type: contentType
+        type: contentType,
+        fileUrl: contentData.fileUrl || "https://example.com/sample.pdf",
+        orderIndex: contentData.orderIndex || 0,
+        isActive: contentData.isActive !== false
       });
     },
     onSuccess: () => {
