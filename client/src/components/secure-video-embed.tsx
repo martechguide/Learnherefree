@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { AlertCircle, Shield } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { AlertCircle, Shield, ChevronUp, ChevronDown } from "lucide-react";
 import YouTubeProtectionOverlay from "./youtube-protection-overlay";
 import VideoProtectionSystem from "./video-protection-system";
-// VideoSeekControls removed to prevent white screen issue
+import VideoSeekControls, { useVideoSeekControls } from "./video-seek-controls";
 import PauseOverlayAd from "./ads/pause-overlay-ad";
 import { AdConfig } from "./ads/ad-manager";
 
@@ -48,7 +49,8 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Video seeking controls removed to prevent white screen issue
+  // Video seeking controls
+  const seekControls = useVideoSeekControls(iframeRef);
 
   const videoId = extractVideoId(rawVideoId);
 
@@ -252,9 +254,40 @@ export default function SecureVideoEmbed({ videoId: rawVideoId, title, onProgres
           <div className="absolute top-0 right-0 w-20 h-10 sm:w-24 sm:h-12 md:w-32 md:h-16 bg-black z-20 pointer-events-none" />
           <div className="absolute bottom-1 left-1 w-24 h-8 sm:bottom-2 sm:left-2 sm:w-28 md:w-36 sm:h-10 md:h-12 bg-black rounded z-20 pointer-events-none" />
 
-          {/* Custom control buttons removed to prevent video white screen issue */}
+          {/* Arrow button to toggle controls */}
+          {!isLoading && !error && (
+            <div className="absolute bottom-2 right-2 z-[1001]">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setControlsManuallyOpened(!controlsManuallyOpened);
+                  setShowControls(!showControls);
+                }}
+                className="bg-black/60 hover:bg-black/80 text-white p-1 h-8 w-8 rounded-full"
+                title={showControls ? "Hide Controls" : "Show Controls"}
+              >
+                {showControls ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+              </Button>
+            </div>
+          )}
 
-          {/* Custom video controls removed to prevent white screen issue - use native YouTube controls */}
+          {/* Video seeking controls - appears when arrow button clicked or on hover */}
+          {showControls && !isLoading && !error && (
+            <div className="absolute bottom-0 left-0 right-0 z-[1000]">
+              <VideoSeekControls
+                isPlaying={seekControls.isPlaying}
+                currentTime={seekControls.currentTime}
+                duration={seekControls.duration}
+                onSeek={seekControls.handleSeek}
+                onPlayPause={seekControls.handlePlayPause}
+                onSkipBackward={seekControls.handleSkipBackward}
+                onSkipForward={seekControls.handleSkipForward}
+                onQualityChange={seekControls.handleQualityChange}
+                className="animate-in slide-in-from-bottom-2 duration-300 rounded-none"
+              />
+            </div>
+          )}
 
           {/* Pause Overlay Ad */}
           <PauseOverlayAd
