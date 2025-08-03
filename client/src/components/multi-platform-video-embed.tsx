@@ -227,9 +227,9 @@ const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: stri
             title="Facebook branding blocked"
           />
 
-          {/* Bottom-right corner Facebook logo blocker */}
+          {/* Bottom-right corner Facebook logo blocker - 2cm smaller */}
           <div 
-            className="absolute bottom-0 right-0 w-20 h-12 sm:w-24 sm:h-14 md:w-28 md:h-16 bg-transparent hover:bg-black hover:bg-opacity-80 z-[999] pointer-events-auto cursor-pointer transition-all duration-300"
+            className="absolute bottom-0 right-0 w-12 h-12 sm:w-16 sm:h-14 md:w-20 md:h-16 bg-transparent hover:bg-black hover:bg-opacity-80 z-[999] pointer-events-auto cursor-pointer transition-all duration-300"
             onClick={(e) => { 
               e.preventDefault(); 
               e.stopPropagation(); 
@@ -289,9 +289,9 @@ const UniversalVideoProtection = ({ platform }: { platform: VideoPlatform }) => 
         title={`${platform} branding blocked`}
       />
 
-      {/* Bottom-right corner platform logo blocker */}
+      {/* Bottom-right corner platform logo blocker - 2cm smaller than YouTube */}
       <div 
-        className="absolute bottom-0 right-0 w-20 h-12 sm:w-24 sm:h-14 md:w-28 md:h-16 bg-transparent hover:bg-black hover:bg-opacity-80 z-[999] pointer-events-auto cursor-pointer transition-all duration-300"
+        className="absolute bottom-0 right-0 w-12 h-12 sm:w-16 sm:h-14 md:w-20 md:h-16 bg-transparent hover:bg-black hover:bg-opacity-80 z-[999] pointer-events-auto cursor-pointer transition-all duration-300"
         onClick={(e) => { 
           e.preventDefault(); 
           e.stopPropagation(); 
