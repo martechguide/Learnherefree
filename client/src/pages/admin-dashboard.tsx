@@ -23,11 +23,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft, Settings as SettingsIcon } from "lucide-react";
+import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft, Settings as SettingsIcon, FileText } from "lucide-react";
 import AdminAds from "./admin/ads";
 import BrandPromotions from "./admin/brand-promotions";
 import BannerAdsControl from "@/components/admin/banner-ads-control";
-import type { Batch, Course, Subject, Video as VideoType, AdSettings, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
+import type { Batch, Course, Subject, Video as VideoType, Pdf, AdSettings, InsertBatch, InsertCourse, InsertSubject, InsertVideo, InsertPdf, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 
 export default function AdminDashboard() {
@@ -46,6 +46,9 @@ export default function AdminDashboard() {
   const [isCreateSubjectDialogOpen, setIsCreateSubjectDialogOpen] = useState(false);
   const [isCreateVideoDialogOpen, setIsCreateVideoDialogOpen] = useState(false);
   const [isCreatePlatformVideoDialogOpen, setIsCreatePlatformVideoDialogOpen] = useState(false);
+  const [isCreatePdfDialogOpen, setIsCreatePdfDialogOpen] = useState(false);
+  const [isEditPdfDialogOpen, setIsEditPdfDialogOpen] = useState(false);
+  const [editingPdf, setEditingPdf] = useState<Pdf | null>(null);
   
   // Form states
   const [editingBatch, setEditingBatch] = useState<Batch | null>(null);
@@ -92,6 +95,15 @@ export default function AdminDashboard() {
     orderIndex: 0
   });
 
+  const [pdfForm, setPdfForm] = useState({
+    title: "",
+    description: "",
+    pdfUrl: "",
+    thumbnailUrl: "",
+    fileSize: 0,
+    orderIndex: 0
+  });
+
   // Queries
   const { data: batches = [], isLoading: batchesLoading } = useQuery<Batch[]>({
     queryKey: ["/api/batches"],
@@ -109,6 +121,11 @@ export default function AdminDashboard() {
 
   const { data: videos = [], isLoading: videosLoading } = useQuery<VideoType[]>({
     queryKey: ["/api/subjects", selectedSubject?.id, "videos"],
+    enabled: !!selectedSubject?.id,
+  });
+
+  const { data: pdfs = [], isLoading: pdfsLoading } = useQuery<Pdf[]>({
+    queryKey: ["/api/subjects", selectedSubject?.id, "pdfs"],
     enabled: !!selectedSubject?.id,
   });
 
@@ -559,6 +576,105 @@ export default function AdminDashboard() {
     },
   });
 
+  // PDF mutations
+  const createPdfMutation = useMutation({
+    mutationFn: async (pdfData: InsertPdf) => {
+      await apiRequest("POST", `/api/subjects/${selectedSubject?.id}/pdfs`, pdfData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/subjects", selectedSubject?.id, "pdfs"] });
+      setIsCreatePdfDialogOpen(false);
+      setPdfForm({ title: "", description: "", pdfUrl: "", thumbnailUrl: "", fileSize: 0, orderIndex: 0 });
+      toast({
+        title: "Success",
+        description: "PDF created successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to create PDF",
+          variant: "destructive",
+        });
+      }
+    },
+  });
+
+  const updatePdfMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: Partial<InsertPdf> }) => {
+      await apiRequest("PATCH", `/api/pdfs/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/subjects", selectedSubject?.id, "pdfs"] });
+      setIsEditPdfDialogOpen(false);
+      setEditingPdf(null);
+      setPdfForm({ title: "", description: "", pdfUrl: "", thumbnailUrl: "", fileSize: 0, orderIndex: 0 });
+      toast({
+        title: "Success",
+        description: "PDF updated successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to update PDF",
+          variant: "destructive",
+        });
+      }
+    },
+  });
+
+  const deletePdfMutation = useMutation({
+    mutationFn: async (pdfId: string) => {
+      await apiRequest("DELETE", `/api/pdfs/${pdfId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/subjects", selectedSubject?.id, "pdfs"] });
+      toast({
+        title: "Success",
+        description: "PDF deleted successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to delete PDF",
+          variant: "destructive",
+        });
+      }
+    },
+  });
+
   // Ad settings mutation
   const updateAdSettingsMutation = useMutation({
     mutationFn: async (settings: Partial<AdSettings>) => {
@@ -727,6 +843,73 @@ export default function AdminDashboard() {
   const handleDeleteVideo = (videoId: string) => {
     if (confirm("Are you sure you want to delete this video?")) {
       deleteVideoMutation.mutate(videoId);
+    }
+  };
+
+  // PDF handler functions
+  const handleCreatePdf = () => {
+    if (!pdfForm.title.trim() || !pdfForm.pdfUrl.trim()) {
+      toast({
+        title: "Error",
+        description: "Please enter PDF title and PDF URL",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    createPdfMutation.mutate({
+      title: pdfForm.title,
+      description: pdfForm.description || null,
+      pdfUrl: pdfForm.pdfUrl,
+      thumbnailUrl: pdfForm.thumbnailUrl || null,
+      fileSize: pdfForm.fileSize || null,
+      subjectId: selectedSubject?.id || null,
+      courseId: selectedCourse?.id || null,
+      batchId: selectedBatch!.id,
+      orderIndex: pdfForm.orderIndex,
+      isActive: true,
+    });
+  };
+
+  const handleEditPdf = (pdf: Pdf) => {
+    setEditingPdf(pdf);
+    setPdfForm({
+      title: pdf.title,
+      description: pdf.description || "",
+      pdfUrl: pdf.pdfUrl,
+      thumbnailUrl: pdf.thumbnailUrl || "",
+      fileSize: pdf.fileSize || 0,
+      orderIndex: pdf.orderIndex || 0,
+    });
+    setIsEditPdfDialogOpen(true);
+  };
+
+  const handleUpdatePdf = () => {
+    if (!editingPdf || !pdfForm.title.trim() || !pdfForm.pdfUrl.trim()) {
+      toast({
+        title: "Error",
+        description: "Please enter PDF title and PDF URL",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    updatePdfMutation.mutate({
+      id: editingPdf.id,
+      data: {
+        title: pdfForm.title,
+        description: pdfForm.description || null,
+        pdfUrl: pdfForm.pdfUrl,
+        thumbnailUrl: pdfForm.thumbnailUrl || null,
+        fileSize: pdfForm.fileSize || null,
+        orderIndex: pdfForm.orderIndex,
+      },
+    });
+  };
+
+  const handleDeletePdf = (pdfId: string) => {
+    if (confirm("Are you sure you want to delete this PDF?")) {
+      deletePdfMutation.mutate(pdfId);
     }
   };
 
@@ -1940,10 +2123,449 @@ export default function AdminDashboard() {
                       )}
                     </div>
                   )}
+
+                  {/* PDF Content Section */}
+                  <div className="mt-8">
+                    <div className="flex justify-between items-center mb-6">
+                      <div>
+                        <h3 className="text-lg font-semibold text-gray-900">
+                          PDFs in {selectedSubject.name}
+                        </h3>
+                      </div>
+                      <Dialog open={isCreatePdfDialogOpen} onOpenChange={setIsCreatePdfDialogOpen}>
+                        <DialogTrigger asChild>
+                          <Button className="bg-primary hover:bg-blue-700">
+                            <Plus className="h-4 w-4 mr-2" />
+                            Add PDF
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-[425px]">
+                          <DialogHeader>
+                            <DialogTitle>Add New PDF</DialogTitle>
+                            <DialogDescription>
+                              Add a new PDF document to {selectedSubject.name}.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <div className="grid gap-4 py-4">
+                            <div className="grid grid-cols-4 items-center gap-4">
+                              <Label htmlFor="pdf-title" className="text-right">
+                                Title
+                              </Label>
+                              <Input
+                                id="pdf-title"
+                                value={pdfForm.title}
+                                onChange={(e) => setPdfForm({ ...pdfForm, title: e.target.value })}
+                                className="col-span-3"
+                                placeholder="e.g., Study Notes - Chapter 1"
+                              />
+                            </div>
+                            <div className="grid grid-cols-4 items-center gap-4">
+                              <Label htmlFor="pdf-description" className="text-right">
+                                Description
+                              </Label>
+                              <Textarea
+                                id="pdf-description"
+                                value={pdfForm.description}
+                                onChange={(e) => setPdfForm({ ...pdfForm, description: e.target.value })}
+                                className="col-span-3"
+                                placeholder="Brief description of the PDF..."
+                              />
+                            </div>
+                            <div className="grid grid-cols-4 items-center gap-4">
+                              <Label htmlFor="pdf-url" className="text-right">
+                                PDF URL
+                              </Label>
+                              <Input
+                                id="pdf-url"
+                                value={pdfForm.pdfUrl}
+                                onChange={(e) => setPdfForm({ ...pdfForm, pdfUrl: e.target.value })}
+                                className="col-span-3"
+                                placeholder="https://example.com/document.pdf"
+                              />
+                            </div>
+                            <div className="grid grid-cols-4 items-center gap-4">
+                              <Label htmlFor="pdf-thumbnail" className="text-right">
+                                Thumbnail
+                              </Label>
+                              <Input
+                                id="pdf-thumbnail"
+                                value={pdfForm.thumbnailUrl}
+                                onChange={(e) => setPdfForm({ ...pdfForm, thumbnailUrl: e.target.value })}
+                                className="col-span-3"
+                                placeholder="https://example.com/thumbnail.jpg"
+                              />
+                            </div>
+                            <div className="grid grid-cols-4 items-center gap-4">
+                              <Label htmlFor="pdf-filesize" className="text-right">
+                                File Size (MB)
+                              </Label>
+                              <Input
+                                id="pdf-filesize"
+                                type="number"
+                                value={pdfForm.fileSize}
+                                onChange={(e) => setPdfForm({ ...pdfForm, fileSize: parseFloat(e.target.value) || 0 })}
+                                className="col-span-3"
+                                placeholder="e.g., 2.5"
+                              />
+                            </div>
+                            <div className="grid grid-cols-4 items-center gap-4">
+                              <Label htmlFor="pdf-order" className="text-right">
+                                Order
+                              </Label>
+                              <Input
+                                id="pdf-order"
+                                type="number"
+                                value={pdfForm.orderIndex}
+                                onChange={(e) => setPdfForm({ ...pdfForm, orderIndex: parseInt(e.target.value) || 0 })}
+                                className="col-span-3"
+                                placeholder="e.g., 1"
+                              />
+                            </div>
+                          </div>
+                          <DialogFooter>
+                            <Button onClick={handleCreatePdf} disabled={createPdfMutation.isPending}>
+                              {createPdfMutation.isPending ? "Adding..." : "Add PDF"}
+                            </Button>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
+                    </div>
+
+                    {pdfsLoading ? (
+                      <div className="space-y-4">
+                        {[...Array(3)].map((_, i) => (
+                          <Card key={i} className="border border-gray-200">
+                            <CardContent className="p-6">
+                              <div className="animate-pulse">
+                                <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
+                                <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {pdfs.map((pdf: Pdf) => (
+                          <Card key={pdf.id} className="border border-gray-200 hover:shadow-md transition-shadow">
+                            <CardContent className="p-6">
+                              <div className="flex justify-between items-start">
+                                <div className="flex-1">
+                                  <div className="flex items-center space-x-2 mb-2">
+                                    <FileText className="h-5 w-5 text-blue-600" />
+                                    <h4 className="text-lg font-medium text-gray-900">{pdf.title}</h4>
+                                  </div>
+                                  {pdf.description && (
+                                    <p className="text-gray-600 text-sm mb-3">{pdf.description}</p>
+                                  )}
+                                  <div className="flex items-center space-x-4 text-sm text-gray-500">
+                                    <span>Order: {pdf.orderIndex}</span>
+                                    {pdf.fileSize && <span>Size: {pdf.fileSize} MB</span>}
+                                    <a 
+                                      href={pdf.pdfUrl} 
+                                      target="_blank" 
+                                      rel="noopener noreferrer"
+                                      className="text-blue-600 hover:text-blue-700 underline"
+                                    >
+                                      View PDF
+                                    </a>
+                                  </div>
+                                </div>
+                                <div className="flex space-x-2">
+                                  <Button 
+                                    variant="ghost" 
+                                    size="sm"
+                                    onClick={() => {
+                                      handleEditPdf(pdf);
+                                    }}
+                                  >
+                                    <Edit2 className="h-4 w-4 mr-1" />
+                                    Edit
+                                  </Button>
+                                  <Button 
+                                    variant="ghost" 
+                                    size="sm" 
+                                    className="text-red-600 hover:text-red-700"
+                                    onClick={() => {
+                                      handleDeletePdf(pdf.id);
+                                    }}
+                                  >
+                                    <Trash2 className="h-4 w-4 mr-1" />
+                                    Delete
+                                  </Button>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                        {pdfs.length === 0 && (
+                          <div className="text-center py-12">
+                            <FileText className="h-12 w-12 text-gray-300 mx-auto mb-4" />
+                            <p className="text-gray-600">No PDFs added yet. Add your first PDF document to get started.</p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
 
-              {/* Edit Batch Dialog */}
+            </TabsContent>
+
+            <TabsContent value="ads" className="p-6 mt-0">
+              <AdminAds />
+            </TabsContent>
+
+            <TabsContent value="brand-promotions" className="p-6 mt-0">
+              <BrandPromotions />
+            </TabsContent>
+
+            <TabsContent value="banner-ads" className="p-6 mt-0">
+              <BannerAdsControl />
+            </TabsContent>
+
+            <TabsContent value="multi-platform" className="p-6 mt-0">
+              <div className="space-y-6">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-900">Multi-Platform Video Management</h3>
+                    <p className="text-sm text-gray-600">Manage videos from Vimeo, Facebook, Dailymotion, Twitch, and other platforms</p>
+                  </div>
+                  <Button onClick={() => setIsCreatePlatformVideoDialogOpen(true)}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Platform Video
+                  </Button>
+                </div>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Video className="h-5 w-5" />
+                      Platform Video Support
+                    </CardTitle>
+                    <CardDescription>
+                      Supported video platforms and their embed capabilities
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid gap-4">
+                      <div className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-blue-100 rounded flex items-center justify-center">
+                            <span className="text-blue-600 font-bold">V</span>
+                          </div>
+                          <span className="font-medium">Vimeo</span>
+                        </div>
+                        <Badge variant="outline" className="text-green-600 border-green-200">✓ Supported</Badge>
+                      </div>
+                      
+                      <div className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-blue-100 rounded flex items-center justify-center">
+                            <span className="text-blue-600 font-bold">F</span>
+                          </div>
+                          <span className="font-medium">Facebook</span>
+                        </div>
+                        <Badge variant="outline" className="text-green-600 border-green-200">✓ Supported</Badge>
+                      </div>
+                      
+                      <div className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-orange-100 rounded flex items-center justify-center">
+                            <span className="text-orange-600 font-bold">D</span>
+                          </div>
+                          <span className="font-medium">Dailymotion</span>
+                        </div>
+                        <Badge variant="outline" className="text-green-600 border-green-200">✓ Supported</Badge>
+                      </div>
+                      
+                      <div className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-purple-100 rounded flex items-center justify-center">
+                            <span className="text-purple-600 font-bold">T</span>
+                          </div>
+                          <span className="font-medium">Twitch</span>
+                        </div>
+                        <Badge variant="outline" className="text-green-600 border-green-200">✓ Supported</Badge>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Platform Videos List */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Video className="h-5 w-5" />
+                      Existing Platform Videos ({platformVideos.length})
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {platformVideosLoading ? (
+                      <div className="space-y-4">
+                        {[1, 2, 3].map((i) => (
+                          <Skeleton key={i} className="h-16 w-full" />
+                        ))}
+                      </div>
+                    ) : platformVideos.length === 0 ? (
+                      <div className="text-center py-8 text-gray-500">
+                        <Video className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                        <p>No platform videos added yet</p>
+                        <p className="text-sm">Click "Add Platform Video" to get started</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {platformVideos.map((video) => (
+                          <div key={video.id} className="flex items-center justify-between p-4 border rounded-lg">
+                            <div className="flex items-center gap-4">
+                              <div className="w-12 h-12 bg-gray-100 rounded flex items-center justify-center">
+                                <span className="text-gray-600 font-bold">
+                                  {video.platform === 'vimeo' ? 'V' : 
+                                   video.platform === 'facebook' ? 'F' : 
+                                   video.platform === 'dailymotion' ? 'D' : 
+                                   video.platform === 'twitch' ? 'T' : '?'}
+                                </span>
+                              </div>
+                              <div>
+                                <h4 className="font-medium">{video.title}</h4>
+                                <p className="text-sm text-gray-600 capitalize">
+                                  {video.platform} • {video.isActive ? 'Active' : 'Inactive'}
+                                </p>
+                                <p className="text-xs text-gray-500 truncate max-w-md">
+                                  {video.videoUrl}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Badge variant={video.isActive ? "default" : "secondary"}>
+                                {video.isActive ? "Active" : "Inactive"}
+                              </Badge>
+                              <Button variant="outline" size="sm">
+                                <Edit2 className="h-3 w-3" />
+                              </Button>
+                              <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700">
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </Card>
+
+        {/* Platform Video Creation Dialog */}
+        <Dialog open={isCreatePlatformVideoDialogOpen} onOpenChange={setIsCreatePlatformVideoDialogOpen}>
+          <DialogContent className="sm:max-w-[600px]">
+            <DialogHeader>
+              <DialogTitle>Add Platform Video</DialogTitle>
+              <DialogDescription>
+                Add a video from Vimeo, Facebook, Dailymotion, Twitch, or other supported platforms.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="platform-video-title" className="text-right">
+                  Title
+                </Label>
+                <Input
+                  id="platform-video-title"
+                  value={platformVideoForm.title}
+                  onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, title: e.target.value })}
+                  className="col-span-3"
+                  placeholder="Video title"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="platform-video-platform" className="text-right">
+                  Platform
+                </Label>
+                <Select
+                  value={platformVideoForm.platform}
+                  onValueChange={(value) => setPlatformVideoForm({ ...platformVideoForm, platform: value as any })}
+                >
+                  <SelectTrigger className="col-span-3">
+                    <SelectValue placeholder="Select platform" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="vimeo">Vimeo</SelectItem>
+                    <SelectItem value="facebook">Facebook</SelectItem>
+                    <SelectItem value="dailymotion">Dailymotion</SelectItem>
+                    <SelectItem value="twitch">Twitch</SelectItem>
+                    <SelectItem value="jwplayer">JWPlayer</SelectItem>
+                    <SelectItem value="custom">Custom</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="platform-video-url" className="text-right">
+                  Video URL
+                </Label>
+                <Input
+                  id="platform-video-url"
+                  value={platformVideoForm.videoUrl}
+                  onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, videoUrl: e.target.value })}
+                  className="col-span-3"
+                  placeholder="https://player.vimeo.com/video/123456789"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="platform-video-description" className="text-right">
+                  Description
+                </Label>
+                <Textarea
+                  id="platform-video-description"
+                  value={platformVideoForm.description}
+                  onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, description: e.target.value })}
+                  className="col-span-3"
+                  placeholder="Video description (optional)"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="platform-video-duration" className="text-right">
+                  Duration (seconds)
+                </Label>
+                <Input
+                  id="platform-video-duration"
+                  type="number"
+                  value={platformVideoForm.duration}
+                  onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, duration: parseInt(e.target.value) || 0 })}
+                  className="col-span-3"
+                  placeholder="0"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="platform-video-order" className="text-right">
+                  Order
+                </Label>
+                <Input
+                  id="platform-video-order"
+                  type="number"
+                  value={platformVideoForm.orderIndex}
+                  onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, orderIndex: parseInt(e.target.value) || 0 })}
+                  className="col-span-3"
+                  placeholder="0"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button 
+                type="submit" 
+                onClick={handleCreatePlatformVideo}
+                disabled={createPlatformVideoMutation.isPending}
+              >
+                {createPlatformVideoMutation.isPending ? "Creating..." : "Create Platform Video"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Batch and other Dialogs */}
+          {/* Edit Batch Dialog */}
               <Dialog open={isEditBatchDialogOpen} onOpenChange={setIsEditBatchDialogOpen}>
                 <DialogContent className="sm:max-w-[425px]">
                   <DialogHeader>
@@ -2021,7 +2643,8 @@ export default function AdminDashboard() {
                       Update the subject information.
                     </DialogDescription>
                   </DialogHeader>
-                  <div className="grid gap-4 py-4">
+                  <form onSubmit={handleUpdateSubject}>
+                    <div className="grid gap-4 py-4">
                     <div className="grid grid-cols-4 items-center gap-4">
                       <Label htmlFor="edit-subject-name" className="text-right">
                         Name
@@ -2059,16 +2682,16 @@ export default function AdminDashboard() {
                         placeholder="0"
                       />
                     </div>
-                  </div>
-                  <DialogFooter>
-                    <Button 
-                      type="submit" 
-                      onClick={handleUpdateSubject}
-                      disabled={updateSubjectMutation.isPending}
-                    >
-                      {updateSubjectMutation.isPending ? "Updating..." : "Update Subject"}
-                    </Button>
-                  </DialogFooter>
+                    </div>
+                    <DialogFooter>
+                      <Button 
+                        type="submit" 
+                        disabled={updateSubjectMutation.isPending}
+                      >
+                        {updateSubjectMutation.isPending ? "Updating..." : "Update Subject"}
+                      </Button>
+                    </DialogFooter>
+                  </form>
                 </DialogContent>
               </Dialog>
 
@@ -2081,7 +2704,8 @@ export default function AdminDashboard() {
                       Update the video information.
                     </DialogDescription>
                   </DialogHeader>
-                  <div className="grid gap-4 py-4">
+                  <form onSubmit={handleUpdateVideo}>
+                    <div className="grid gap-4 py-4">
                     <div className="grid grid-cols-4 items-center gap-4">
                       <Label htmlFor="edit-video-title" className="text-right">
                         Title
@@ -2148,16 +2772,16 @@ export default function AdminDashboard() {
                         placeholder="0"
                       />
                     </div>
-                  </div>
-                  <DialogFooter>
-                    <Button 
-                      type="submit" 
-                      onClick={handleUpdateVideo}
-                      disabled={updateVideoMutation.isPending}
-                    >
-                      {updateVideoMutation.isPending ? "Updating..." : "Update Video"}
-                    </Button>
-                  </DialogFooter>
+                    </div>
+                    <DialogFooter>
+                      <Button 
+                        type="submit" 
+                        disabled={updateVideoMutation.isPending}
+                      >
+                        {updateVideoMutation.isPending ? "Updating..." : "Update Video"}
+                      </Button>
+                    </DialogFooter>
+                  </form>
                 </DialogContent>
               </Dialog>
 
@@ -2533,6 +3157,99 @@ export default function AdminDashboard() {
                 disabled={createPlatformVideoMutation.isPending}
               >
                 {createPlatformVideoMutation.isPending ? "Creating..." : "Create Platform Video"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit PDF Dialog */}
+        <Dialog open={isEditPdfDialogOpen} onOpenChange={setIsEditPdfDialogOpen}>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Edit PDF</DialogTitle>
+              <DialogDescription>
+                Update the PDF information.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="edit-pdf-title" className="text-right">
+                  Title
+                </Label>
+                <Input
+                  id="edit-pdf-title"
+                  value={pdfForm.title}
+                  onChange={(e) => setPdfForm({ ...pdfForm, title: e.target.value })}
+                  className="col-span-3"
+                  placeholder="e.g., Study Notes - Chapter 1"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="edit-pdf-description" className="text-right">
+                  Description
+                </Label>
+                <Textarea
+                  id="edit-pdf-description"
+                  value={pdfForm.description}
+                  onChange={(e) => setPdfForm({ ...pdfForm, description: e.target.value })}
+                  className="col-span-3"
+                  placeholder="Brief description of the PDF..."
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="edit-pdf-url" className="text-right">
+                  PDF URL
+                </Label>
+                <Input
+                  id="edit-pdf-url"
+                  value={pdfForm.pdfUrl}
+                  onChange={(e) => setPdfForm({ ...pdfForm, pdfUrl: e.target.value })}
+                  className="col-span-3"
+                  placeholder="https://example.com/document.pdf"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="edit-pdf-thumbnail" className="text-right">
+                  Thumbnail
+                </Label>
+                <Input
+                  id="edit-pdf-thumbnail"
+                  value={pdfForm.thumbnailUrl}
+                  onChange={(e) => setPdfForm({ ...pdfForm, thumbnailUrl: e.target.value })}
+                  className="col-span-3"
+                  placeholder="https://example.com/thumbnail.jpg"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="edit-pdf-filesize" className="text-right">
+                  File Size (MB)
+                </Label>
+                <Input
+                  id="edit-pdf-filesize"
+                  type="number"
+                  value={pdfForm.fileSize}
+                  onChange={(e) => setPdfForm({ ...pdfForm, fileSize: parseFloat(e.target.value) || 0 })}
+                  className="col-span-3"
+                  placeholder="e.g., 2.5"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="edit-pdf-order" className="text-right">
+                  Order
+                </Label>
+                <Input
+                  id="edit-pdf-order"
+                  type="number"
+                  value={pdfForm.orderIndex}
+                  onChange={(e) => setPdfForm({ ...pdfForm, orderIndex: parseInt(e.target.value) || 0 })}
+                  className="col-span-3"
+                  placeholder="e.g., 1"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button onClick={handleUpdatePdf} disabled={updatePdfMutation.isPending}>
+                {updatePdfMutation.isPending ? "Updating..." : "Update PDF"}
               </Button>
             </DialogFooter>
           </DialogContent>

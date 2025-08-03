@@ -5,6 +5,7 @@ import {
   subjects,
   videos,
   multiPlatformVideos,
+  pdfs,
   userProgress,
   adSettings,
   whitelistedEmails,
@@ -19,6 +20,7 @@ import {
   type Subject,
   type Video,
   type MultiPlatformVideo,
+  type Pdf,
   type UserProgress,
   type AdSettings,
   type WhitelistedEmail,
@@ -31,6 +33,7 @@ import {
   type InsertSubject,
   type InsertVideo,
   type InsertMultiPlatformVideo,
+  type InsertPdf,
   type InsertWhitelistedEmail,
   type InsertUserProgress,
   type InsertBrandPromotion,
@@ -88,6 +91,13 @@ export interface IStorage {
   createMultiPlatformVideo(video: InsertMultiPlatformVideo): Promise<MultiPlatformVideo>;
   updateMultiPlatformVideo(id: string, video: Partial<InsertMultiPlatformVideo>): Promise<MultiPlatformVideo>;
   deleteMultiPlatformVideo(id: string): Promise<void>;
+  
+  // PDF operations
+  getPdfsBySubject(subjectId: string): Promise<Pdf[]>;
+  getPdf(id: string): Promise<Pdf | undefined>;
+  createPdf(pdf: InsertPdf): Promise<Pdf>;
+  updatePdf(id: string, pdf: Partial<InsertPdf>): Promise<Pdf>;
+  deletePdf(id: string): Promise<void>;
   
   // User progress operations
   getUserProgress(userId: string, videoId: string): Promise<UserProgress | undefined>;
@@ -370,6 +380,40 @@ export class DatabaseStorage implements IStorage {
     await db.update(multiPlatformVideos)
       .set({ isActive: false, updatedAt: new Date() })
       .where(eq(multiPlatformVideos.id, id));
+  }
+
+  // PDF operations
+  async getPdfsBySubject(subjectId: string): Promise<Pdf[]> {
+    return await db
+      .select()
+      .from(pdfs)
+      .where(and(eq(pdfs.subjectId, subjectId), eq(pdfs.isActive, true)))
+      .orderBy(pdfs.orderIndex);
+  }
+
+  async getPdf(id: string): Promise<Pdf | undefined> {
+    const [pdf] = await db.select().from(pdfs).where(eq(pdfs.id, id));
+    return pdf;
+  }
+
+  async createPdf(pdfData: InsertPdf): Promise<Pdf> {
+    const [pdf] = await db.insert(pdfs).values(pdfData).returning();
+    return pdf;
+  }
+
+  async updatePdf(id: string, pdfData: Partial<InsertPdf>): Promise<Pdf> {
+    const [pdf] = await db
+      .update(pdfs)
+      .set({ ...pdfData, updatedAt: new Date() })
+      .where(eq(pdfs.id, id))
+      .returning();
+    return pdf;
+  }
+
+  async deletePdf(id: string): Promise<void> {
+    await db.update(pdfs)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(pdfs.id, id));
   }
 
   // User progress operations
