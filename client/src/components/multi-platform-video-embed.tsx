@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
+import { VideoProtectionSystem } from "@/components/video-protection-system";
 
 export type VideoPlatform = 'youtube' | 'vimeo' | 'facebook' | 'dailymotion' | 'twitch' | 'peertube' | 'rumble' | 'telegram';
 
@@ -186,7 +187,125 @@ const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: stri
         onError={handleIframeError}
         sandbox="allow-scripts allow-same-origin allow-popups allow-presentation"
       />
+
+      {/* Facebook Video Protection System - Transparent patches like YouTube */}
+      {!isLoading && (
+        <>
+          {/* Top protection bar - 5cm width full player width as requested */}
+          <div 
+            className="facebook-top-blocker absolute top-0 left-0 w-full h-12 sm:h-14 md:h-16 lg:h-20 bg-transparent hover:bg-black hover:bg-opacity-80 z-[999] pointer-events-auto transition-all duration-300 cursor-pointer"
+            onClick={(e) => { 
+              e.preventDefault(); 
+              e.stopPropagation(); 
+            }}
+            onMouseDown={(e) => { 
+              e.preventDefault(); 
+              e.stopPropagation(); 
+            }}
+            onMouseUp={(e) => { 
+              e.preventDefault(); 
+              e.stopPropagation(); 
+            }}
+            onContextMenu={(e) => { 
+              e.preventDefault(); 
+              e.stopPropagation(); 
+            }}
+            title="Facebook branding blocked - Top section"
+          />
+          
+          {/* Bottom-left Facebook branding blocker */}
+          <div 
+            className="absolute bottom-0 left-0 w-32 h-12 sm:w-36 sm:h-14 md:w-40 md:h-16 bg-transparent hover:bg-black hover:bg-opacity-80 z-[999] pointer-events-auto cursor-pointer transition-all duration-300"
+            onClick={(e) => { 
+              e.preventDefault(); 
+              e.stopPropagation(); 
+            }}
+            onContextMenu={(e) => { 
+              e.preventDefault(); 
+              e.stopPropagation(); 
+            }}
+            title="Facebook branding blocked"
+          />
+
+          {/* Bottom-right corner Facebook logo blocker */}
+          <div 
+            className="absolute bottom-0 right-0 w-20 h-12 sm:w-24 sm:h-14 md:w-28 md:h-16 bg-transparent hover:bg-black hover:bg-opacity-80 z-[999] pointer-events-auto cursor-pointer transition-all duration-300"
+            onClick={(e) => { 
+              e.preventDefault(); 
+              e.stopPropagation(); 
+            }}
+            onContextMenu={(e) => { 
+              e.preventDefault(); 
+              e.stopPropagation(); 
+            }}
+            title="Facebook branding blocked"
+          />
+
+          {/* Center bottom Facebook ID/text blocker - permanent black patch */}
+          <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none" />
+        </>
+      )}
     </div>
+  );
+};
+
+// Universal Video Protection Component for All Platforms
+const UniversalVideoProtection = ({ platform }: { platform: VideoPlatform }) => {
+  return (
+    <>
+      {/* Top protection bar - 5cm width full player width for ALL platforms */}
+      <div 
+        className={`${platform}-top-blocker absolute top-0 left-0 w-full h-12 sm:h-14 md:h-16 lg:h-20 bg-transparent hover:bg-black hover:bg-opacity-80 z-[999] pointer-events-auto transition-all duration-300 cursor-pointer`}
+        onClick={(e) => { 
+          e.preventDefault(); 
+          e.stopPropagation(); 
+        }}
+        onMouseDown={(e) => { 
+          e.preventDefault(); 
+          e.stopPropagation(); 
+        }}
+        onMouseUp={(e) => { 
+          e.preventDefault(); 
+          e.stopPropagation(); 
+        }}
+        onContextMenu={(e) => { 
+          e.preventDefault(); 
+          e.stopPropagation(); 
+        }}
+        title={`${platform} branding blocked - Top section`}
+      />
+      
+      {/* Bottom-left platform branding blocker */}
+      <div 
+        className="absolute bottom-0 left-0 w-32 h-12 sm:w-36 sm:h-14 md:w-40 md:h-16 bg-transparent hover:bg-black hover:bg-opacity-80 z-[999] pointer-events-auto cursor-pointer transition-all duration-300"
+        onClick={(e) => { 
+          e.preventDefault(); 
+          e.stopPropagation(); 
+        }}
+        onContextMenu={(e) => { 
+          e.preventDefault(); 
+          e.stopPropagation(); 
+        }}
+        title={`${platform} branding blocked`}
+      />
+
+      {/* Bottom-right corner platform logo blocker */}
+      <div 
+        className="absolute bottom-0 right-0 w-20 h-12 sm:w-24 sm:h-14 md:w-28 md:h-16 bg-transparent hover:bg-black hover:bg-opacity-80 z-[999] pointer-events-auto cursor-pointer transition-all duration-300"
+        onClick={(e) => { 
+          e.preventDefault(); 
+          e.stopPropagation(); 
+        }}
+        onContextMenu={(e) => { 
+          e.preventDefault(); 
+          e.stopPropagation(); 
+        }}
+        title={`${platform} branding blocked`}
+      />
+
+      {/* Center bottom platform ID/text blocker - permanent black patch */}
+      <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none" />
+    </>
   );
 };
 
@@ -293,6 +412,9 @@ export default function MultiPlatformVideoEmbed({
             title={title}
             className="absolute inset-0 w-full h-full"
           />
+          
+          {/* Universal Video Protection System - Applied to ALL platforms */}
+          <UniversalVideoProtection platform={platform} />
         </div>
       </CardContent>
     </Card>
