@@ -159,6 +159,8 @@ export interface IStorage {
   getDocumentCategories(): Promise<DocumentCategory[]>;
   getDocumentCategoriesByFolder(folderId: string): Promise<DocumentCategory[]>;
   createDocumentCategory(category: InsertDocumentCategory): Promise<DocumentCategory>;
+  updateDocumentCategory(id: string, category: Partial<InsertDocumentCategory>): Promise<DocumentCategory>;
+  deleteDocumentCategory(id: string): Promise<void>;
   getDocumentsByCategory(categoryId: string): Promise<Document[]>;
 
   // Document progress operations
@@ -712,6 +714,19 @@ export class DatabaseStorage implements IStorage {
   async createDocumentCategory(categoryData: InsertDocumentCategory): Promise<DocumentCategory> {
     const [category] = await db.insert(documentCategories).values(categoryData).returning();
     return category;
+  }
+
+  async updateDocumentCategory(id: string, categoryData: Partial<InsertDocumentCategory>): Promise<DocumentCategory> {
+    const [category] = await db
+      .update(documentCategories)
+      .set(categoryData)
+      .where(eq(documentCategories.id, id))
+      .returning();
+    return category;
+  }
+
+  async deleteDocumentCategory(id: string): Promise<void> {
+    await db.delete(documentCategories).where(eq(documentCategories.id, id));
   }
 
   async getDocumentsByCategory(categoryId: string): Promise<Document[]> {

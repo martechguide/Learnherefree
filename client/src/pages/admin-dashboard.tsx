@@ -99,6 +99,10 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
     isActive: true,
   });
 
+  // Edit states
+  const [editingItem, setEditingItem] = useState<any>(null);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+
   // Data fetching
   const { data: batches = [], isLoading: batchesLoading } = useQuery<DocumentFolder[]>({
     queryKey: [`/api/document-folders?type=${contentType}`],
@@ -121,6 +125,68 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
     queryKey: [`/api/document-folders/${selectedBatch?.id}/documents`],
     enabled: !!selectedSubject && view === 'content',
     retry: false,
+  });
+
+  // Delete mutations
+  const deleteBatchMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest("DELETE", `/api/admin/document-folders/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/document-folders?type=${contentType}`] });
+      toast({ title: "Success", description: `${contentType.toUpperCase()} folder deleted successfully!` });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to delete folder.", variant: "destructive" });
+    },
+  });
+
+  const deleteCategoryMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest("DELETE", `/api/admin/document-categories/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/document-folders/${selectedBatch?.id}/categories`] });
+      toast({ title: "Success", description: `${contentType.toUpperCase()} category deleted successfully!` });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to delete category.", variant: "destructive" });
+    },
+  });
+
+  const deleteDocumentMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest("DELETE", `/api/admin/documents/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/document-categories/${selectedCourse?.id}/documents`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/document-folders/${selectedBatch?.id}/documents`] });
+      toast({ title: "Success", description: `${contentType.toUpperCase()} document deleted successfully!` });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to delete document.", variant: "destructive" });
+    },
+  });
+
+  // Edit mutations
+  const editItemMutation = useMutation({
+    mutationFn: async ({ id, data, type }: { id: string; data: any; type: string }) => {
+      const endpoint = type === 'folder' ? `/api/admin/document-folders/${id}` :
+                     type === 'category' ? `/api/admin/document-categories/${id}` :
+                     `/api/admin/documents/${id}`;
+      return apiRequest("PUT", endpoint, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/document-folders?type=${contentType}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/document-folders/${selectedBatch?.id}/categories`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/document-categories/${selectedCourse?.id}/documents`] });
+      setIsEditDialogOpen(false);
+      setEditingItem(null);
+      toast({ title: "Success", description: "Item updated successfully!" });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to update item.", variant: "destructive" });
+    },
   });
 
   // Mutations
@@ -190,6 +256,8 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/document-categories/${selectedCourse?.id}/documents`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/document-folders/${selectedBatch?.id}/documents`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/documents`] });
       setIsCreateSubjectDialogOpen(false);
       setSubjectForm({ name: "", description: "", orderIndex: 0, isActive: true });
       toast({ title: "Success", description: `${contentType.toUpperCase()} document created successfully!` });
@@ -222,6 +290,8 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/document-folders/${selectedBatch?.id}/documents`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/document-categories/${selectedCourse?.id}/documents`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/documents`] });
       setIsCreateContentDialogOpen(false);
       setContentForm({ title: "", description: "", fileUrl: "", orderIndex: 0, isActive: true });
       toast({ title: "Success", description: `${contentType.toUpperCase()} file added successfully!` });
@@ -397,8 +467,8 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
                   </CardContent>
                 </Card>
               ) : (
-                batches.map((batch: Batch) => (
-                  <Card key={batch.id} className="hover:shadow-md transition-shadow cursor-pointer">
+                batches.map((batch: any) => (
+                  <Card key={batch.id} className="hover:shadow-md transition-shadow cursor-pointer relative group">
                     <CardContent className="p-6">
                       <div className="flex justify-between items-start">
                         <div className="flex-1">
@@ -410,16 +480,41 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
                             {batch.isActive ? "Active" : "Inactive"}
                           </Badge>
                         </div>
-                        <Button 
-                          onClick={() => {
-                            setSelectedBatch(batch);
-                            setView('courses');
-                          }}
-                          className="bg-blue-600 hover:bg-blue-700"
-                        >
-                          <FolderOpen className="h-4 w-4 mr-2" />
-                          Manage Courses
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingItem({ ...batch, type: 'folder' });
+                              setIsEditDialogOpen(true);
+                            }}
+                          >
+                            <Edit2 className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (confirm('Are you sure you want to delete this folder?')) {
+                                deleteBatchMutation.mutate(batch.id);
+                              }
+                            }}
+                          >
+                            <Trash2 className="h-4 w-4 text-red-500" />
+                          </Button>
+                          <Button 
+                            onClick={() => {
+                              setSelectedBatch(batch);
+                              setView('courses');
+                            }}
+                            className="bg-blue-600 hover:bg-blue-700"
+                          >
+                            <FolderOpen className="h-4 w-4 mr-2" />
+                            Manage Courses
+                          </Button>
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
@@ -514,7 +609,7 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
                   </CardContent>
                 </Card>
               ) : (
-                courses.map((course: Course) => (
+                courses.map((course: any) => (
                   <Card key={course.id} className="hover:shadow-md transition-shadow cursor-pointer">
                     <CardContent className="p-6">
                       <div className="flex justify-between items-start">
@@ -527,16 +622,41 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
                             {course.isActive ? "Active" : "Inactive"}
                           </Badge>
                         </div>
-                        <Button 
-                          onClick={() => {
-                            setSelectedCourse(course);
-                            setView('subjects');
-                          }}
-                          className="bg-blue-600 hover:bg-blue-700"
-                        >
-                          <FolderOpen className="h-4 w-4 mr-2" />
-                          Manage Subjects
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingItem({ ...course, type: 'category' });
+                              setIsEditDialogOpen(true);
+                            }}
+                          >
+                            <Edit2 className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (confirm('Are you sure you want to delete this category?')) {
+                                deleteCategoryMutation.mutate(course.id);
+                              }
+                            }}
+                          >
+                            <Trash2 className="h-4 w-4 text-red-500" />
+                          </Button>
+                          <Button 
+                            onClick={() => {
+                              setSelectedCourse(course);
+                              setView('subjects');
+                            }}
+                            className="bg-blue-600 hover:bg-blue-700"
+                          >
+                            <FolderOpen className="h-4 w-4 mr-2" />
+                            Manage Subjects
+                          </Button>
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
@@ -631,29 +751,64 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
                   </CardContent>
                 </Card>
               ) : (
-                subjects.map((subject: Subject) => (
+                subjects.map((subject: any) => (
                   <Card key={subject.id} className="hover:shadow-md transition-shadow cursor-pointer">
                     <CardContent className="p-6">
                       <div className="flex justify-between items-start">
                         <div className="flex-1">
-                          <h4 className="text-lg font-medium text-gray-900 mb-2">{subject.name}</h4>
+                          <h4 className="text-lg font-medium text-gray-900 mb-2">{subject.title || subject.name}</h4>
                           {subject.description && (
                             <p className="text-gray-600 text-sm mb-3">{subject.description}</p>
                           )}
-                          <Badge variant={subject.isActive ? "default" : "secondary"}>
-                            {subject.isActive ? "Active" : "Inactive"}
-                          </Badge>
+                          <div className="flex gap-2 items-center">
+                            <Badge variant={subject.isActive ? "default" : "secondary"}>
+                              {subject.isActive ? "Active" : "Inactive"}
+                            </Badge>
+                            {subject.fileUrl && (
+                              <Badge variant="outline">
+                                <ExternalLink className="h-3 w-3 mr-1" />
+                                Has File
+                              </Badge>
+                            )}
+                          </div>
                         </div>
-                        <Button 
-                          onClick={() => {
-                            setSelectedSubject(subject);
-                            setView('content');
-                          }}
-                          className="bg-blue-600 hover:bg-blue-700"
-                        >
-                          {contentType === 'pdf' ? <FileText className="h-4 w-4 mr-2" /> : <Presentation className="h-4 w-4 mr-2" />}
-                          Manage {contentType.toUpperCase()}s
-                        </Button>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingItem({ ...subject, type: 'document' });
+                              setIsEditDialogOpen(true);
+                            }}
+                          >
+                            <Edit2 className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (confirm('Are you sure you want to delete this document?')) {
+                                deleteDocumentMutation.mutate(subject.id);
+                              }
+                            }}
+                          >
+                            <Trash2 className="h-4 w-4 text-red-500" />
+                          </Button>
+                          {subject.fileUrl && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                window.open(subject.fileUrl, '_blank');
+                              }}
+                            >
+                              <ExternalLink className="h-4 w-4" />
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
@@ -807,9 +962,26 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
                           <Button 
                             variant="outline" 
                             size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingItem({ ...item, type: 'document' });
+                              setIsEditDialogOpen(true);
+                            }}
                           >
                             <Edit2 className="h-4 w-4 mr-1" />
                             Edit
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (confirm('Are you sure you want to delete this document?')) {
+                                deleteDocumentMutation.mutate(item.id);
+                              }
+                            }}
+                          >
+                            <Trash2 className="h-4 w-4 text-red-500" />
                           </Button>
                         </div>
                       </div>
@@ -821,6 +993,93 @@ function ContentManager({ contentType }: { contentType: 'pdf' | 'ppt' }) {
           )}
         </div>
       )}
+
+      {/* Edit Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Edit {editingItem?.type === 'folder' ? 'Folder' : editingItem?.type === 'category' ? 'Category' : 'Document'}</DialogTitle>
+            <DialogDescription>
+              Update the details for this {editingItem?.type}.
+            </DialogDescription>
+          </DialogHeader>
+          {editingItem && (
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="edit-name" className="text-right">
+                  {editingItem.type === 'document' ? 'Title' : 'Name'}
+                </Label>
+                <Input
+                  id="edit-name"
+                  value={editingItem.title || editingItem.name || ""}
+                  onChange={(e) => setEditingItem({ 
+                    ...editingItem, 
+                    ...(editingItem.type === 'document' ? { title: e.target.value } : { name: e.target.value })
+                  })}
+                  className="col-span-3"
+                />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="edit-description" className="text-right">Description</Label>
+                <Textarea
+                  id="edit-description"
+                  value={editingItem.description || ""}
+                  onChange={(e) => setEditingItem({ ...editingItem, description: e.target.value })}
+                  className="col-span-3"
+                />
+              </div>
+              {editingItem.type === 'document' && (
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="edit-fileUrl" className="text-right">File URL</Label>
+                  <Input
+                    id="edit-fileUrl"
+                    value={editingItem.fileUrl || ""}
+                    onChange={(e) => setEditingItem({ ...editingItem, fileUrl: e.target.value })}
+                    className="col-span-3"
+                    placeholder={`https://example.com/file.${contentType}`}
+                  />
+                </div>
+              )}
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="edit-active" className="text-right">Active</Label>
+                <Switch
+                  id="edit-active"
+                  checked={editingItem.isActive}
+                  onCheckedChange={(checked) => setEditingItem({ ...editingItem, isActive: checked })}
+                />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button 
+              onClick={() => {
+                if (editingItem) {
+                  const data = editingItem.type === 'document' ? {
+                    title: editingItem.title,
+                    description: editingItem.description,
+                    fileUrl: editingItem.fileUrl,
+                    isActive: editingItem.isActive,
+                    type: contentType
+                  } : {
+                    name: editingItem.name,
+                    description: editingItem.description,
+                    isActive: editingItem.isActive,
+                    type: contentType
+                  };
+                  editItemMutation.mutate({ 
+                    id: editingItem.id, 
+                    data, 
+                    type: editingItem.type 
+                  });
+                }
+              }} 
+              disabled={editItemMutation.isPending}
+            >
+              {editItemMutation.isPending ? "Saving..." : "Save Changes"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
