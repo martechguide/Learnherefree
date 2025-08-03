@@ -104,41 +104,7 @@ const getIframeProps = (platform: VideoPlatform) => {
 const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: string }) => {
   const [embedFailed, setEmbedFailed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [showControls, setShowControls] = useState(false);
-  const [controlsManuallyOpened, setControlsManuallyOpened] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(100);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-  
-  // Facebook video controls with enhanced feedback
-  const [showSkipFeedback, setShowSkipFeedback] = useState<'backward' | 'forward' | 'notice' | null>(null);
-
-  const handlePlayPause = () => {
-    setIsPlaying(!isPlaying);
-    setShowSkipFeedback('notice');
-    setTimeout(() => setShowSkipFeedback(null), 2000);
-  };
-
-  const handleSkipBackward = () => {
-    const newTime = Math.max(0, currentTime - 10);
-    setCurrentTime(newTime);
-    setShowSkipFeedback('backward');
-    setTimeout(() => setShowSkipFeedback(null), 2000);
-  };
-
-  const handleSkipForward = () => {
-    const newTime = Math.min(duration, currentTime + 10);
-    setCurrentTime(newTime);
-    setShowSkipFeedback('forward');
-    setTimeout(() => setShowSkipFeedback(null), 2000);
-  };
-
-  const handleSeek = (time: number) => {
-    setCurrentTime(time);
-    setShowSkipFeedback('notice');
-    setTimeout(() => setShowSkipFeedback(null), 2000);
-  };
+  // Control states removed - using native platform controls only
 
   // Multiple Facebook embed URL strategies
   const getFacebookEmbedUrls = (url: string) => {
@@ -252,19 +218,7 @@ const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: stri
             title="Facebook branding blocked - Top section"
           />
           
-          {/* Bottom-left Facebook branding blocker */}
-          <div 
-            className="absolute bottom-0 left-0 w-32 h-12 sm:w-36 sm:h-14 md:w-40 md:h-16 bg-transparent hover:bg-black hover:bg-opacity-80 z-[999] pointer-events-auto cursor-pointer transition-all duration-300"
-            onClick={(e) => { 
-              e.preventDefault(); 
-              e.stopPropagation(); 
-            }}
-            onContextMenu={(e) => { 
-              e.preventDefault(); 
-              e.stopPropagation(); 
-            }}
-            title="Facebook branding blocked"
-          />
+          {/* Bottom-left blocking patch removed */}
 
           {/* Bottom-right corner Facebook logo blocker - 2cm smaller */}
           <div 
@@ -283,77 +237,11 @@ const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: stri
           {/* Center bottom Facebook ID/text blocker - permanent black patch */}
           <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none" />
 
-          {/* Enhanced feedback notifications */}
-          {showSkipFeedback && (
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[1002]">
-              <div className="bg-black/80 text-white px-6 py-3 rounded-lg flex flex-col items-center space-y-1 animate-pulse max-w-xs text-center">
-                {showSkipFeedback === 'backward' ? (
-                  <>
-                    <div className="flex items-center space-x-2">
-                      <SkipBack className="h-6 w-6" />
-                      <span className="text-lg font-semibold">-10s</span>
-                    </div>
-                    <span className="text-xs text-gray-300">Video controls में manually करें</span>
-                  </>
-                ) : showSkipFeedback === 'forward' ? (
-                  <>
-                    <div className="flex items-center space-x-2">
-                      <SkipForward className="h-6 w-6" />
-                      <span className="text-lg font-semibold">+10s</span>
-                    </div>
-                    <span className="text-xs text-gray-300">Video controls में manually करें</span>
-                  </>
-                ) : (
-                  <>
-                    <div className="flex items-center space-x-2">
-                      <span className="text-sm">⚠️</span>
-                      <span className="text-sm font-medium">Direct Control Limited</span>
-                    </div>
-                    <span className="text-xs text-gray-300">कृपया video के अपने controls use करें</span>
-                  </>
-                )}
-              </div>
-            </div>
-          )}
+          {/* All feedback notifications and hints removed */}
 
-          {/* Control hint - permanent small indicator */}
-          <div className="absolute top-2 right-2 z-[1001]">
-            <div className="bg-black/50 text-white px-2 py-1 rounded text-xs">
-              Video controls में manually use करें
-            </div>
-          </div>
+          {/* Control buttons removed - use native video controls */}
 
-          {/* Arrow button to toggle controls - YouTube style */}
-          <div className="absolute bottom-2 right-2 z-[1001]">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setControlsManuallyOpened(!controlsManuallyOpened);
-                setShowControls(!showControls);
-              }}
-              className="bg-black/60 hover:bg-black/80 text-white p-1 h-8 w-8 rounded-full"
-              title={showControls ? "Hide Controls" : "Show Controls (UI Only)"}
-            >
-              {showControls ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
-            </Button>
-          </div>
-
-          {/* Video seeking controls - appears when arrow button clicked or on hover */}
-          {showControls && !isLoading && (
-            <div className="absolute bottom-0 left-0 right-0 z-[1000]">
-              <VideoSeekControls
-                isPlaying={isPlaying}
-                currentTime={currentTime}
-                duration={duration}
-                onSeek={handleSeek}
-                onPlayPause={handlePlayPause}
-                onSkipBackward={handleSkipBackward}
-                onSkipForward={handleSkipForward}
-                className="rounded-b-lg"
-              />
-            </div>
-          )}
+          {/* Video controls removed - use platform's native controls */}
         </>
       )}
     </div>
@@ -362,40 +250,7 @@ const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: stri
 
 // Universal Video Protection Component for All Platforms with Controls
 const UniversalVideoProtection = ({ platform }: { platform: VideoPlatform }) => {
-  const [showControls, setShowControls] = useState(false);
-  const [controlsManuallyOpened, setControlsManuallyOpened] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(100);
-
-  // Multi-platform video controls with enhanced feedback
-  const [showSkipFeedback, setShowSkipFeedback] = useState<'backward' | 'forward' | 'notice' | null>(null);
-
-  const handlePlayPause = () => {
-    setIsPlaying(!isPlaying);
-    setShowSkipFeedback('notice');
-    setTimeout(() => setShowSkipFeedback(null), 2000);
-  };
-
-  const handleSkipBackward = () => {
-    const newTime = Math.max(0, currentTime - 10);
-    setCurrentTime(newTime);
-    setShowSkipFeedback('backward');
-    setTimeout(() => setShowSkipFeedback(null), 2000);
-  };
-
-  const handleSkipForward = () => {
-    const newTime = Math.min(duration, currentTime + 10);
-    setCurrentTime(newTime);
-    setShowSkipFeedback('forward');
-    setTimeout(() => setShowSkipFeedback(null), 2000);
-  };
-
-  const handleSeek = (time: number) => {
-    setCurrentTime(time);
-    setShowSkipFeedback('notice');
-    setTimeout(() => setShowSkipFeedback(null), 2000);
-  };
+  // Control states removed - using native platform controls only
 
   return (
     <>
@@ -421,19 +276,7 @@ const UniversalVideoProtection = ({ platform }: { platform: VideoPlatform }) => 
         title={`${platform} branding blocked - Top section`}
       />
       
-      {/* Bottom-left platform branding blocker */}
-      <div 
-        className="absolute bottom-0 left-0 w-32 h-12 sm:w-36 sm:h-14 md:w-40 md:h-16 bg-transparent hover:bg-black hover:bg-opacity-80 z-[999] pointer-events-auto cursor-pointer transition-all duration-300"
-        onClick={(e) => { 
-          e.preventDefault(); 
-          e.stopPropagation(); 
-        }}
-        onContextMenu={(e) => { 
-          e.preventDefault(); 
-          e.stopPropagation(); 
-        }}
-        title={`${platform} branding blocked`}
-      />
+      {/* Bottom-left blocking patch removed */}
 
       {/* Bottom-right corner platform logo blocker - 2cm smaller than YouTube */}
       <div 
@@ -452,77 +295,11 @@ const UniversalVideoProtection = ({ platform }: { platform: VideoPlatform }) => 
       {/* Center bottom platform ID/text blocker - permanent black patch */}
       <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none" />
 
-      {/* Enhanced feedback notifications */}
-      {showSkipFeedback && (
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[1002]">
-          <div className="bg-black/80 text-white px-6 py-3 rounded-lg flex flex-col items-center space-y-1 animate-pulse max-w-xs text-center">
-            {showSkipFeedback === 'backward' ? (
-              <>
-                <div className="flex items-center space-x-2">
-                  <SkipBack className="h-6 w-6" />
-                  <span className="text-lg font-semibold">-10s</span>
-                </div>
-                <span className="text-xs text-gray-300">Video controls में manually करें</span>
-              </>
-            ) : showSkipFeedback === 'forward' ? (
-              <>
-                <div className="flex items-center space-x-2">
-                  <SkipForward className="h-6 w-6" />
-                  <span className="text-lg font-semibold">+10s</span>
-                </div>
-                <span className="text-xs text-gray-300">Video controls में manually करें</span>
-              </>
-            ) : (
-              <>
-                <div className="flex items-center space-x-2">
-                  <span className="text-sm">⚠️</span>
-                  <span className="text-sm font-medium">Direct Control Limited</span>
-                </div>
-                <span className="text-xs text-gray-300">कृपया video के अपने controls use करें</span>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      {/* All feedback notifications and hints removed */}
 
-      {/* Control hint - permanent small indicator */}
-      <div className="absolute top-2 right-2 z-[1001]">
-        <div className="bg-black/50 text-white px-2 py-1 rounded text-xs">
-          Video controls में manually use करें
-        </div>
-      </div>
+      {/* Control buttons removed - use native video controls */}
 
-      {/* Arrow button to toggle controls - YouTube style for all platforms */}
-      <div className="absolute bottom-2 right-2 z-[1001]">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            setControlsManuallyOpened(!controlsManuallyOpened);
-            setShowControls(!showControls);
-          }}
-          className="bg-black/60 hover:bg-black/80 text-white p-1 h-8 w-8 rounded-full"
-          title={showControls ? "Hide Controls" : "Show Controls (UI Only)"}
-        >
-          {showControls ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
-        </Button>
-      </div>
-
-      {/* Video seeking controls - appears when arrow button clicked */}
-      {showControls && (
-        <div className="absolute bottom-0 left-0 right-0 z-[1000]">
-          <VideoSeekControls
-            isPlaying={isPlaying}
-            currentTime={currentTime}
-            duration={duration}
-            onSeek={handleSeek}
-            onPlayPause={handlePlayPause}
-            onSkipBackward={handleSkipBackward}
-            onSkipForward={handleSkipForward}
-            className="rounded-b-lg"
-          />
-        </div>
-      )}
+      {/* Video controls removed - use platform's native controls */}
     </>
   );
 };
