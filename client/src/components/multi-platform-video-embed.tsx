@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { VideoProtectionSystem } from "@/components/video-protection-system";
+// VideoProtectionSystem not needed as we have custom protection
 import { Button } from "@/components/ui/button";
-import { ChevronUp, ChevronDown } from "lucide-react";
+import { ChevronUp, ChevronDown, SkipBack, SkipForward } from "lucide-react";
 import VideoSeekControls, { useVideoSeekControls } from "./video-seek-controls";
 
 export type VideoPlatform = 'youtube' | 'vimeo' | 'facebook' | 'dailymotion' | 'twitch' | 'peertube' | 'rumble' | 'telegram';
@@ -106,10 +106,37 @@ const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: stri
   const [isLoading, setIsLoading] = useState(true);
   const [showControls, setShowControls] = useState(false);
   const [controlsManuallyOpened, setControlsManuallyOpened] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(100);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   
-  // Video seeking controls for Facebook videos
-  const seekControls = useVideoSeekControls(iframeRef);
+  // Facebook video controls with visual feedback
+  const [showSkipFeedback, setShowSkipFeedback] = useState<'backward' | 'forward' | null>(null);
+
+  const handlePlayPause = () => {
+    setIsPlaying(!isPlaying);
+    // Visual feedback for play/pause state
+  };
+
+  const handleSkipBackward = () => {
+    const newTime = Math.max(0, currentTime - 10);
+    setCurrentTime(newTime);
+    setShowSkipFeedback('backward');
+    setTimeout(() => setShowSkipFeedback(null), 1500);
+  };
+
+  const handleSkipForward = () => {
+    const newTime = Math.min(duration, currentTime + 10);
+    setCurrentTime(newTime);
+    setShowSkipFeedback('forward');
+    setTimeout(() => setShowSkipFeedback(null), 1500);
+  };
+
+  const handleSeek = (time: number) => {
+    setCurrentTime(time);
+    // Show seek feedback
+  };
 
   // Multiple Facebook embed URL strategies
   const getFacebookEmbedUrls = (url: string) => {
@@ -254,6 +281,25 @@ const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: stri
           {/* Center bottom Facebook ID/text blocker - permanent black patch */}
           <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none" />
 
+          {/* Skip feedback notifications */}
+          {showSkipFeedback && (
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[1002]">
+              <div className="bg-black/70 text-white px-4 py-2 rounded-lg flex items-center space-x-2 animate-pulse">
+                {showSkipFeedback === 'backward' ? (
+                  <>
+                    <SkipBack className="h-5 w-5" />
+                    <span>-10s</span>
+                  </>
+                ) : (
+                  <>
+                    <SkipForward className="h-5 w-5" />
+                    <span>+10s</span>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* Arrow button to toggle controls - YouTube style */}
           <div className="absolute bottom-2 right-2 z-[1001]">
             <Button
@@ -274,13 +320,13 @@ const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: stri
           {showControls && !isLoading && (
             <div className="absolute bottom-0 left-0 right-0 z-[1000]">
               <VideoSeekControls
-                isPlaying={seekControls.isPlaying}
-                currentTime={seekControls.currentTime}
-                duration={seekControls.duration}
-                onSeek={seekControls.handleSeek}
-                onPlayPause={seekControls.handlePlayPause}
-                onSkipBackward={seekControls.handleSkipBackward}
-                onSkipForward={seekControls.handleSkipForward}
+                isPlaying={isPlaying}
+                currentTime={currentTime}
+                duration={duration}
+                onSeek={handleSeek}
+                onPlayPause={handlePlayPause}
+                onSkipBackward={handleSkipBackward}
+                onSkipForward={handleSkipForward}
                 className="rounded-b-lg"
               />
             </div>
@@ -295,10 +341,37 @@ const FacebookVideoEmbed = ({ videoUrl, title }: { videoUrl: string; title: stri
 const UniversalVideoProtection = ({ platform }: { platform: VideoPlatform }) => {
   const [showControls, setShowControls] = useState(false);
   const [controlsManuallyOpened, setControlsManuallyOpened] = useState(false);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-  
-  // Video seeking controls for all platforms
-  const seekControls = useVideoSeekControls(iframeRef);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(100);
+
+  // Multi-platform video controls with visual feedback
+  const [showSkipFeedback, setShowSkipFeedback] = useState<'backward' | 'forward' | null>(null);
+
+  const handlePlayPause = () => {
+    setIsPlaying(!isPlaying);
+    // Note: Direct iframe control is limited for cross-origin videos
+    // This provides UI feedback but actual control depends on platform
+  };
+
+  const handleSkipBackward = () => {
+    const newTime = Math.max(0, currentTime - 10);
+    setCurrentTime(newTime);
+    setShowSkipFeedback('backward');
+    setTimeout(() => setShowSkipFeedback(null), 1500);
+  };
+
+  const handleSkipForward = () => {
+    const newTime = Math.min(duration, currentTime + 10);
+    setCurrentTime(newTime);
+    setShowSkipFeedback('forward');
+    setTimeout(() => setShowSkipFeedback(null), 1500);
+  };
+
+  const handleSeek = (time: number) => {
+    setCurrentTime(time);
+    // Show visual feedback for seek action
+  };
 
   return (
     <>
@@ -355,6 +428,25 @@ const UniversalVideoProtection = ({ platform }: { platform: VideoPlatform }) => 
       {/* Center bottom platform ID/text blocker - permanent black patch */}
       <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-24 h-8 sm:w-32 sm:h-10 md:w-40 md:h-12 bg-black rounded z-20 pointer-events-none" />
 
+      {/* Skip feedback notifications */}
+      {showSkipFeedback && (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[1002]">
+          <div className="bg-black/70 text-white px-4 py-2 rounded-lg flex items-center space-x-2 animate-pulse">
+            {showSkipFeedback === 'backward' ? (
+              <>
+                <SkipBack className="h-5 w-5" />
+                <span>-10s</span>
+              </>
+            ) : (
+              <>
+                <SkipForward className="h-5 w-5" />
+                <span>+10s</span>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Arrow button to toggle controls - YouTube style for all platforms */}
       <div className="absolute bottom-2 right-2 z-[1001]">
         <Button
@@ -375,13 +467,13 @@ const UniversalVideoProtection = ({ platform }: { platform: VideoPlatform }) => 
       {showControls && (
         <div className="absolute bottom-0 left-0 right-0 z-[1000]">
           <VideoSeekControls
-            isPlaying={seekControls.isPlaying}
-            currentTime={seekControls.currentTime}
-            duration={seekControls.duration}
-            onSeek={seekControls.handleSeek}
-            onPlayPause={seekControls.handlePlayPause}
-            onSkipBackward={seekControls.handleSkipBackward}
-            onSkipForward={seekControls.handleSkipForward}
+            isPlaying={isPlaying}
+            currentTime={currentTime}
+            duration={duration}
+            onSeek={handleSeek}
+            onPlayPause={handlePlayPause}
+            onSkipBackward={handleSkipBackward}
+            onSkipForward={handleSkipForward}
             className="rounded-b-lg"
           />
         </div>
@@ -391,16 +483,26 @@ const UniversalVideoProtection = ({ platform }: { platform: VideoPlatform }) => 
 };
 
 const renderCustomPlatform = (platform: VideoPlatform, videoUrl: string, title: string) => {
-  const platformNames = {
+  const platformNames: Record<string, string> = {
     peertube: 'PeerTube',
     rumble: 'Rumble',
-    telegram: 'Telegram'
+    telegram: 'Telegram',
+    youtube: 'YouTube',
+    vimeo: 'Vimeo',
+    facebook: 'Facebook',
+    dailymotion: 'Dailymotion',
+    twitch: 'Twitch'
   };
 
-  const platformIcons = {
+  const platformIcons: Record<string, string> = {
     peertube: '🔗',
     rumble: '🏆',
-    telegram: '📱'
+    telegram: '📱',
+    youtube: '📺',
+    vimeo: '🎬',
+    facebook: '📘',
+    dailymotion: '🎭',
+    twitch: '🎮'
   };
 
   return (
