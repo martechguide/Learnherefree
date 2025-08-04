@@ -99,7 +99,7 @@ export default function FileManagement() {
   // Delete mutations
   const deletePdfFile = useMutation({
     mutationFn: async (id: string) => {
-      await apiRequest("DELETE", `/api/pdf/files/${id}`);
+      await apiRequest(`/api/pdf/files/${id}`, "DELETE");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/pdf/all-files"] });
@@ -112,7 +112,7 @@ export default function FileManagement() {
 
   const deletePptFile = useMutation({
     mutationFn: async (id: string) => {
-      await apiRequest("DELETE", `/api/ppt/files/${id}`);
+      await apiRequest(`/api/ppt/files/${id}`, "DELETE");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/ppt/all-files"] });
@@ -148,10 +148,10 @@ export default function FileManagement() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-gray-900">File Management Center</h1>
-        <div className="flex items-center gap-4 text-sm text-gray-600">
+    <div className="w-full max-w-full overflow-hidden space-y-6">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <h1 className="text-2xl lg:text-3xl font-bold text-gray-900">File Management Center</h1>
+        <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
           <div className="flex items-center gap-2">
             <FileText className="h-4 w-4" />
             <span>Total PDF: {pdfFiles.length}</span>
@@ -169,7 +169,7 @@ export default function FileManagement() {
 
       {/* Search and Filter Controls */}
       <div className="space-y-4">
-        <div className="flex items-center gap-4">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
             <Input
@@ -189,30 +189,30 @@ export default function FileManagement() {
         </div>
 
         {/* Category and Folder Filters */}
-        <div className="flex items-center gap-4">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 flex-wrap">
           <div className="flex items-center gap-2">
             <Filter className="h-4 w-4 text-gray-500" />
             <span className="text-sm font-medium text-gray-700">Filters:</span>
           </div>
           <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-            <SelectTrigger className="w-48">
+            <SelectTrigger className="w-full sm:w-48">
               <SelectValue placeholder="Select Category" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Categories</SelectItem>
               {categories.map(category => (
-                <SelectItem key={category} value={category}>{category}</SelectItem>
+                <SelectItem key={category} value={category || ""}>{category}</SelectItem>
               ))}
             </SelectContent>
           </Select>
           <Select value={selectedFolder} onValueChange={setSelectedFolder}>
-            <SelectTrigger className="w-48">
+            <SelectTrigger className="w-full sm:w-48">
               <SelectValue placeholder="Select Folder" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Folders</SelectItem>
               {folders.map(folder => (
-                <SelectItem key={folder} value={folder}>{folder}</SelectItem>
+                <SelectItem key={folder} value={folder || ""}>{folder}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -263,18 +263,18 @@ export default function FileManagement() {
                         <h4 className="text-sm font-medium text-gray-600 mb-2 flex items-center gap-2">
                           <Folder className="h-3 w-3 text-purple-600" />
                           {sectionName}
-                          <Badge variant="outline" size="sm">
+                          <Badge variant="outline">
                             {files.length}
                           </Badge>
                         </h4>
                         
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                           {files.map((file) => (
-                            <Card key={file.id} className="hover:shadow-md transition-shadow border-gray-200">
-                              <CardContent className="p-3">
+                            <Card key={file.id} className="hover:shadow-md transition-shadow border-gray-200 w-full">
+                              <CardContent className="p-3 w-full">
                                 <div className="flex items-start justify-between mb-2">
                                   <div className="flex items-center gap-2 flex-1 min-w-0">
-                                    {file.type === "pdf" ? (
+                                    {(file as any).type === "pdf" ? (
                                       <FileText className="h-4 w-4 text-red-600 flex-shrink-0" />
                                     ) : (
                                       <Presentation className="h-4 w-4 text-orange-600 flex-shrink-0" />
@@ -347,7 +347,7 @@ export default function FileManagement() {
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              {selectedFile?.type === "pdf" ? (
+              {(selectedFile as any)?.type === "pdf" ? (
                 <FileText className="h-5 w-5 text-red-600" />
               ) : (
                 <Presentation className="h-5 w-5 text-orange-600" />
@@ -383,10 +383,10 @@ export default function FileManagement() {
                 {(selectedFile.pageCount || selectedFile.slideCount) && (
                   <div>
                     <label className="text-sm font-medium text-gray-700">
-                      {selectedFile.type === "pdf" ? "Page Count" : "Slide Count"}
+                      {(selectedFile as any).type === "pdf" ? "Page Count" : "Slide Count"}
                     </label>
                     <p className="text-sm text-gray-600">
-                      {selectedFile.type === "pdf" ? selectedFile.pageCount : selectedFile.slideCount}
+                      {(selectedFile as any).type === "pdf" ? selectedFile.pageCount : selectedFile.slideCount}
                     </p>
                   </div>
                 )}

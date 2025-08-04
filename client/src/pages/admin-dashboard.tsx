@@ -836,7 +836,7 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 w-full max-w-full overflow-hidden">
       <header className="bg-white shadow-sm border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
@@ -857,9 +857,9 @@ export default function AdminDashboard() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <Card className="bg-white shadow">
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+      <main className="w-full max-w-full mx-auto py-6 px-4 sm:px-6 lg:px-8 overflow-hidden">
+        <Card className="bg-white shadow w-full max-w-full overflow-hidden">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full max-w-full overflow-hidden">
             <div className="border-b border-gray-200 px-6">
               <TabsList className="h-auto p-0 bg-transparent">
                 <div className="flex space-x-8">
@@ -2417,8 +2417,10 @@ export default function AdminDashboard() {
               <PPTManagementNew />
             </TabsContent>
 
-            <TabsContent value="file-management" className="p-6 mt-0">
-              <FileManagement />
+            <TabsContent value="file-management" className="p-0 sm:p-6 mt-0 w-full max-w-full overflow-hidden">
+              <div className="w-full max-w-full overflow-hidden">
+                <FileManagement />
+              </div>
             </TabsContent>
           </Tabs>
         </Card>
