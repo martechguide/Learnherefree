@@ -73,6 +73,9 @@ export default function PDFManagement() {
   const [showAddToCategoryDialog, setShowAddToCategoryDialog] = useState<string | null>(null);
   const [showAddToModuleDialog, setShowAddToModuleDialog] = useState<string | null>(null);
   const [showAddToSectionDialog, setShowAddToSectionDialog] = useState<string | null>(null);
+  const [showAddToCategoriesDialog, setShowAddToCategoriesDialog] = useState(false);
+  const [showAddToModulesDialog, setShowAddToModulesDialog] = useState(false);
+  const [showAddToSectionsDialog, setShowAddToSectionsDialog] = useState(false);
 
   // Edit states
   const [editingBatch, setEditingBatch] = useState<PdfBatch | null>(null);
@@ -236,7 +239,7 @@ export default function PDFManagement() {
             </DialogContent>
           </Dialog>
           
-          <Dialog open={showFileDialog} onOpenChange={setShowFileDialog}>
+          <Dialog open={showAddToCategoriesDialog} onOpenChange={setShowAddToCategoriesDialog}>
             <DialogTrigger asChild>
               <Button variant="outline" className="bg-green-50 hover:bg-green-100 text-green-700 border-green-200">
                 <Plus className="h-4 w-4 mr-2" />
@@ -253,7 +256,7 @@ export default function PDFManagement() {
                 subjectId="categories-direct"
                 fileType="pdf" 
                 onClose={() => {
-                  setShowFileDialog(false);
+                  setShowAddToCategoriesDialog(false);
                   queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
                 }}
               />
@@ -372,7 +375,7 @@ export default function PDFManagement() {
             </DialogContent>
           </Dialog>
           
-          <Dialog open={showFileDialog} onOpenChange={setShowFileDialog}>
+          <Dialog open={showAddToModulesDialog} onOpenChange={setShowAddToModulesDialog}>
             <DialogTrigger asChild>
               <Button variant="outline" className="bg-green-50 hover:bg-green-100 text-green-700 border-green-200">
                 <Plus className="h-4 w-4 mr-2" />
@@ -389,7 +392,7 @@ export default function PDFManagement() {
                 subjectId="modules-direct"
                 fileType="pdf" 
                 onClose={() => {
-                  setShowFileDialog(false);
+                  setShowAddToModulesDialog(false);
                   queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches", selectedBatch?.id, "courses"] });
                   queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
                 }}
@@ -511,7 +514,7 @@ export default function PDFManagement() {
             </DialogContent>
           </Dialog>
           
-          <Dialog open={showFileDialog} onOpenChange={setShowFileDialog}>
+          <Dialog open={showAddToSectionsDialog} onOpenChange={setShowAddToSectionsDialog}>
             <DialogTrigger asChild>
               <Button variant="outline" className="bg-green-50 hover:bg-green-100 text-green-700 border-green-200">
                 <Plus className="h-4 w-4 mr-2" />
@@ -529,7 +532,7 @@ export default function PDFManagement() {
                 subjectId="sections-direct"
                 fileType="pdf" 
                 onClose={() => {
-                  setShowFileDialog(false);
+                  setShowAddToSectionsDialog(false);
                   queryClient.invalidateQueries({ queryKey: ["/api/pdf/courses", selectedCourse?.id, "subjects"] });
                   queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
                 }}
@@ -651,7 +654,11 @@ export default function PDFManagement() {
               courseId={selectedCourse!.id}
               subjectId={selectedSubject!.id}
               fileType="pdf" 
-              onClose={() => setShowFileDialog(false)}
+              onClose={() => {
+                setShowFileDialog(false);
+                queryClient.invalidateQueries({ queryKey: ["/api/pdf/subjects", selectedSubject?.id, "files"] });
+                queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
+              }}
             />
           </DialogContent>
         </Dialog>
