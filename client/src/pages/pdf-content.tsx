@@ -250,7 +250,9 @@ export default function PDFContent() {
             </h2>
             
             {/* Direct Files in Category */}
-            {batchFiles.length > 0 && (
+            {batchFilesLoading ? (
+              <div className="text-center py-4">Loading category files...</div>
+            ) : batchFiles.length > 0 ? (
               <div className="mb-8">
                 <h3 className="text-lg font-semibold mb-4 flex items-center">
                   <FileText className="h-5 w-5 mr-2 text-green-600" />
@@ -276,7 +278,7 @@ export default function PDFContent() {
                             {file.platform}
                           </Badge>
                           <Badge variant="secondary" className="text-xs">
-                            {file.pageCount} pages
+                            {file.pageCount || 0} pages
                           </Badge>
                           <Button size="sm" variant="ghost" onClick={(e) => {
                             e.stopPropagation();
@@ -290,7 +292,7 @@ export default function PDFContent() {
                   ))}
                 </div>
               </div>
-            )}
+            ) : null}
             
             {/* Modules */}
             {coursesLoading ? (
