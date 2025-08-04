@@ -23,7 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft, FileText, Presentation, Eye } from "lucide-react";
+import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft, FileText, Presentation, Eye, FolderTree } from "lucide-react";
 import type { Batch, Course, Subject, Video as VideoType, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 import PdfManagement from "./admin/pdf-management";
@@ -858,11 +858,11 @@ export default function AdminDashboard() {
       </header>
 
       <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <Card className="bg-white shadow max-w-full overflow-hidden">
+        <Card className="bg-white shadow">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <div className="border-b border-gray-200 px-4 sm:px-6">
+            <div className="border-b border-gray-200 px-6">
               <TabsList className="h-auto p-0 bg-transparent">
-                <div className="flex space-x-4 sm:space-x-8 overflow-x-auto pb-2">
+                <div className="flex space-x-8">
                   <TabsTrigger 
                     value="batches" 
                     className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
@@ -892,10 +892,17 @@ export default function AdminDashboard() {
                     PPT Management
                   </TabsTrigger>
                   <TabsTrigger 
-                    value="file-management" 
+                    value="file-preview" 
                     className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-green-600 rounded-none px-1 py-4"
                   >
-                    <FolderOpen className="h-4 w-4 mr-2" />
+                    <Eye className="h-4 w-4 mr-2" />
+                    File Preview
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="file-management" 
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-purple-600 rounded-none px-1 py-4"
+                  >
+                    <FolderTree className="h-4 w-4 mr-2" />
                     File Management
                   </TabsTrigger>
                 </div>
@@ -2416,13 +2423,13 @@ export default function AdminDashboard() {
               <PptManagement />
             </TabsContent>
 
-            <TabsContent value="file-management" className="p-0 mt-0 w-full max-w-full overflow-hidden">
-              <div className="p-4 sm:p-6">
-                <FileManagement />
-              </div>
+            <TabsContent value="file-preview" className="p-6 mt-0">
+              <FilePreview />
             </TabsContent>
 
-
+            <TabsContent value="file-management" className="p-6 mt-0">
+              <FileManagement />
+            </TabsContent>
           </Tabs>
         </Card>
 

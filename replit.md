@@ -57,10 +57,18 @@ Preferred communication style: Simple, everyday language.
 - **Timeline Scrubbing**: Interactive seek bar for precise video navigation
 
 ## PDF & PPT Management System
-- **Full PDF/PPT Management**: Complete file management system for PDF and PPT content with upload functionality
-- **Admin Interface**: Comprehensive admin controls for PDF and PPT files with enhanced file forms
-- **File Management**: Advanced file management interface for organizing and managing all uploaded files
-- **Platform Support**: Multiple platform support including Google Drive, OneDrive, Dropbox, Scribd, Canva, and direct upload
+- **Folder-Based Hierarchy**: Categories → Modules → Sections → Files (completely separate from video management)
+- **Multi-Level Upload Support**: Files can be uploaded at any level (Category, Module, Section, or Individual)
+- **Platform Integration**: Google Drive, OneDrive, Dropbox, Scribd, Canva, Direct Upload, HTML Embed
+- **Enhanced File Form**: Unified `EnhancedFileForm` component with dynamic platform-specific placeholders
+- **Canva Integration**: Full support for Canva PDF and PPT documents with proper embed URLs
+- **File Upload**: Direct file upload capability alongside URL-based embedding
+- **HTML Embed**: Custom HTML embed code support for specialized integrations
+- **Content Management Style Navigation**: Folder-based navigation similar to video content management
+- **Renamed Hierarchy**: Uses different naming (Categories vs Batches, Modules vs Courses, Sections vs Subjects) to avoid conflicts
+- **Independent Operation**: PDF/PPT system operates completely independently from video content system
+- **Fresh Data Architecture**: All old PDF data cleared, fresh structure implemented (August 2025)
+- **English Interface**: Complete language conversion from Hindi to English across all File Management components (August 2025)
 
 
 

@@ -12,7 +12,6 @@ import { Folder, Plus, Edit, Trash2, ArrowLeft, FileText, Eye, FolderOpen, Uploa
 import { apiRequest } from "@/lib/queryClient";
 import { EnhancedFileForm } from "@/components/enhanced-file-form";
 
-
 interface PdfBatch {
   id: string;
   title: string;
