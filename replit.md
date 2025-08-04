@@ -55,6 +55,12 @@ Preferred communication style: Simple, everyday language.
 - **Video Seeking Controls**: Custom forward/backward seeking with interactive timeline
 - **Hover Controls**: Video controls appear on hover with play/pause, skip, and volume
 - **Timeline Scrubbing**: Interactive seek bar for precise video navigation
+- **Multi-Platform File Support**: Enhanced PDF and PPT management with support for multiple platforms:
+  - **Platform Support**: Google Drive, OneDrive, Dropbox, Scribd, Canva, Direct Upload, HTML Embed
+  - **Enhanced File Form**: Unified `EnhancedFileForm` component with dynamic platform-specific placeholders
+  - **Canva Integration**: Full support for Canva PDF and PPT documents with proper embed URLs
+  - **File Upload**: Direct file upload capability alongside URL-based embedding
+  - **HTML Embed**: Custom HTML embed code support for specialized integrations
 - **Admin Features**: Admin dashboard for content and user management
 
 

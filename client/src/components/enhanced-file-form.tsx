@@ -21,10 +21,10 @@ export function EnhancedFileForm({ subjectId, batchId, courseId, onClose, fileTy
   const [description, setDescription] = useState("");
   const [fileUrl, setFileUrl] = useState("");
   const [embedUrl, setEmbedUrl] = useState("");
-  const [platform, setPlatform] = useState("google_drive");
+  const [platform, setPlatform] = useState(fileType === 'pdf' ? "google_drive" : "google_slides");
   const [htmlCode, setHtmlCode] = useState("");
-  const [pageCount, setPageCount] = useState("");
-  const [slideCount, setSlideCount] = useState("");
+  const [pageCount, setPageCount] = useState("1");
+  const [slideCount, setSlideCount] = useState("1");
   const [fileUpload, setFileUpload] = useState<File | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -34,14 +34,19 @@ export function EnhancedFileForm({ subjectId, batchId, courseId, onClose, fileTy
       return await apiRequest("POST", `/api/${fileType}/files`, data);
     },
     onSuccess: () => {
-      // Invalidate appropriate cache based on context
+      // Invalidate ALL related caches to ensure fresh data
+      queryClient.invalidateQueries({ queryKey: [`/api/${fileType}/batches`] });
+      
       if (subjectId && subjectId !== "batch-direct" && subjectId !== "course-direct") {
         queryClient.invalidateQueries({ queryKey: [`/api/${fileType}/subjects`, subjectId, "files"] });
-      } else if (batchId) {
-        queryClient.invalidateQueries({ queryKey: [`/api/${fileType}/batches`] });
-      } else if (courseId) {
-        queryClient.invalidateQueries({ queryKey: [`/api/${fileType}/courses`] });
       }
+      if (batchId) {
+        queryClient.invalidateQueries({ queryKey: [`/api/${fileType}/batches`, batchId, "courses"] });
+      }
+      if (courseId) {
+        queryClient.invalidateQueries({ queryKey: [`/api/${fileType}/courses`, courseId, "subjects"] });
+      }
+      
       toast({ title: "Success", description: `${fileType.toUpperCase()} File added successfully` });
       onClose();
     },
@@ -62,6 +67,7 @@ export function EnhancedFileForm({ subjectId, batchId, courseId, onClose, fileTy
         { value: "onedrive", label: "OneDrive" },
         { value: "dropbox", label: "Dropbox" },
         { value: "scribd", label: "Scribd" },
+        { value: "canva", label: "Canva" },
         { value: "upload", label: "File Upload" },
         { value: "html_embed", label: "HTML Embed Code" }
       ];
@@ -80,6 +86,22 @@ export function EnhancedFileForm({ subjectId, batchId, courseId, onClose, fileTy
   const getPlaceholder = () => {
     if (platform === 'scribd') {
       return 'https://www.scribd.com/document/...';
+    } else if (platform === 'canva') {
+      if (fileType === 'pdf') {
+        return 'https://www.canva.com/design/.../view';
+      } else {
+        return 'https://www.canva.com/design/...';
+      }
+    } else if (platform === 'google_drive') {
+      return 'https://drive.google.com/file/d/...';
+    } else if (platform === 'onedrive') {
+      return 'https://1drv.ms/...';
+    } else if (platform === 'dropbox') {
+      return 'https://www.dropbox.com/s/...';
+    } else if (platform === 'google_slides') {
+      return 'https://docs.google.com/presentation/d/...';
+    } else if (platform === 'powerpoint_online') {
+      return 'https://onedrive.live.com/embed?resid=...';
     } else if (platform === 'upload') {
       return 'Upload file URL...';
     } else if (fileType === 'pdf') {
@@ -92,6 +114,22 @@ export function EnhancedFileForm({ subjectId, batchId, courseId, onClose, fileTy
   const getEmbedPlaceholder = () => {
     if (platform === 'scribd') {
       return 'https://www.scribd.com/embeds/...';
+    } else if (platform === 'canva') {
+      if (fileType === 'pdf') {
+        return 'https://www.canva.com/design/.../view?embed';
+      } else {
+        return 'https://www.canva.com/design/.../edit?embed';
+      }
+    } else if (platform === 'google_drive') {
+      return 'https://drive.google.com/file/d/.../preview';
+    } else if (platform === 'onedrive') {
+      return 'https://1drv.ms/.../embed';
+    } else if (platform === 'dropbox') {
+      return 'https://www.dropbox.com/s/.../preview';
+    } else if (platform === 'google_slides') {
+      return 'https://docs.google.com/presentation/d/.../embed';
+    } else if (platform === 'powerpoint_online') {
+      return 'https://onedrive.live.com/embed?resid=...';
     } else if (fileType === 'pdf') {
       return 'https://drive.google.com/file/d/.../preview';
     } else {
@@ -193,7 +231,8 @@ export function EnhancedFileForm({ subjectId, batchId, courseId, onClose, fileTy
       ) : (
         <div>
           <Label htmlFor="fileUrl">
-            {platform === 'scribd' ? 'Scribd Document URL' : 'File URL'}
+            {platform === 'scribd' ? 'Scribd Document URL' : 
+             platform === 'canva' ? 'Canva Document URL' : 'File URL'}
           </Label>
           <Input
             id="fileUrl"
