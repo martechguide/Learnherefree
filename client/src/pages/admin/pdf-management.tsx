@@ -219,21 +219,47 @@ export default function PDFManagement() {
           <Folder className="h-6 w-6 mr-3 text-amber-600" />
           PDF Categories - Main Folders
         </h2>
-        <Dialog open={showBatchDialog} onOpenChange={setShowBatchDialog}>
-          <DialogTrigger asChild>
-            <Button className="bg-amber-600 hover:bg-amber-700">
-              <Plus className="h-4 w-4 mr-2" />
-              Create New Category
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Create PDF Category</DialogTitle>
-              <DialogDescription>Create a new main category folder for organizing PDF content</DialogDescription>
-            </DialogHeader>
-            <BatchForm onClose={() => setShowBatchDialog(false)} />
-          </DialogContent>
-        </Dialog>
+        <div className="flex space-x-2">
+          <Dialog open={showBatchDialog} onOpenChange={setShowBatchDialog}>
+            <DialogTrigger asChild>
+              <Button className="bg-amber-600 hover:bg-amber-700">
+                <Plus className="h-4 w-4 mr-2" />
+                Create New Category
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Create PDF Category</DialogTitle>
+                <DialogDescription>Create a new main category folder for organizing PDF content</DialogDescription>
+              </DialogHeader>
+              <BatchForm onClose={() => setShowBatchDialog(false)} />
+            </DialogContent>
+          </Dialog>
+          
+          <Dialog open={showFileDialog} onOpenChange={setShowFileDialog}>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="bg-green-50 hover:bg-green-100 text-green-700 border-green-200">
+                <Plus className="h-4 w-4 mr-2" />
+                Add PDF File
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Add PDF File to Categories</DialogTitle>
+                <DialogDescription>Add a PDF file directly to the main categories level</DialogDescription>
+              </DialogHeader>
+              <EnhancedFileForm 
+                batchId=""
+                subjectId="categories-direct"
+                fileType="pdf" 
+                onClose={() => {
+                  setShowFileDialog(false);
+                  queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
+                }}
+              />
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -297,6 +323,17 @@ export default function PDFManagement() {
                     />
                   </DialogContent>
                 </Dialog>
+                
+                <Button 
+                  variant="outline" 
+                  className="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200"
+                  onClick={() => {
+                    toast({ title: "Visual Editor", description: "PDF visual editor will be available soon for " + batch.title });
+                  }}
+                >
+                  <Edit className="h-4 w-4 mr-2" />
+                  Visual Editor
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -318,21 +355,48 @@ export default function PDFManagement() {
             PDF Modules in "{selectedBatch?.title}"
           </h2>
         </div>
-        <Dialog open={showCourseDialog} onOpenChange={setShowCourseDialog}>
-          <DialogTrigger asChild>
-            <Button className="bg-blue-600 hover:bg-blue-700">
-              <Plus className="h-4 w-4 mr-2" />
-              Create New Module
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Create PDF Module</DialogTitle>
-              <DialogDescription>Create a new module folder within {selectedBatch?.title}</DialogDescription>
-            </DialogHeader>
-            <CourseForm batchId={selectedBatch!.id} onClose={() => setShowCourseDialog(false)} />
-          </DialogContent>
-        </Dialog>
+        <div className="flex space-x-2">
+          <Dialog open={showCourseDialog} onOpenChange={setShowCourseDialog}>
+            <DialogTrigger asChild>
+              <Button className="bg-blue-600 hover:bg-blue-700">
+                <Plus className="h-4 w-4 mr-2" />
+                Create New Module
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Create PDF Module</DialogTitle>
+                <DialogDescription>Create a new module folder within {selectedBatch?.title}</DialogDescription>
+              </DialogHeader>
+              <CourseForm batchId={selectedBatch!.id} onClose={() => setShowCourseDialog(false)} />
+            </DialogContent>
+          </Dialog>
+          
+          <Dialog open={showFileDialog} onOpenChange={setShowFileDialog}>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="bg-green-50 hover:bg-green-100 text-green-700 border-green-200">
+                <Plus className="h-4 w-4 mr-2" />
+                Add PDF File
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Add PDF File to Modules</DialogTitle>
+                <DialogDescription>Add a PDF file directly to the modules level in {selectedBatch?.title}</DialogDescription>
+              </DialogHeader>
+              <EnhancedFileForm 
+                batchId={selectedBatch!.id}
+                subjectId="modules-direct"
+                fileType="pdf" 
+                onClose={() => {
+                  setShowFileDialog(false);
+                  queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches", selectedBatch?.id, "courses"] });
+                  queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
+                }}
+              />
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -398,6 +462,17 @@ export default function PDFManagement() {
                     />
                   </DialogContent>
                 </Dialog>
+                
+                <Button 
+                  variant="outline" 
+                  className="w-full bg-purple-50 hover:bg-purple-100 text-purple-700 border-purple-200"
+                  onClick={() => {
+                    toast({ title: "Visual Editor", description: "PDF visual editor will be available soon for " + course.title });
+                  }}
+                >
+                  <Edit className="h-4 w-4 mr-2" />
+                  Visual Editor
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -419,21 +494,49 @@ export default function PDFManagement() {
             PDF Sections in "{selectedCourse?.title}"
           </h2>
         </div>
-        <Dialog open={showSubjectDialog} onOpenChange={setShowSubjectDialog}>
-          <DialogTrigger asChild>
-            <Button className="bg-purple-600 hover:bg-purple-700">
-              <Plus className="h-4 w-4 mr-2" />
-              Create New Section
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Create PDF Section</DialogTitle>
-              <DialogDescription>Create a new section folder within {selectedCourse?.title}</DialogDescription>
-            </DialogHeader>
-            <SubjectForm courseId={selectedCourse!.id} onClose={() => setShowSubjectDialog(false)} />
-          </DialogContent>
-        </Dialog>
+        <div className="flex space-x-2">
+          <Dialog open={showSubjectDialog} onOpenChange={setShowSubjectDialog}>
+            <DialogTrigger asChild>
+              <Button className="bg-purple-600 hover:bg-purple-700">
+                <Plus className="h-4 w-4 mr-2" />
+                Create New Section
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Create PDF Section</DialogTitle>
+                <DialogDescription>Create a new section folder within {selectedCourse?.title}</DialogDescription>
+              </DialogHeader>
+              <SubjectForm courseId={selectedCourse!.id} onClose={() => setShowSubjectDialog(false)} />
+            </DialogContent>
+          </Dialog>
+          
+          <Dialog open={showFileDialog} onOpenChange={setShowFileDialog}>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="bg-green-50 hover:bg-green-100 text-green-700 border-green-200">
+                <Plus className="h-4 w-4 mr-2" />
+                Add PDF File
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Add PDF File to Sections</DialogTitle>
+                <DialogDescription>Add a PDF file directly to the sections level in {selectedCourse?.title}</DialogDescription>
+              </DialogHeader>
+              <EnhancedFileForm 
+                batchId={selectedBatch!.id}
+                courseId={selectedCourse!.id}
+                subjectId="sections-direct"
+                fileType="pdf" 
+                onClose={() => {
+                  setShowFileDialog(false);
+                  queryClient.invalidateQueries({ queryKey: ["/api/pdf/courses", selectedCourse?.id, "subjects"] });
+                  queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
+                }}
+              />
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -499,6 +602,17 @@ export default function PDFManagement() {
                     />
                   </DialogContent>
                 </Dialog>
+                
+                <Button 
+                  variant="outline" 
+                  className="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200"
+                  onClick={() => {
+                    toast({ title: "Visual Editor", description: "PDF visual editor will be available soon for " + subject.title });
+                  }}
+                >
+                  <Edit className="h-4 w-4 mr-2" />
+                  Visual Editor
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -573,12 +687,25 @@ export default function PDFManagement() {
               </div>
               
               <div className="flex items-center justify-between">
-                <Badge variant="secondary" className="text-xs">
-                  {file.platform}
-                </Badge>
-                <Badge variant="outline" className="text-xs">
-                  {file.pageCount} pages
-                </Badge>
+                <div className="flex gap-1">
+                  <Badge variant="secondary" className="text-xs">
+                    {file.platform}
+                  </Badge>
+                  <Badge variant="outline" className="text-xs">
+                    {file.pageCount} pages
+                  </Badge>
+                </div>
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  className="bg-orange-50 hover:bg-orange-100 text-orange-700 border-orange-200"
+                  onClick={() => {
+                    toast({ title: "Visual Editor", description: "PDF visual editor will be available soon for " + file.title });
+                  }}
+                >
+                  <Edit className="h-3 w-3 mr-1" />
+                  Editor
+                </Button>
               </div>
             </CardContent>
           </Card>
