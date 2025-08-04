@@ -70,6 +70,9 @@ export default function PDFManagement() {
   const [showCourseDialog, setShowCourseDialog] = useState(false);
   const [showSubjectDialog, setShowSubjectDialog] = useState(false);
   const [showFileDialog, setShowFileDialog] = useState(false);
+  const [showAddToCategoryDialog, setShowAddToCategoryDialog] = useState<string | null>(null);
+  const [showAddToModuleDialog, setShowAddToModuleDialog] = useState<string | null>(null);
+  const [showAddToSectionDialog, setShowAddToSectionDialog] = useState<string | null>(null);
 
   // Edit states
   const [editingBatch, setEditingBatch] = useState<PdfBatch | null>(null);
@@ -234,7 +237,7 @@ export default function PDFManagement() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {batches && batches.map((batch: PdfBatch) => (
+        {batches && Array.isArray(batches) && batches.map((batch: PdfBatch) => (
           <Card key={batch.id} className="hover:shadow-lg transition-shadow cursor-pointer border-amber-200">
             <CardContent className="p-6">
               <div className="flex items-start justify-between mb-4">
@@ -271,7 +274,7 @@ export default function PDFManagement() {
                   Open Category Folder
                 </Button>
                 
-                <Dialog>
+                <Dialog open={showAddToCategoryDialog === batch.id} onOpenChange={(open) => setShowAddToCategoryDialog(open ? batch.id : null)}>
                   <DialogTrigger asChild>
                     <Button variant="outline" className="w-full">
                       <Upload className="h-4 w-4 mr-2" />
@@ -287,7 +290,10 @@ export default function PDFManagement() {
                       batchId={batch.id}
                       subjectId="batch-direct"
                       fileType="pdf" 
-                      onClose={() => queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] })}
+                      onClose={() => {
+                        setShowAddToCategoryDialog(null);
+                        queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
+                      }}
                     />
                   </DialogContent>
                 </Dialog>
@@ -330,7 +336,7 @@ export default function PDFManagement() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {courses && courses.map((course: PdfCourse) => (
+        {courses && Array.isArray(courses) && courses.map((course: PdfCourse) => (
           <Card key={course.id} className="hover:shadow-lg transition-shadow cursor-pointer border-blue-200">
             <CardContent className="p-6">
               <div className="flex items-start justify-between mb-4">
@@ -367,7 +373,7 @@ export default function PDFManagement() {
                   Open Module Folder
                 </Button>
                 
-                <Dialog>
+                <Dialog open={showAddToModuleDialog === course.id} onOpenChange={(open) => setShowAddToModuleDialog(open ? course.id : null)}>
                   <DialogTrigger asChild>
                     <Button variant="outline" className="w-full">
                       <Upload className="h-4 w-4 mr-2" />
@@ -384,7 +390,11 @@ export default function PDFManagement() {
                       courseId={course.id}
                       subjectId="course-direct"
                       fileType="pdf" 
-                      onClose={() => queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches", selectedBatch?.id, "courses"] })}
+                      onClose={() => {
+                        setShowAddToModuleDialog(null);
+                        queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches", selectedBatch?.id, "courses"] });
+                        queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
+                      }}
                     />
                   </DialogContent>
                 </Dialog>
@@ -427,7 +437,7 @@ export default function PDFManagement() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {subjects && subjects.map((subject: PdfSubject) => (
+        {subjects && Array.isArray(subjects) && subjects.map((subject: PdfSubject) => (
           <Card key={subject.id} className="hover:shadow-lg transition-shadow cursor-pointer border-purple-200">
             <CardContent className="p-6">
               <div className="flex items-start justify-between mb-4">
@@ -464,7 +474,7 @@ export default function PDFManagement() {
                   View PDF Files
                 </Button>
                 
-                <Dialog>
+                <Dialog open={showAddToSectionDialog === subject.id} onOpenChange={(open) => setShowAddToSectionDialog(open ? subject.id : null)}>
                   <DialogTrigger asChild>
                     <Button variant="outline" className="w-full">
                       <Upload className="h-4 w-4 mr-2" />
@@ -481,7 +491,11 @@ export default function PDFManagement() {
                       courseId={selectedCourse!.id}
                       subjectId={subject.id}
                       fileType="pdf" 
-                      onClose={() => queryClient.invalidateQueries({ queryKey: ["/api/pdf/courses", selectedCourse?.id, "subjects"] })}
+                      onClose={() => {
+                        setShowAddToSectionDialog(null);
+                        queryClient.invalidateQueries({ queryKey: ["/api/pdf/courses", selectedCourse?.id, "subjects"] });
+                        queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
+                      }}
                     />
                   </DialogContent>
                 </Dialog>
@@ -530,7 +544,7 @@ export default function PDFManagement() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {files && files.map((file: PdfFile) => (
+        {files && Array.isArray(files) && files.map((file: PdfFile) => (
           <Card key={file.id} className="hover:shadow-lg transition-shadow border-green-200">
             <CardContent className="p-4">
               <div className="flex items-start justify-between mb-3">
