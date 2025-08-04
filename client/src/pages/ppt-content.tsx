@@ -15,24 +15,24 @@ export default function PPTContent() {
   const [currentSlide, setCurrentSlide] = useState(1);
 
   // Fetch PPT batches
-  const { data: batches, isLoading: batchesLoading } = useQuery({
+  const { data: batches = [], isLoading: batchesLoading } = useQuery<PptBatch[]>({
     queryKey: ["/api/ppt/batches"],
   });
 
   // Fetch courses for selected batch
-  const { data: courses, isLoading: coursesLoading } = useQuery({
+  const { data: courses = [], isLoading: coursesLoading } = useQuery<PptCourse[]>({
     queryKey: ["/api/ppt/batches", selectedBatch, "courses"],
     enabled: !!selectedBatch,
   });
 
   // Fetch subjects for selected course
-  const { data: subjects, isLoading: subjectsLoading } = useQuery({
+  const { data: subjects = [], isLoading: subjectsLoading } = useQuery<PptSubject[]>({
     queryKey: ["/api/ppt/courses", selectedCourse, "subjects"],
     enabled: !!selectedCourse,
   });
 
   // Fetch PPTs for selected subject
-  const { data: ppts, isLoading: pptsLoading } = useQuery({
+  const { data: ppts = [], isLoading: pptsLoading } = useQuery<PptFile[]>({
     queryKey: ["/api/ppt/subjects", selectedSubject, "files"],
     enabled: !!selectedSubject,
   });

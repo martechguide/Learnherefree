@@ -15,24 +15,24 @@ export default function PDFContent() {
   const [currentPage, setCurrentPage] = useState(1);
 
   // Fetch PDF batches
-  const { data: batches, isLoading: batchesLoading } = useQuery({
+  const { data: batches = [], isLoading: batchesLoading } = useQuery<PdfBatch[]>({
     queryKey: ["/api/pdf/batches"],
   });
 
   // Fetch courses for selected batch
-  const { data: courses, isLoading: coursesLoading } = useQuery({
+  const { data: courses = [], isLoading: coursesLoading } = useQuery<PdfCourse[]>({
     queryKey: ["/api/pdf/batches", selectedBatch, "courses"],
     enabled: !!selectedBatch,
   });
 
   // Fetch subjects for selected course
-  const { data: subjects, isLoading: subjectsLoading } = useQuery({
+  const { data: subjects = [], isLoading: subjectsLoading } = useQuery<PdfSubject[]>({
     queryKey: ["/api/pdf/courses", selectedCourse, "subjects"],
     enabled: !!selectedCourse,
   });
 
   // Fetch PDFs for selected subject
-  const { data: pdfs, isLoading: pdfsLoading } = useQuery({
+  const { data: pdfs = [], isLoading: pdfsLoading } = useQuery<PdfFile[]>({
     queryKey: ["/api/pdf/subjects", selectedSubject, "files"],
     enabled: !!selectedSubject,
   });
