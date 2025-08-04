@@ -851,6 +851,264 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // PDF PATCH/DELETE routes
+  app.patch("/api/pdf/batches/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const { id } = req.params;
+      const batchData = insertPdfBatchSchema.partial().parse(req.body);
+      const batch = await storage.updatePdfBatch(id, batchData);
+      res.json(batch);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid batch data", errors: error.errors });
+      }
+      console.error("Error updating PDF batch:", error);
+      res.status(500).json({ message: "Failed to update PDF batch" });
+    }
+  });
+
+  app.delete("/api/pdf/batches/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const { id } = req.params;
+      await storage.deletePdfBatch(id);
+      res.json({ message: "PDF batch deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting PDF batch:", error);
+      res.status(500).json({ message: "Failed to delete PDF batch" });
+    }
+  });
+
+  app.patch("/api/pdf/courses/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const { id } = req.params;
+      const courseData = insertPdfCourseSchema.partial().parse(req.body);
+      const course = await storage.updatePdfCourse(id, courseData);
+      res.json(course);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid course data", errors: error.errors });
+      }
+      console.error("Error updating PDF course:", error);
+      res.status(500).json({ message: "Failed to update PDF course" });
+    }
+  });
+
+  app.delete("/api/pdf/courses/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const { id } = req.params;
+      await storage.deletePdfCourse(id);
+      res.json({ message: "PDF course deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting PDF course:", error);
+      res.status(500).json({ message: "Failed to delete PDF course" });
+    }
+  });
+
+  app.patch("/api/pdf/subjects/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const { id } = req.params;
+      const subjectData = insertPdfSubjectSchema.partial().parse(req.body);
+      const subject = await storage.updatePdfSubject(id, subjectData);
+      res.json(subject);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid subject data", errors: error.errors });
+      }
+      console.error("Error updating PDF subject:", error);
+      res.status(500).json({ message: "Failed to update PDF subject" });
+    }
+  });
+
+  app.delete("/api/pdf/subjects/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const { id } = req.params;
+      await storage.deletePdfSubject(id);
+      res.json({ message: "PDF subject deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting PDF subject:", error);
+      res.status(500).json({ message: "Failed to delete PDF subject" });
+    }
+  });
+
+  app.patch("/api/pdf/files/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const { id } = req.params;
+      const fileData = insertPdfFileSchema.partial().parse(req.body);
+      const file = await storage.updatePdfFile(id, fileData);
+      res.json(file);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid file data", errors: error.errors });
+      }
+      console.error("Error updating PDF file:", error);
+      res.status(500).json({ message: "Failed to update PDF file" });
+    }
+  });
+
+  app.delete("/api/pdf/files/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const { id } = req.params;
+      await storage.deletePdfFile(id);
+      res.json({ message: "PDF file deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting PDF file:", error);
+      res.status(500).json({ message: "Failed to delete PDF file" });
+    }
+  });
+
+  // PPT PATCH/DELETE routes
+  app.patch("/api/ppt/batches/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const { id } = req.params;
+      const batchData = insertPptBatchSchema.partial().parse(req.body);
+      const batch = await storage.updatePptBatch(id, batchData);
+      res.json(batch);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid batch data", errors: error.errors });
+      }
+      console.error("Error updating PPT batch:", error);
+      res.status(500).json({ message: "Failed to update PPT batch" });
+    }
+  });
+
+  app.delete("/api/ppt/batches/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const { id } = req.params;
+      await storage.deletePptBatch(id);
+      res.json({ message: "PPT batch deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting PPT batch:", error);
+      res.status(500).json({ message: "Failed to delete PPT batch" });
+    }
+  });
+
+  app.patch("/api/ppt/courses/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const { id } = req.params;
+      const courseData = insertPptCourseSchema.partial().parse(req.body);
+      const course = await storage.updatePptCourse(id, courseData);
+      res.json(course);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid course data", errors: error.errors });
+      }
+      console.error("Error updating PPT course:", error);
+      res.status(500).json({ message: "Failed to update PPT course" });
+    }
+  });
+
+  app.delete("/api/ppt/courses/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const { id } = req.params;
+      await storage.deletePptCourse(id);
+      res.json({ message: "PPT course deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting PPT course:", error);
+      res.status(500).json({ message: "Failed to delete PPT course" });
+    }
+  });
+
+  app.patch("/api/ppt/subjects/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const { id } = req.params;
+      const subjectData = insertPptSubjectSchema.partial().parse(req.body);
+      const subject = await storage.updatePptSubject(id, subjectData);
+      res.json(subject);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid subject data", errors: error.errors });
+      }
+      console.error("Error updating PPT subject:", error);
+      res.status(500).json({ message: "Failed to update PPT subject" });
+    }
+  });
+
+  app.delete("/api/ppt/subjects/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const { id } = req.params;
+      await storage.deletePptSubject(id);
+      res.json({ message: "PPT subject deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting PPT subject:", error);
+      res.status(500).json({ message: "Failed to delete PPT subject" });
+    }
+  });
+
+  app.patch("/api/ppt/files/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const { id } = req.params;
+      const fileData = insertPptFileSchema.partial().parse(req.body);
+      const file = await storage.updatePptFile(id, fileData);
+      res.json(file);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid file data", errors: error.errors });
+      }
+      console.error("Error updating PPT file:", error);
+      res.status(500).json({ message: "Failed to update PPT file" });
+    }
+  });
+
+  app.delete("/api/ppt/files/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const { id } = req.params;
+      await storage.deletePptFile(id);
+      res.json({ message: "PPT file deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting PPT file:", error);
+      res.status(500).json({ message: "Failed to delete PPT file" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

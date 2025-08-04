@@ -40,6 +40,18 @@ export default function PdfManagement() {
   const [showCourseDialog, setShowCourseDialog] = useState(false);
   const [showSubjectDialog, setShowSubjectDialog] = useState(false);
   const [showFileDialog, setShowFileDialog] = useState(false);
+  
+  // Edit dialogs
+  const [editBatchDialog, setEditBatchDialog] = useState(false);
+  const [editCourseDialog, setEditCourseDialog] = useState(false);
+  const [editSubjectDialog, setEditSubjectDialog] = useState(false);
+  const [editFileDialog, setEditFileDialog] = useState(false);
+  
+  // Selected items for editing
+  const [editingBatch, setEditingBatch] = useState<PdfBatch | null>(null);
+  const [editingCourse, setEditingCourse] = useState<PdfCourse | null>(null);
+  const [editingSubject, setEditingSubject] = useState<PdfSubject | null>(null);
+  const [editingFile, setEditingFile] = useState<PdfFile | null>(null);
 
   // Fetch PDF Batches
   const { data: batches, isLoading: batchesLoading } = useQuery<PdfBatch[]>({
@@ -78,6 +90,97 @@ export default function PdfManagement() {
       setTimeout(() => {
         window.location.href = "/api/login";
       }, 500);
+    }
+  };
+
+  // Delete mutations
+  const deleteBatchMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return await apiRequest("DELETE", `/api/pdf/batches/${id}`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
+      toast({ title: "Success", description: "PDF batch deleted successfully" });
+      setSelectedBatch("");
+      setSelectedCourse("");
+      setSelectedSubject("");
+    },
+    onError: handleError,
+  });
+
+  const deleteCourseMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return await apiRequest("DELETE", `/api/pdf/courses/${id}`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches", selectedBatch, "courses"] });
+      toast({ title: "Success", description: "PDF course deleted successfully" });
+      setSelectedCourse("");
+      setSelectedSubject("");
+    },
+    onError: handleError,
+  });
+
+  const deleteSubjectMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return await apiRequest("DELETE", `/api/pdf/subjects/${id}`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/pdf/courses", selectedCourse, "subjects"] });
+      toast({ title: "Success", description: "PDF subject deleted successfully" });
+      setSelectedSubject("");
+    },
+    onError: handleError,
+  });
+
+  const deleteFileMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return await apiRequest("DELETE", `/api/pdf/files/${id}`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/pdf/subjects", selectedSubject, "files"] });
+      toast({ title: "Success", description: "PDF file deleted successfully" });
+    },
+    onError: handleError,
+  });
+
+  const handleDelete = (type: string, id: string, name: string) => {
+    if (confirm(`Are you sure you want to delete "${name}"? This action cannot be undone.`)) {
+      switch (type) {
+        case 'batch':
+          deleteBatchMutation.mutate(id);
+          break;
+        case 'course':
+          deleteCourseMutation.mutate(id);
+          break;
+        case 'subject':
+          deleteSubjectMutation.mutate(id);
+          break;
+        case 'file':
+          deleteFileMutation.mutate(id);
+          break;
+      }
+    }
+  };
+
+  const handleEdit = (type: string, item: any) => {
+    switch (type) {
+      case 'batch':
+        setEditingBatch(item);
+        setEditBatchDialog(true);
+        break;
+      case 'course':
+        setEditingCourse(item);
+        setEditCourseDialog(true);
+        break;
+      case 'subject':
+        setEditingSubject(item);
+        setEditSubjectDialog(true);
+        break;
+      case 'file':
+        setEditingFile(item);
+        setEditFileDialog(true);
+        break;
     }
   };
 
@@ -148,7 +251,7 @@ export default function PdfManagement() {
                       className="h-6 w-6 p-0"
                       onClick={(e) => {
                         e.stopPropagation();
-                        toast({ title: "Coming Soon", description: "Edit batch functionality will be available soon" });
+                        handleEdit('batch', batch);
                       }}
                     >
                       <Edit className="h-3 w-3" />
@@ -159,7 +262,7 @@ export default function PdfManagement() {
                       className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
                       onClick={(e) => {
                         e.stopPropagation();
-                        toast({ title: "Coming Soon", description: "Delete batch functionality will be available soon" });
+                        handleDelete('batch', batch.id, batch.title);
                       }}
                     >
                       <Trash2 className="h-3 w-3" />
@@ -226,7 +329,7 @@ export default function PdfManagement() {
                       className="h-6 w-6 p-0"
                       onClick={(e) => {
                         e.stopPropagation();
-                        toast({ title: "Coming Soon", description: "Edit course functionality will be available soon" });
+                        handleEdit('course', course);
                       }}
                     >
                       <Edit className="h-3 w-3" />
@@ -237,7 +340,7 @@ export default function PdfManagement() {
                       className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
                       onClick={(e) => {
                         e.stopPropagation();
-                        toast({ title: "Coming Soon", description: "Delete course functionality will be available soon" });
+                        handleDelete('course', course.id, course.title);
                       }}
                     >
                       <Trash2 className="h-3 w-3" />
@@ -301,7 +404,7 @@ export default function PdfManagement() {
                       className="h-6 w-6 p-0"
                       onClick={(e) => {
                         e.stopPropagation();
-                        toast({ title: "Coming Soon", description: "Edit subject functionality will be available soon" });
+                        handleEdit('subject', subject);
                       }}
                     >
                       <Edit className="h-3 w-3" />
@@ -312,7 +415,7 @@ export default function PdfManagement() {
                       className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
                       onClick={(e) => {
                         e.stopPropagation();
-                        toast({ title: "Coming Soon", description: "Delete subject functionality will be available soon" });
+                        handleDelete('subject', subject.id, subject.title);
                       }}
                     >
                       <Trash2 className="h-3 w-3" />
@@ -382,7 +485,7 @@ export default function PdfManagement() {
                       className="h-6 w-6 p-0"
                       onClick={(e) => {
                         e.stopPropagation();
-                        toast({ title: "Coming Soon", description: "Edit file functionality will be available soon" });
+                        handleEdit('file', file);
                       }}
                     >
                       <Edit className="h-3 w-3" />
@@ -393,7 +496,7 @@ export default function PdfManagement() {
                       className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
                       onClick={(e) => {
                         e.stopPropagation();
-                        toast({ title: "Coming Soon", description: "Delete file functionality will be available soon" });
+                        handleDelete('file', file.id, file.title);
                       }}
                     >
                       <Trash2 className="h-3 w-3" />
@@ -411,6 +514,63 @@ export default function PdfManagement() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Edit Dialogs */}
+      <Dialog open={editBatchDialog} onOpenChange={setEditBatchDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit PDF Batch</DialogTitle>
+          </DialogHeader>
+          {editingBatch && (
+            <EditBatchForm 
+              batch={editingBatch} 
+              onClose={() => setEditBatchDialog(false)} 
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={editCourseDialog} onOpenChange={setEditCourseDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit PDF Course</DialogTitle>
+          </DialogHeader>
+          {editingCourse && (
+            <EditCourseForm 
+              course={editingCourse} 
+              onClose={() => setEditCourseDialog(false)} 
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={editSubjectDialog} onOpenChange={setEditSubjectDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit PDF Subject</DialogTitle>
+          </DialogHeader>
+          {editingSubject && (
+            <EditSubjectForm 
+              subject={editingSubject} 
+              onClose={() => setEditSubjectDialog(false)} 
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={editFileDialog} onOpenChange={setEditFileDialog}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Edit PDF File</DialogTitle>
+          </DialogHeader>
+          {editingFile && (
+            <EditFileForm 
+              file={editingFile} 
+              onClose={() => setEditFileDialog(false)} 
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -731,6 +891,321 @@ function FileForm({ subjectId, onClose }: { subjectId: string; onClose: () => vo
         </Button>
         <Button type="submit" disabled={createMutation.isPending}>
           {createMutation.isPending ? "Adding..." : "Add File"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+// Edit Form Components
+function EditBatchForm({ batch, onClose }: { batch: PdfBatch; onClose: () => void }) {
+  const [title, setTitle] = useState(batch.title);
+  const [description, setDescription] = useState(batch.description || "");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const updateMutation = useMutation({
+    mutationFn: async (data: { title: string; description: string }) => {
+      return await apiRequest("PATCH", `/api/pdf/batches/${batch.id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
+      toast({ title: "Success", description: "PDF Batch updated successfully" });
+      onClose();
+    },
+    onError: (error: Error) => {
+      console.error("Error updating PDF batch:", error);
+      toast({ 
+        title: "Error", 
+        description: "Failed to update PDF batch. Please try again.",
+        variant: "destructive"
+      });
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateMutation.mutate({ title, description });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <Label htmlFor="title">Batch Title</Label>
+        <Input
+          id="title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="e.g., Engineering Mathematics PDFs"
+          required
+        />
+      </div>
+      <div>
+        <Label htmlFor="description">Description</Label>
+        <Textarea
+          id="description"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Brief description of this PDF batch"
+        />
+      </div>
+      <div className="flex justify-end space-x-2">
+        <Button type="button" variant="outline" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={updateMutation.isPending}>
+          {updateMutation.isPending ? "Updating..." : "Update Batch"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function EditCourseForm({ course, onClose }: { course: PdfCourse; onClose: () => void }) {
+  const [title, setTitle] = useState(course.title);
+  const [description, setDescription] = useState(course.description || "");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const updateMutation = useMutation({
+    mutationFn: async (data: { title: string; description: string }) => {
+      return await apiRequest("PATCH", `/api/pdf/courses/${course.id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches", course.batchId, "courses"] });
+      toast({ title: "Success", description: "PDF Course updated successfully" });
+      onClose();
+    },
+    onError: (error: Error) => {
+      console.error("Error updating PDF course:", error);
+      toast({ 
+        title: "Error", 
+        description: "Failed to update PDF course. Please try again.",
+        variant: "destructive"
+      });
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateMutation.mutate({ title, description });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <Label htmlFor="title">Course Title</Label>
+        <Input
+          id="title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="e.g., Calculus and Algebra"
+          required
+        />
+      </div>
+      <div>
+        <Label htmlFor="description">Description</Label>
+        <Textarea
+          id="description"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Brief description of this course"
+        />
+      </div>
+      <div className="flex justify-end space-x-2">
+        <Button type="button" variant="outline" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={updateMutation.isPending}>
+          {updateMutation.isPending ? "Updating..." : "Update Course"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function EditSubjectForm({ subject, onClose }: { subject: PdfSubject; onClose: () => void }) {
+  const [title, setTitle] = useState(subject.title);
+  const [description, setDescription] = useState(subject.description || "");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const updateMutation = useMutation({
+    mutationFn: async (data: { title: string; description: string }) => {
+      return await apiRequest("PATCH", `/api/pdf/subjects/${subject.id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/pdf/courses", subject.courseId, "subjects"] });
+      toast({ title: "Success", description: "PDF Subject updated successfully" });
+      onClose();
+    },
+    onError: (error: Error) => {
+      console.error("Error updating PDF subject:", error);
+      toast({ 
+        title: "Error", 
+        description: "Failed to update PDF subject. Please try again.",
+        variant: "destructive"
+      });
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateMutation.mutate({ title, description });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <Label htmlFor="title">Subject Title</Label>
+        <Input
+          id="title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="e.g., Differential Calculus"
+          required
+        />
+      </div>
+      <div>
+        <Label htmlFor="description">Description</Label>
+        <Textarea
+          id="description"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Brief description of this subject"
+        />
+      </div>
+      <div className="flex justify-end space-x-2">
+        <Button type="button" variant="outline" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={updateMutation.isPending}>
+          {updateMutation.isPending ? "Updating..." : "Update Subject"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function EditFileForm({ file, onClose }: { file: PdfFile; onClose: () => void }) {
+  const [title, setTitle] = useState(file.title);
+  const [description, setDescription] = useState(file.description || "");
+  const [fileUrl, setFileUrl] = useState(file.fileUrl);
+  const [embedUrl, setEmbedUrl] = useState(file.embedUrl);
+  const [platform, setPlatform] = useState(file.platform);
+  const [pageCount, setPageCount] = useState(file.pageCount?.toString() || "1");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const updateMutation = useMutation({
+    mutationFn: async (data: any) => {
+      return await apiRequest("PATCH", `/api/pdf/files/${file.id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/pdf/subjects", file.subjectId, "files"] });
+      toast({ title: "Success", description: "PDF File updated successfully" });
+      onClose();
+    },
+    onError: (error: Error) => {
+      console.error("Error updating PDF file:", error);
+      toast({ 
+        title: "Error", 
+        description: "Failed to update PDF file. Please try again.",
+        variant: "destructive"
+      });
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateMutation.mutate({
+      title,
+      description,
+      fileUrl,
+      embedUrl,
+      platform,
+      pageCount: parseInt(pageCount) || 1,
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="title">File Title</Label>
+          <Input
+            id="title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="e.g., Calculus Basics"
+            required
+          />
+        </div>
+        <div>
+          <Label htmlFor="platform">Platform</Label>
+          <Select value={platform} onValueChange={setPlatform}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="google_drive">Google Drive</SelectItem>
+              <SelectItem value="onedrive">OneDrive</SelectItem>
+              <SelectItem value="dropbox">Dropbox</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      
+      <div>
+        <Label htmlFor="description">Description</Label>
+        <Textarea
+          id="description"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Brief description of this PDF file"
+        />
+      </div>
+      
+      <div>
+        <Label htmlFor="fileUrl">File URL</Label>
+        <Input
+          id="fileUrl"
+          value={fileUrl}
+          onChange={(e) => setFileUrl(e.target.value)}
+          placeholder="https://drive.google.com/file/d/..."
+          required
+        />
+      </div>
+      
+      <div>
+        <Label htmlFor="embedUrl">Embed URL</Label>
+        <Input
+          id="embedUrl"
+          value={embedUrl}
+          onChange={(e) => setEmbedUrl(e.target.value)}
+          placeholder="https://drive.google.com/file/d/.../preview"
+          required
+        />
+      </div>
+      
+      <div>
+        <Label htmlFor="pageCount">Page Count</Label>
+        <Input
+          id="pageCount"
+          type="number"
+          value={pageCount}
+          onChange={(e) => setPageCount(e.target.value)}
+          placeholder="25"
+          min="1"
+        />
+      </div>
+      
+      <div className="flex justify-end space-x-2">
+        <Button type="button" variant="outline" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={updateMutation.isPending}>
+          {updateMutation.isPending ? "Updating..." : "Update File"}
         </Button>
       </div>
     </form>

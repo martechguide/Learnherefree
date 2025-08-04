@@ -503,6 +503,82 @@ export class DatabaseStorage implements IStorage {
     const [file] = await db.insert(pptFiles).values(fileData).returning();
     return file;
   }
+
+  // PDF Update operations
+  async updatePdfBatch(id: string, batchData: Partial<InsertPdfBatch>): Promise<PdfBatch> {
+    const [batch] = await db.update(pdfBatches).set(batchData).where(eq(pdfBatches.id, id)).returning();
+    return batch;
+  }
+
+  async updatePdfCourse(id: string, courseData: Partial<InsertPdfCourse>): Promise<PdfCourse> {
+    const [course] = await db.update(pdfCourses).set(courseData).where(eq(pdfCourses.id, id)).returning();
+    return course;
+  }
+
+  async updatePdfSubject(id: string, subjectData: Partial<InsertPdfSubject>): Promise<PdfSubject> {
+    const [subject] = await db.update(pdfSubjects).set(subjectData).where(eq(pdfSubjects.id, id)).returning();
+    return subject;
+  }
+
+  async updatePdfFile(id: string, fileData: Partial<InsertPdfFile>): Promise<PdfFile> {
+    const [file] = await db.update(pdfFiles).set(fileData).where(eq(pdfFiles.id, id)).returning();
+    return file;
+  }
+
+  // PDF Delete operations
+  async deletePdfBatch(id: string): Promise<void> {
+    await db.delete(pdfBatches).where(eq(pdfBatches.id, id));
+  }
+
+  async deletePdfCourse(id: string): Promise<void> {
+    await db.delete(pdfCourses).where(eq(pdfCourses.id, id));
+  }
+
+  async deletePdfSubject(id: string): Promise<void> {
+    await db.delete(pdfSubjects).where(eq(pdfSubjects.id, id));
+  }
+
+  async deletePdfFile(id: string): Promise<void> {
+    await db.delete(pdfFiles).where(eq(pdfFiles.id, id));
+  }
+
+  // PPT Update operations
+  async updatePptBatch(id: string, batchData: Partial<InsertPptBatch>): Promise<PptBatch> {
+    const [batch] = await db.update(pptBatches).set(batchData).where(eq(pptBatches.id, id)).returning();
+    return batch;
+  }
+
+  async updatePptCourse(id: string, courseData: Partial<InsertPptCourse>): Promise<PptCourse> {
+    const [course] = await db.update(pptCourses).set(courseData).where(eq(pptCourses.id, id)).returning();
+    return course;
+  }
+
+  async updatePptSubject(id: string, subjectData: Partial<InsertPptSubject>): Promise<PptSubject> {
+    const [subject] = await db.update(pptSubjects).set(subjectData).where(eq(pptSubjects.id, id)).returning();
+    return subject;
+  }
+
+  async updatePptFile(id: string, fileData: Partial<InsertPptFile>): Promise<PptFile> {
+    const [file] = await db.update(pptFiles).set(fileData).where(eq(pptFiles.id, id)).returning();
+    return file;
+  }
+
+  // PPT Delete operations
+  async deletePptBatch(id: string): Promise<void> {
+    await db.delete(pptBatches).where(eq(pptBatches.id, id));
+  }
+
+  async deletePptCourse(id: string): Promise<void> {
+    await db.delete(pptCourses).where(eq(pptCourses.id, id));
+  }
+
+  async deletePptSubject(id: string): Promise<void> {
+    await db.delete(pptSubjects).where(eq(pptSubjects.id, id));
+  }
+
+  async deletePptFile(id: string): Promise<void> {
+    await db.delete(pptFiles).where(eq(pptFiles.id, id));
+  }
 }
 
 export const storage = new DatabaseStorage();
