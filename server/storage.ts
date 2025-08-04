@@ -438,6 +438,11 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(pdfBatches).where(eq(pdfBatches.isActive, true)).orderBy(desc(pdfBatches.createdAt));
   }
 
+  async getPdfCourse(courseId: string): Promise<PdfCourse | undefined> {
+    const [course] = await db.select().from(pdfCourses).where(eq(pdfCourses.id, courseId));
+    return course;
+  }
+
   async getPdfCoursesByBatch(batchId: string): Promise<PdfCourse[]> {
     return await db.select().from(pdfCourses).where(and(eq(pdfCourses.batchId, batchId), eq(pdfCourses.isActive, true))).orderBy(desc(pdfCourses.createdAt));
   }

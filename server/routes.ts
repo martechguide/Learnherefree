@@ -774,17 +774,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
           batchId: fileData.batchId // Ensure batchId is preserved
         };
       } else if (fileData.subjectId === "course-direct" || fileData.subjectId === "modules-direct") {
+        // Get batchId from courseId if not provided directly
+        let actualBatchId = fileData.batchId;
+        if (!actualBatchId && fileData.courseId) {
+          const course = await storage.getPdfCourse(fileData.courseId);
+          actualBatchId = course?.batchId;
+        }
+        
         // Create a virtual subject for course-level uploads
         const virtualSubject = await storage.createPdfSubject({
           title: `${fileData.title || 'Direct Upload'} - Module Level`,
           description: `Auto-created section for direct module uploads`,
           courseId: fileData.courseId,
-          batchId: fileData.batchId
+          batchId: actualBatchId
         });
         fileData = { 
           ...fileData, 
           subjectId: virtualSubject.id,
-          batchId: fileData.batchId // Ensure batchId is preserved
+          batchId: actualBatchId // Ensure batchId is preserved
         };
       } else if (fileData.subjectId === "sections-direct") {
         // Create a virtual subject for sections-level uploads
