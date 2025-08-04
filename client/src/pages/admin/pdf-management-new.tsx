@@ -146,7 +146,7 @@ export default function PDFManagementNew() {
   // Create/Edit/Delete mutations for Categories
   const createCategory = useMutation({
     mutationFn: async (data: { title: string; description: string }) => {
-      return await apiRequest("POST", "/api/pdf/batches", data);
+      return await apiRequest("/api/pdf/batches", "POST", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
@@ -160,7 +160,7 @@ export default function PDFManagementNew() {
 
   const createSubCategory = useMutation({
     mutationFn: async (data: { title: string; description: string; batchId: string }) => {
-      return await apiRequest("POST", "/api/pdf/courses", data);
+      return await apiRequest("/api/pdf/courses", "POST", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches", selectedCategory?.id, "courses"] });
@@ -174,7 +174,7 @@ export default function PDFManagementNew() {
 
   const createSubSubCategory = useMutation({
     mutationFn: async (data: { title: string; description: string; courseId: string; batchId: string }) => {
-      return await apiRequest("POST", "/api/pdf/subjects", data);
+      return await apiRequest("/api/pdf/subjects", "POST", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/pdf/courses", selectedSubCategory?.id, "subjects"] });
@@ -189,7 +189,7 @@ export default function PDFManagementNew() {
   // Delete mutations
   const deleteCategory = useMutation({
     mutationFn: async (id: string) => {
-      await apiRequest("DELETE", `/api/pdf/batches/${id}`);
+      await apiRequest(`/api/pdf/batches/${id}`, "DELETE");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
@@ -202,7 +202,7 @@ export default function PDFManagementNew() {
 
   const deleteSubCategory = useMutation({
     mutationFn: async (id: string) => {
-      await apiRequest("DELETE", `/api/pdf/courses/${id}`);
+      await apiRequest(`/api/pdf/courses/${id}`, "DELETE");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches", selectedCategory?.id, "courses"] });
@@ -215,7 +215,7 @@ export default function PDFManagementNew() {
 
   const deleteSubSubCategory = useMutation({
     mutationFn: async (id: string) => {
-      await apiRequest("DELETE", `/api/pdf/subjects/${id}`);
+      await apiRequest(`/api/pdf/subjects/${id}`, "DELETE");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/pdf/courses", selectedSubCategory?.id, "subjects"] });
