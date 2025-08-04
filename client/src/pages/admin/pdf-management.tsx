@@ -1,695 +1,628 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useAuth } from "@/hooks/useAuth";
-import { useToast } from "@/hooks/use-toast";
-import { isUnauthorizedError } from "@/lib/authUtils";
-import { apiRequest } from "@/lib/queryClient";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { 
-  FileText, 
-  Plus, 
-  Edit, 
-  Trash2, 
-  Folder, 
-  FolderOpen, 
-  BookOpen,
-  Eye,
-  Download,
-  Upload,
-  ArrowLeft,
-  Home
-} from "lucide-react";
-import type { PdfBatch, PdfCourse, PdfSubject, PdfFile } from "@shared/schema";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
+import { Folder, Plus, Edit, Trash2, ArrowLeft, FileText, Eye, FolderOpen, Upload } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 import { EnhancedFileForm } from "@/components/enhanced-file-form";
-import { Link } from "wouter";
 
-export default function PdfManagement() {
-  const { user } = useAuth();
+interface PdfBatch {
+  id: string;
+  title: string;
+  description: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface PdfCourse {
+  id: string;
+  batchId: string;
+  title: string;
+  description: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface PdfSubject {
+  id: string;
+  courseId: string;
+  title: string;
+  description: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface PdfFile {
+  id: string;
+  title: string;
+  description: string | null;
+  subjectId: string | null;
+  courseId: string | null;
+  batchId: string;
+  fileUrl: string;
+  embedUrl: string;
+  platform: string;
+  pageCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+type ViewLevel = "batches" | "courses" | "subjects" | "files";
+
+export default function PDFManagement() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  
-  const [selectedBatch, setSelectedBatch] = useState<string>("");
-  const [selectedCourse, setSelectedCourse] = useState<string>("");
-  const [selectedSubject, setSelectedSubject] = useState<string>("");
-  
+
+  // Navigation states
+  const [currentView, setCurrentView] = useState<ViewLevel>("batches");
+  const [selectedBatch, setSelectedBatch] = useState<PdfBatch | null>(null);
+  const [selectedCourse, setSelectedCourse] = useState<PdfCourse | null>(null);
+  const [selectedSubject, setSelectedSubject] = useState<PdfSubject | null>(null);
+
+  // Dialog states
   const [showBatchDialog, setShowBatchDialog] = useState(false);
   const [showCourseDialog, setShowCourseDialog] = useState(false);
   const [showSubjectDialog, setShowSubjectDialog] = useState(false);
   const [showFileDialog, setShowFileDialog] = useState(false);
-  const [uploadLevel, setUploadLevel] = useState<"batch" | "course" | "subject" | null>(null);
-  
-  // Edit dialogs
-  const [editBatchDialog, setEditBatchDialog] = useState(false);
-  const [editCourseDialog, setEditCourseDialog] = useState(false);
-  const [editSubjectDialog, setEditSubjectDialog] = useState(false);
-  const [editFileDialog, setEditFileDialog] = useState(false);
-  
-  // Selected items for editing
+
+  // Edit states
   const [editingBatch, setEditingBatch] = useState<PdfBatch | null>(null);
   const [editingCourse, setEditingCourse] = useState<PdfCourse | null>(null);
   const [editingSubject, setEditingSubject] = useState<PdfSubject | null>(null);
   const [editingFile, setEditingFile] = useState<PdfFile | null>(null);
 
-  // Fetch PDF Batches
-  const { data: batches, isLoading: batchesLoading } = useQuery<PdfBatch[]>({
+  // Queries
+  const { data: batches } = useQuery({
     queryKey: ["/api/pdf/batches"],
-    retry: false,
+    enabled: currentView === "batches"
   });
 
-  // Fetch PDF Courses
-  const { data: courses } = useQuery<PdfCourse[]>({
-    queryKey: ["/api/pdf/batches", selectedBatch, "courses"],
-    enabled: !!selectedBatch,
-    retry: false,
+  const { data: courses } = useQuery({
+    queryKey: ["/api/pdf/batches", selectedBatch?.id, "courses"],
+    enabled: currentView === "courses" && !!selectedBatch
   });
 
-  // Fetch PDF Subjects
-  const { data: subjects } = useQuery<PdfSubject[]>({
-    queryKey: ["/api/pdf/courses", selectedCourse, "subjects"],
-    enabled: !!selectedCourse,
-    retry: false,
+  const { data: subjects } = useQuery({
+    queryKey: ["/api/pdf/courses", selectedCourse?.id, "subjects"],
+    enabled: currentView === "subjects" && !!selectedCourse
   });
 
-  // Fetch PDF Files
-  const { data: files } = useQuery<PdfFile[]>({
-    queryKey: ["/api/pdf/subjects", selectedSubject, "files"],
-    enabled: !!selectedSubject,
-    retry: false,
+  const { data: files } = useQuery({
+    queryKey: ["/api/pdf/subjects", selectedSubject?.id, "files"],
+    enabled: currentView === "files" && !!selectedSubject
   });
 
-  const handleError = (error: Error) => {
-    if (isUnauthorizedError(error)) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
-      });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
+  // Navigation handlers
+  const navigateToCourses = (batch: PdfBatch) => {
+    setSelectedBatch(batch);
+    setCurrentView("courses");
+  };
+
+  const navigateToSubjects = (course: PdfCourse) => {
+    setSelectedCourse(course);
+    setCurrentView("subjects");
+  };
+
+  const navigateToFiles = (subject: PdfSubject) => {
+    setSelectedSubject(subject);
+    setCurrentView("files");
+  };
+
+  const goBack = () => {
+    switch (currentView) {
+      case "courses":
+        setCurrentView("batches");
+        setSelectedBatch(null);
+        break;
+      case "subjects":
+        setCurrentView("courses");
+        setSelectedCourse(null);
+        break;
+      case "files":
+        setCurrentView("subjects");
+        setSelectedSubject(null);
+        break;
     }
   };
 
-  // Delete mutations
-  const deleteBatchMutation = useMutation({
+  // Delete handlers
+  const deleteBatch = useMutation({
     mutationFn: async (id: string) => {
-      return await apiRequest("DELETE", `/api/pdf/batches/${id}`, {});
+      await apiRequest("DELETE", `/api/pdf/batches/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
-      toast({ title: "Success", description: "PDF batch deleted successfully" });
-      setSelectedBatch("");
-      setSelectedCourse("");
-      setSelectedSubject("");
+      toast({ title: "Success", description: "PDF Category deleted successfully" });
     },
-    onError: handleError,
-  });
-
-  const deleteCourseMutation = useMutation({
-    mutationFn: async (id: string) => {
-      return await apiRequest("DELETE", `/api/pdf/courses/${id}`, {});
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches", selectedBatch, "courses"] });
-      toast({ title: "Success", description: "PDF course deleted successfully" });
-      setSelectedCourse("");
-      setSelectedSubject("");
-    },
-    onError: handleError,
-  });
-
-  const deleteSubjectMutation = useMutation({
-    mutationFn: async (id: string) => {
-      return await apiRequest("DELETE", `/api/pdf/subjects/${id}`, {});
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/pdf/courses", selectedCourse, "subjects"] });
-      toast({ title: "Success", description: "PDF subject deleted successfully" });
-      setSelectedSubject("");
-    },
-    onError: handleError,
-  });
-
-  const deleteFileMutation = useMutation({
-    mutationFn: async (id: string) => {
-      return await apiRequest("DELETE", `/api/pdf/files/${id}`, {});
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/pdf/subjects", selectedSubject, "files"] });
-      toast({ title: "Success", description: "PDF file deleted successfully" });
-    },
-    onError: handleError,
-  });
-
-  const handleDelete = (type: string, id: string, name: string) => {
-    if (confirm(`Are you sure you want to delete "${name}"? This action cannot be undone.`)) {
-      switch (type) {
-        case 'batch':
-          deleteBatchMutation.mutate(id);
-          break;
-        case 'course':
-          deleteCourseMutation.mutate(id);
-          break;
-        case 'subject':
-          deleteSubjectMutation.mutate(id);
-          break;
-        case 'file':
-          deleteFileMutation.mutate(id);
-          break;
-      }
+    onError: () => {
+      toast({ title: "Error", description: "Failed to delete PDF category", variant: "destructive" });
     }
-  };
+  });
 
-  const handleEdit = (type: string, item: any) => {
-    switch (type) {
-      case 'batch':
-        setEditingBatch(item);
-        setEditBatchDialog(true);
-        break;
-      case 'course':
-        setEditingCourse(item);
-        setEditCourseDialog(true);
-        break;
-      case 'subject':
-        setEditingSubject(item);
-        setEditSubjectDialog(true);
-        break;
-      case 'file':
-        setEditingFile(item);
-        setEditFileDialog(true);
-        break;
+  const deleteCourse = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/pdf/courses/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches", selectedBatch?.id, "courses"] });
+      toast({ title: "Success", description: "PDF Module deleted successfully" });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to delete PDF module", variant: "destructive" });
     }
-  };
+  });
 
-  if (batchesLoading) {
-    return <div className="flex justify-center items-center h-64">Loading PDF Management...</div>;
-  }
+  const deleteSubject = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/pdf/subjects/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/pdf/courses", selectedCourse?.id, "subjects"] });
+      toast({ title: "Success", description: "PDF Section deleted successfully" });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to delete PDF section", variant: "destructive" });
+    }
+  });
 
-  return (
+  const deleteFile = useMutation({
+    mutationFn: async (id: string) => {
+      await apiRequest("DELETE", `/api/pdf/files/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/pdf/subjects", selectedSubject?.id, "files"] });
+      toast({ title: "Success", description: "PDF File deleted successfully" });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to delete PDF file", variant: "destructive" });
+    }
+  });
+
+  // Render functions
+  const renderBreadcrumb = () => (
+    <div className="flex items-center gap-2 mb-6 text-sm text-gray-600">
+      <span className="font-medium">PDF Management</span>
+      {selectedBatch && (
+        <>
+          <span>/</span>
+          <span>{selectedBatch.title}</span>
+        </>
+      )}
+      {selectedCourse && (
+        <>
+          <span>/</span>
+          <span>{selectedCourse.title}</span>
+        </>
+      )}
+      {selectedSubject && (
+        <>
+          <span>/</span>
+          <span>{selectedSubject.title}</span>
+        </>
+      )}
+    </div>
+  );
+
+  const renderBatchesView = () => (
     <div className="space-y-6">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center space-x-4">
-          <Link href="/admin">
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Admin
-            </Button>
-          </Link>
-          <Link href="/">
-            <Button variant="outline" size="sm">
-              <Home className="w-4 h-4 mr-2" />
-              Home
-            </Button>
-          </Link>
-        </div>
-      </div>
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-3xl font-bold text-gray-900">PDF Content Management</h2>
-          <p className="text-gray-600 mt-2">Manage PDF documents with hierarchical organization</p>
-        </div>
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold flex items-center">
+          <Folder className="h-6 w-6 mr-3 text-amber-600" />
+          PDF Categories - Main Folders
+        </h2>
         <Dialog open={showBatchDialog} onOpenChange={setShowBatchDialog}>
           <DialogTrigger asChild>
             <Button className="bg-amber-600 hover:bg-amber-700">
               <Plus className="h-4 w-4 mr-2" />
-              New PDF Batch
+              Create New Category
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Create New PDF Batch</DialogTitle>
-              <DialogDescription>
-                Create a new main category for organizing PDF content
-              </DialogDescription>
+              <DialogTitle>Create PDF Category</DialogTitle>
+              <DialogDescription>Create a new main category folder for organizing PDF content</DialogDescription>
             </DialogHeader>
             <BatchForm onClose={() => setShowBatchDialog(false)} />
           </DialogContent>
         </Dialog>
       </div>
 
-      {/* Main Batches Section */}
-      <Card className="mb-6">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-xl flex items-center justify-between">
-            <div className="flex items-center">
-              <Folder className="h-6 w-6 mr-3 text-amber-600" />
-              PDF Batches - Main Categories
-            </div>
-            {selectedBatch && (
-              <Dialog open={showFileDialog && !selectedCourse && !selectedSubject} onOpenChange={setShowFileDialog}>
-                <DialogTrigger asChild>
-                  <Button 
-                    size="sm" 
-                    className="bg-amber-600 hover:bg-amber-700"
-                    onClick={() => {
-                      setUploadLevel("batch");
-                      setShowFileDialog(true);
-                    }}
-                  >
-                    <Plus className="h-3 w-3 mr-1" />
-                    Upload PDF
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-2xl">
-                  <DialogHeader>
-                    <DialogTitle>Upload PDF to Main Category</DialogTitle>
-                    <DialogDescription>
-                      Upload PDF directly to {batches?.find(b => b.id === selectedBatch)?.title} category
-                    </DialogDescription>
-                  </DialogHeader>
-                  <EnhancedFileForm 
-                    subjectId="batch-direct" 
-                    batchId={selectedBatch}
-                    fileType="pdf"
-                    onClose={() => setShowFileDialog(false)} 
-                  />
-                </DialogContent>
-              </Dialog>
-            )}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {batches?.map((batch) => (
-              <div
-                key={batch.id}
-                onClick={() => {
-                  setSelectedBatch(batch.id);
-                  setSelectedCourse("");
-                  setSelectedSubject("");
-                }}
-                className={`p-4 rounded-lg cursor-pointer transition-all duration-200 ${
-                  selectedBatch === batch.id
-                    ? "bg-amber-100 border-2 border-amber-300 shadow-md"
-                    : "bg-white hover:bg-gray-50 border border-gray-200 hover:shadow-md"
-                }`}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center">
-                    {selectedBatch === batch.id ? (
-                      <FolderOpen className="h-5 w-5 mr-3 text-amber-600" />
-                    ) : (
-                      <Folder className="h-5 w-5 mr-3 text-gray-500" />
-                    )}
-                    <span className="font-semibold text-base">{batch.title}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Button 
-                      size="sm" 
-                      variant="ghost" 
-                      className="h-7 w-7 p-0"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleEdit('batch', batch);
-                      }}
-                    >
-                      <Edit className="h-3 w-3" />
-                    </Button>
-                    <Button 
-                      size="sm" 
-                      variant="ghost" 
-                      className="h-7 w-7 p-0 text-red-600 hover:text-red-700"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDelete('batch', batch.id, batch.title);
-                      }}
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </Button>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {batches && batches.map((batch: PdfBatch) => (
+          <Card key={batch.id} className="hover:shadow-lg transition-shadow cursor-pointer border-amber-200">
+            <CardContent className="p-6">
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex items-center">
+                  <FolderOpen className="h-8 w-8 text-amber-600 mr-3" />
+                  <div>
+                    <h3 className="font-semibold text-lg">{batch.title}</h3>
+                    <p className="text-sm text-gray-600 mt-1">{batch.description}</p>
                   </div>
                 </div>
-                <p className="text-sm text-gray-600 mb-3">{batch.description}</p>
-                <div className="flex items-center justify-between">
-                  <Badge variant="secondary" className="text-xs">Main Category</Badge>
-                  {selectedBatch === batch.id && (
-                    <Badge variant="default" className="text-xs bg-amber-600">Selected</Badge>
-                  )}
+                <div className="flex gap-1">
+                  <Button size="sm" variant="ghost" onClick={(e) => {
+                    e.stopPropagation();
+                    setEditingBatch(batch);
+                  }}>
+                    <Edit className="h-3 w-3" />
+                  </Button>
+                  <Button size="sm" variant="ghost" className="text-red-600" onClick={(e) => {
+                    e.stopPropagation();
+                    deleteBatch.mutate(batch.id);
+                  }}>
+                    <Trash2 className="h-3 w-3" />
+                  </Button>
                 </div>
               </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Sub Categories Section - Only show when batch is selected */}
-      {selectedBatch && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-          {/* Courses Panel */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg flex items-center justify-between">
-                <div className="flex items-center">
-                  <BookOpen className="h-5 w-5 mr-2 text-blue-600" />
-                  Courses
-                </div>
-                <div className="flex gap-2">
-                  {selectedCourse && (
-                    <Dialog open={showFileDialog && selectedCourse && !selectedSubject} onOpenChange={setShowFileDialog}>
-                      <DialogTrigger asChild>
-                        <Button 
-                          size="sm" 
-                          className="bg-blue-600 hover:bg-blue-700"
-                          onClick={() => {
-                            setUploadLevel("course");
-                            setShowFileDialog(true);
-                          }}
-                        >
-                          <Plus className="h-3 w-3 mr-1" />
-                          Upload PDF
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="max-w-2xl">
-                        <DialogHeader>
-                          <DialogTitle>Upload PDF to Course</DialogTitle>
-                          <DialogDescription>
-                            Upload PDF directly to {courses?.find(c => c.id === selectedCourse)?.title} course
-                          </DialogDescription>
-                        </DialogHeader>
-                        <EnhancedFileForm 
-                          subjectId="course-direct" 
-                          courseId={selectedCourse}
-                          batchId={selectedBatch}
-                          fileType="pdf"
-                          onClose={() => setShowFileDialog(false)} 
-                        />
-                      </DialogContent>
-                    </Dialog>
-                  )}
-                  <Dialog open={showCourseDialog} onOpenChange={setShowCourseDialog}>
-                    <DialogTrigger asChild>
-                      <Button size="sm" variant="outline">
-                        <Plus className="h-3 w-3 mr-1" />
-                        Add Course
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                      <DialogHeader>
-                        <DialogTitle>Create PDF Course</DialogTitle>
-                        <DialogDescription>
-                          Create a new course under {batches?.find(b => b.id === selectedBatch)?.title}
-                        </DialogDescription>
-                      </DialogHeader>
-                      <CourseForm batchId={selectedBatch} onClose={() => setShowCourseDialog(false)} />
-                    </DialogContent>
-                  </Dialog>
-                </div>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2 max-h-96 overflow-y-auto">
-              {courses?.map((course) => (
-                <div
-                  key={course.id}
-                  onClick={() => {
-                    setSelectedCourse(course.id);
-                    setSelectedSubject("");
-                  }}
-                  className={`p-3 rounded-lg cursor-pointer transition-colors ${
-                    selectedCourse === course.id
-                      ? "bg-blue-100 border-blue-300 border"
-                      : "bg-gray-50 hover:bg-gray-100"
-                  }`}
+              
+              <div className="space-y-2">
+                <Button 
+                  onClick={() => navigateToCourses(batch)}
+                  className="w-full bg-amber-100 hover:bg-amber-200 text-amber-800"
+                  variant="ghost"
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center">
-                      <BookOpen className="h-4 w-4 mr-2 text-blue-600" />
-                      <span className="font-medium text-sm">{course.title}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button 
-                        size="sm" 
-                        variant="ghost" 
-                        className="h-6 w-6 p-0"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleEdit('course', course);
-                        }}
-                      >
-                        <Edit className="h-3 w-3" />
-                      </Button>
-                      <Button 
-                        size="sm" 
-                        variant="ghost" 
-                        className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDelete('course', course.id, course.title);
-                        }}
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  </div>
-                  <p className="text-xs text-gray-600 mt-1 ml-6">{course.description}</p>
-                </div>
-              ))}
+                  <FolderOpen className="h-4 w-4 mr-2" />
+                  Open Category Folder
+                </Button>
+                
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" className="w-full">
+                      <Upload className="h-4 w-4 mr-2" />
+                      Add PDF to Category
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-2xl">
+                    <DialogHeader>
+                      <DialogTitle>Add PDF to Category</DialogTitle>
+                      <DialogDescription>Add PDF directly to {batch.title} category</DialogDescription>
+                    </DialogHeader>
+                    <EnhancedFileForm 
+                      batchId={batch.id}
+                      subjectId="batch-direct"
+                      fileType="pdf" 
+                      onClose={() => queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] })}
+                    />
+                  </DialogContent>
+                </Dialog>
+              </div>
             </CardContent>
           </Card>
+        ))}
+      </div>
+    </div>
+  );
 
-          {/* Subjects Panel */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg flex items-center justify-between">
-                <div className="flex items-center">
-                  <FileText className="h-5 w-5 mr-2 text-green-600" />
-                  Subjects
-                </div>
-                {selectedCourse && (
-                  <Dialog open={showSubjectDialog} onOpenChange={setShowSubjectDialog}>
-                    <DialogTrigger asChild>
-                      <Button size="sm" variant="outline">
-                        <Plus className="h-3 w-3 mr-1" />
-                        Add Subject
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                      <DialogHeader>
-                        <DialogTitle>Create PDF Subject</DialogTitle>
-                        <DialogDescription>
-                          Create a new subject under {courses?.find(c => c.id === selectedCourse)?.title}
-                        </DialogDescription>
-                      </DialogHeader>
-                      <SubjectForm courseId={selectedCourse} onClose={() => setShowSubjectDialog(false)} />
-                    </DialogContent>
-                  </Dialog>
-                )}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2 max-h-96 overflow-y-auto">
-              {!selectedCourse && (
-                <p className="text-sm text-gray-500 text-center py-8">Select a course first</p>
-              )}
-              {subjects?.map((subject) => (
-                <div
-                  key={subject.id}
-                  onClick={() => setSelectedSubject(subject.id)}
-                  className={`p-3 rounded-lg cursor-pointer transition-colors ${
-                    selectedSubject === subject.id
-                      ? "bg-green-100 border-green-300 border"
-                      : "bg-gray-50 hover:bg-gray-100"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center">
-                      <FileText className="h-4 w-4 mr-2 text-green-600" />
-                      <span className="font-medium text-sm">{subject.title}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button 
-                        size="sm" 
-                        variant="ghost" 
-                        className="h-6 w-6 p-0"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleEdit('subject', subject);
-                        }}
-                      >
-                        <Edit className="h-3 w-3" />
-                      </Button>
-                      <Button 
-                        size="sm" 
-                        variant="ghost" 
-                        className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDelete('subject', subject.id, subject.title);
-                        }}
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  </div>
-                  <p className="text-xs text-gray-600 mt-1 ml-6">{subject.description}</p>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-
-          {/* Files Panel */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg flex items-center justify-between">
-                <div className="flex items-center">
-                  <Download className="h-5 w-5 mr-2 text-purple-600" />
-                  PDF Files
-                </div>
-                {selectedSubject && (
-                  <Dialog open={showFileDialog} onOpenChange={setShowFileDialog}>
-                    <DialogTrigger asChild>
-                      <Button 
-                        size="sm" 
-                        variant="outline"
-                        onClick={() => {
-                          setUploadLevel("subject");
-                          setShowFileDialog(true);
-                        }}
-                      >
-                        <Plus className="h-3 w-3 mr-1" />
-                        Add PDF
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-2xl">
-                      <DialogHeader>
-                        <DialogTitle>Add PDF File</DialogTitle>
-                        <DialogDescription>
-                          Upload PDF to {subjects?.find(s => s.id === selectedSubject)?.title} subject
-                        </DialogDescription>
-                      </DialogHeader>
-                      <EnhancedFileForm 
-                        subjectId={selectedSubject} 
-                        courseId={selectedCourse}
-                        batchId={selectedBatch}
-                        fileType="pdf" 
-                        onClose={() => setShowFileDialog(false)} 
-                      />
-                    </DialogContent>
-                  </Dialog>
-                )}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2 max-h-96 overflow-y-auto">
-              {!selectedSubject && (
-                <p className="text-sm text-gray-500 text-center py-8">Select a subject first</p>
-              )}
-              {files?.map((file) => (
-                <div key={file.id} className="p-3 bg-gray-50 rounded-lg">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center">
-                      <FileText className="h-4 w-4 mr-2 text-purple-600" />
-                      <span className="font-medium text-sm">{file.title}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Badge variant="secondary" className="text-xs">
-                        {file.pageCount} pages
-                      </Badge>
-                      <Button 
-                        size="sm" 
-                        variant="ghost" 
-                        className="h-6 w-6 p-0"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toast({ title: "Coming Soon", description: "PDF viewer will be available soon" });
-                        }}
-                      >
-                        <Eye className="h-3 w-3" />
-                      </Button>
-                      <Button 
-                        size="sm" 
-                        variant="ghost" 
-                        className="h-6 w-6 p-0"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleEdit('file', file);
-                        }}
-                      >
-                        <Edit className="h-3 w-3" />
-                      </Button>
-                      <Button 
-                        size="sm" 
-                        variant="ghost" 
-                        className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDelete('file', file.id, file.title);
-                        }}
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  </div>
-                  <p className="text-xs text-gray-600 mt-1 ml-6">{file.description}</p>
-                  <div className="flex items-center mt-2 ml-6">
-                    <Badge variant="outline" className="text-xs">
-                      {file.platform}
-                    </Badge>
-                  </div>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
+  const renderCoursesView = () => (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" onClick={goBack}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to Categories
+          </Button>
+          <h2 className="text-2xl font-bold flex items-center">
+            <Folder className="h-6 w-6 mr-3 text-blue-600" />
+            PDF Modules in "{selectedBatch?.title}"
+          </h2>
         </div>
-      )}
+        <Dialog open={showCourseDialog} onOpenChange={setShowCourseDialog}>
+          <DialogTrigger asChild>
+            <Button className="bg-blue-600 hover:bg-blue-700">
+              <Plus className="h-4 w-4 mr-2" />
+              Create New Module
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Create PDF Module</DialogTitle>
+              <DialogDescription>Create a new module folder within {selectedBatch?.title}</DialogDescription>
+            </DialogHeader>
+            <CourseForm batchId={selectedBatch!.id} onClose={() => setShowCourseDialog(false)} />
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {courses && courses.map((course: PdfCourse) => (
+          <Card key={course.id} className="hover:shadow-lg transition-shadow cursor-pointer border-blue-200">
+            <CardContent className="p-6">
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex items-center">
+                  <FolderOpen className="h-8 w-8 text-blue-600 mr-3" />
+                  <div>
+                    <h3 className="font-semibold text-lg">{course.title}</h3>
+                    <p className="text-sm text-gray-600 mt-1">{course.description}</p>
+                  </div>
+                </div>
+                <div className="flex gap-1">
+                  <Button size="sm" variant="ghost" onClick={(e) => {
+                    e.stopPropagation();
+                    setEditingCourse(course);
+                  }}>
+                    <Edit className="h-3 w-3" />
+                  </Button>
+                  <Button size="sm" variant="ghost" className="text-red-600" onClick={(e) => {
+                    e.stopPropagation();
+                    deleteCourse.mutate(course.id);
+                  }}>
+                    <Trash2 className="h-3 w-3" />
+                  </Button>
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <Button 
+                  onClick={() => navigateToSubjects(course)}
+                  className="w-full bg-blue-100 hover:bg-blue-200 text-blue-800"
+                  variant="ghost"
+                >
+                  <FolderOpen className="h-4 w-4 mr-2" />
+                  Open Module Folder
+                </Button>
+                
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" className="w-full">
+                      <Upload className="h-4 w-4 mr-2" />
+                      Add PDF to Module
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-2xl">
+                    <DialogHeader>
+                      <DialogTitle>Add PDF to Module</DialogTitle>
+                      <DialogDescription>Add PDF directly to {course.title} module</DialogDescription>
+                    </DialogHeader>
+                    <EnhancedFileForm 
+                      batchId={selectedBatch!.id}
+                      courseId={course.id}
+                      subjectId="course-direct"
+                      fileType="pdf" 
+                      onClose={() => queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches", selectedBatch?.id, "courses"] })}
+                    />
+                  </DialogContent>
+                </Dialog>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+
+  const renderSubjectsView = () => (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" onClick={goBack}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to Modules
+          </Button>
+          <h2 className="text-2xl font-bold flex items-center">
+            <Folder className="h-6 w-6 mr-3 text-purple-600" />
+            PDF Sections in "{selectedCourse?.title}"
+          </h2>
+        </div>
+        <Dialog open={showSubjectDialog} onOpenChange={setShowSubjectDialog}>
+          <DialogTrigger asChild>
+            <Button className="bg-purple-600 hover:bg-purple-700">
+              <Plus className="h-4 w-4 mr-2" />
+              Create New Section
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Create PDF Section</DialogTitle>
+              <DialogDescription>Create a new section folder within {selectedCourse?.title}</DialogDescription>
+            </DialogHeader>
+            <SubjectForm courseId={selectedCourse!.id} onClose={() => setShowSubjectDialog(false)} />
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {subjects && subjects.map((subject: PdfSubject) => (
+          <Card key={subject.id} className="hover:shadow-lg transition-shadow cursor-pointer border-purple-200">
+            <CardContent className="p-6">
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex items-center">
+                  <FolderOpen className="h-8 w-8 text-purple-600 mr-3" />
+                  <div>
+                    <h3 className="font-semibold text-lg">{subject.title}</h3>
+                    <p className="text-sm text-gray-600 mt-1">{subject.description}</p>
+                  </div>
+                </div>
+                <div className="flex gap-1">
+                  <Button size="sm" variant="ghost" onClick={(e) => {
+                    e.stopPropagation();
+                    setEditingSubject(subject);
+                  }}>
+                    <Edit className="h-3 w-3" />
+                  </Button>
+                  <Button size="sm" variant="ghost" className="text-red-600" onClick={(e) => {
+                    e.stopPropagation();
+                    deleteSubject.mutate(subject.id);
+                  }}>
+                    <Trash2 className="h-3 w-3" />
+                  </Button>
+                </div>
+              </div>
+              
+              <div className="space-y-2">
+                <Button 
+                  onClick={() => navigateToFiles(subject)}
+                  className="w-full bg-purple-100 hover:bg-purple-200 text-purple-800"
+                  variant="ghost"
+                >
+                  <FileText className="h-4 w-4 mr-2" />
+                  View PDF Files
+                </Button>
+                
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" className="w-full">
+                      <Upload className="h-4 w-4 mr-2" />
+                      Add PDF to Section
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-2xl">
+                    <DialogHeader>
+                      <DialogTitle>Add PDF to Section</DialogTitle>
+                      <DialogDescription>Add PDF to {subject.title} section</DialogDescription>
+                    </DialogHeader>
+                    <EnhancedFileForm 
+                      batchId={selectedBatch!.id}
+                      courseId={selectedCourse!.id}
+                      subjectId={subject.id}
+                      fileType="pdf" 
+                      onClose={() => queryClient.invalidateQueries({ queryKey: ["/api/pdf/courses", selectedCourse?.id, "subjects"] })}
+                    />
+                  </DialogContent>
+                </Dialog>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+
+  const renderFilesView = () => (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" onClick={goBack}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to Sections
+          </Button>
+          <h2 className="text-2xl font-bold flex items-center">
+            <FileText className="h-6 w-6 mr-3 text-green-600" />
+            PDF Files in "{selectedSubject?.title}"
+          </h2>
+        </div>
+        <Dialog open={showFileDialog} onOpenChange={setShowFileDialog}>
+          <DialogTrigger asChild>
+            <Button className="bg-green-600 hover:bg-green-700">
+              <Plus className="h-4 w-4 mr-2" />
+              Add PDF File
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Add PDF File</DialogTitle>
+              <DialogDescription>Add a new PDF file to {selectedSubject?.title}</DialogDescription>
+            </DialogHeader>
+            <EnhancedFileForm 
+              batchId={selectedBatch!.id}
+              courseId={selectedCourse!.id}
+              subjectId={selectedSubject!.id}
+              fileType="pdf" 
+              onClose={() => setShowFileDialog(false)}
+            />
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {files && files.map((file: PdfFile) => (
+          <Card key={file.id} className="hover:shadow-lg transition-shadow border-green-200">
+            <CardContent className="p-4">
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex items-center">
+                  <FileText className="h-6 w-6 text-green-600 mr-3" />
+                  <div>
+                    <h3 className="font-medium">{file.title}</h3>
+                    <p className="text-xs text-gray-500 mt-1">{file.description}</p>
+                  </div>
+                </div>
+                <div className="flex gap-1">
+                  <Button size="sm" variant="ghost" onClick={() => {
+                    toast({ title: "Coming Soon", description: "PDF viewer will be available soon" });
+                  }}>
+                    <Eye className="h-3 w-3" />
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setEditingFile(file)}>
+                    <Edit className="h-3 w-3" />
+                  </Button>
+                  <Button size="sm" variant="ghost" className="text-red-600" onClick={() => {
+                    deleteFile.mutate(file.id);
+                  }}>
+                    <Trash2 className="h-3 w-3" />
+                  </Button>
+                </div>
+              </div>
+              
+              <div className="flex items-center justify-between">
+                <Badge variant="secondary" className="text-xs">
+                  {file.platform}
+                </Badge>
+                <Badge variant="outline" className="text-xs">
+                  {file.pageCount} pages
+                </Badge>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      {renderBreadcrumb()}
+      
+      {currentView === "batches" && renderBatchesView()}
+      {currentView === "courses" && renderCoursesView()}
+      {currentView === "subjects" && renderSubjectsView()}
+      {currentView === "files" && renderFilesView()}
 
       {/* Edit Dialogs */}
-      <Dialog open={editBatchDialog} onOpenChange={setEditBatchDialog}>
+      <Dialog open={!!editingBatch} onOpenChange={() => setEditingBatch(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit PDF Batch</DialogTitle>
+            <DialogTitle>Edit PDF Category</DialogTitle>
           </DialogHeader>
           {editingBatch && (
-            <EditBatchForm 
-              batch={editingBatch} 
-              onClose={() => setEditBatchDialog(false)} 
-            />
+            <EditBatchForm batch={editingBatch} onClose={() => setEditingBatch(null)} />
           )}
         </DialogContent>
       </Dialog>
 
-      <Dialog open={editCourseDialog} onOpenChange={setEditCourseDialog}>
+      <Dialog open={!!editingCourse} onOpenChange={() => setEditingCourse(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit PDF Course</DialogTitle>
+            <DialogTitle>Edit PDF Module</DialogTitle>
           </DialogHeader>
           {editingCourse && (
-            <EditCourseForm 
-              course={editingCourse} 
-              onClose={() => setEditCourseDialog(false)} 
-            />
+            <EditCourseForm course={editingCourse} onClose={() => setEditingCourse(null)} />
           )}
         </DialogContent>
       </Dialog>
 
-      <Dialog open={editSubjectDialog} onOpenChange={setEditSubjectDialog}>
+      <Dialog open={!!editingSubject} onOpenChange={() => setEditingSubject(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit PDF Subject</DialogTitle>
+            <DialogTitle>Edit PDF Section</DialogTitle>
           </DialogHeader>
           {editingSubject && (
-            <EditSubjectForm 
-              subject={editingSubject} 
-              onClose={() => setEditSubjectDialog(false)} 
-            />
+            <EditSubjectForm subject={editingSubject} onClose={() => setEditingSubject(null)} />
           )}
         </DialogContent>
       </Dialog>
 
-      <Dialog open={editFileDialog} onOpenChange={setEditFileDialog}>
+      <Dialog open={!!editingFile} onOpenChange={() => setEditingFile(null)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Edit PDF File</DialogTitle>
           </DialogHeader>
           {editingFile && (
-            <EditFileForm 
-              file={editingFile} 
-              onClose={() => setEditFileDialog(false)} 
-            />
+            <EditFileForm file={editingFile} onClose={() => setEditingFile(null)} />
           )}
         </DialogContent>
       </Dialog>
@@ -710,19 +643,12 @@ function BatchForm({ onClose }: { onClose: () => void }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
-      toast({ title: "Success", description: "PDF Batch created successfully" });
-      setTitle("");
-      setDescription("");
+      toast({ title: "Success", description: "PDF Category created successfully" });
       onClose();
     },
-    onError: (error: Error) => {
-      console.error("Error creating PDF batch:", error);
-      toast({ 
-        title: "Error", 
-        description: "Failed to create PDF batch. Please try again.",
-        variant: "destructive"
-      });
-    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to create PDF category", variant: "destructive" });
+    }
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -733,12 +659,12 @@ function BatchForm({ onClose }: { onClose: () => void }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <Label htmlFor="title">Batch Title</Label>
+        <Label htmlFor="title">Category Name</Label>
         <Input
           id="title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="e.g., Engineering Mathematics PDFs"
+          placeholder="e.g., Engineering Mathematics"
           required
         />
       </div>
@@ -748,7 +674,7 @@ function BatchForm({ onClose }: { onClose: () => void }) {
           id="description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Brief description of this PDF batch"
+          placeholder="Brief description of this category"
         />
       </div>
       <div className="flex justify-end space-x-2">
@@ -756,7 +682,7 @@ function BatchForm({ onClose }: { onClose: () => void }) {
           Cancel
         </Button>
         <Button type="submit" disabled={createMutation.isPending}>
-          {createMutation.isPending ? "Creating..." : "Create Batch"}
+          {createMutation.isPending ? "Creating..." : "Create Category"}
         </Button>
       </div>
     </form>
@@ -775,19 +701,12 @@ function CourseForm({ batchId, onClose }: { batchId: string; onClose: () => void
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches", batchId, "courses"] });
-      toast({ title: "Success", description: "PDF Course created successfully" });
-      setTitle("");
-      setDescription("");
+      toast({ title: "Success", description: "PDF Module created successfully" });
       onClose();
     },
-    onError: (error: Error) => {
-      console.error("Error creating PDF course:", error);
-      toast({ 
-        title: "Error", 
-        description: "Failed to create PDF course. Please try again.",
-        variant: "destructive"
-      });
-    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to create PDF module", variant: "destructive" });
+    }
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -798,12 +717,12 @@ function CourseForm({ batchId, onClose }: { batchId: string; onClose: () => void
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <Label htmlFor="title">Course Title</Label>
+        <Label htmlFor="title">Module Name</Label>
         <Input
           id="title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="e.g., Calculus and Algebra"
+          placeholder="e.g., Calculus Fundamentals"
           required
         />
       </div>
@@ -813,7 +732,7 @@ function CourseForm({ batchId, onClose }: { batchId: string; onClose: () => void
           id="description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Brief description of this course"
+          placeholder="Brief description of this module"
         />
       </div>
       <div className="flex justify-end space-x-2">
@@ -821,7 +740,7 @@ function CourseForm({ batchId, onClose }: { batchId: string; onClose: () => void
           Cancel
         </Button>
         <Button type="submit" disabled={createMutation.isPending}>
-          {createMutation.isPending ? "Creating..." : "Create Course"}
+          {createMutation.isPending ? "Creating..." : "Create Module"}
         </Button>
       </div>
     </form>
@@ -840,19 +759,12 @@ function SubjectForm({ courseId, onClose }: { courseId: string; onClose: () => v
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/pdf/courses", courseId, "subjects"] });
-      toast({ title: "Success", description: "PDF Subject created successfully" });
-      setTitle("");
-      setDescription("");
+      toast({ title: "Success", description: "PDF Section created successfully" });
       onClose();
     },
-    onError: (error: Error) => {
-      console.error("Error creating PDF subject:", error);
-      toast({ 
-        title: "Error", 
-        description: "Failed to create PDF subject. Please try again.",
-        variant: "destructive"
-      });
-    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to create PDF section", variant: "destructive" });
+    }
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -863,12 +775,12 @@ function SubjectForm({ courseId, onClose }: { courseId: string; onClose: () => v
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <Label htmlFor="title">Subject Title</Label>
+        <Label htmlFor="title">Section Name</Label>
         <Input
           id="title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="e.g., Differential Calculus"
+          placeholder="e.g., Differential Equations"
           required
         />
       </div>
@@ -878,7 +790,7 @@ function SubjectForm({ courseId, onClose }: { courseId: string; onClose: () => v
           id="description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Brief description of this subject"
+          placeholder="Brief description of this section"
         />
       </div>
       <div className="flex justify-end space-x-2">
@@ -886,16 +798,14 @@ function SubjectForm({ courseId, onClose }: { courseId: string; onClose: () => v
           Cancel
         </Button>
         <Button type="submit" disabled={createMutation.isPending}>
-          {createMutation.isPending ? "Creating..." : "Create Subject"}
+          {createMutation.isPending ? "Creating..." : "Create Section"}
         </Button>
       </div>
     </form>
   );
 }
 
-
-
-// Edit Form Components
+// Edit Forms
 function EditBatchForm({ batch, onClose }: { batch: PdfBatch; onClose: () => void }) {
   const [title, setTitle] = useState(batch.title);
   const [description, setDescription] = useState(batch.description || "");
@@ -908,17 +818,12 @@ function EditBatchForm({ batch, onClose }: { batch: PdfBatch; onClose: () => voi
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
-      toast({ title: "Success", description: "PDF Batch updated successfully" });
+      toast({ title: "Success", description: "PDF Category updated successfully" });
       onClose();
     },
-    onError: (error: Error) => {
-      console.error("Error updating PDF batch:", error);
-      toast({ 
-        title: "Error", 
-        description: "Failed to update PDF batch. Please try again.",
-        variant: "destructive"
-      });
-    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to update PDF category", variant: "destructive" });
+    }
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -929,12 +834,11 @@ function EditBatchForm({ batch, onClose }: { batch: PdfBatch; onClose: () => voi
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <Label htmlFor="title">Batch Title</Label>
+        <Label htmlFor="title">Category Name</Label>
         <Input
           id="title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="e.g., Engineering Mathematics PDFs"
           required
         />
       </div>
@@ -944,7 +848,6 @@ function EditBatchForm({ batch, onClose }: { batch: PdfBatch; onClose: () => voi
           id="description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Brief description of this PDF batch"
         />
       </div>
       <div className="flex justify-end space-x-2">
@@ -952,7 +855,7 @@ function EditBatchForm({ batch, onClose }: { batch: PdfBatch; onClose: () => voi
           Cancel
         </Button>
         <Button type="submit" disabled={updateMutation.isPending}>
-          {updateMutation.isPending ? "Updating..." : "Update Batch"}
+          {updateMutation.isPending ? "Updating..." : "Update Category"}
         </Button>
       </div>
     </form>
@@ -971,17 +874,12 @@ function EditCourseForm({ course, onClose }: { course: PdfCourse; onClose: () =>
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches", course.batchId, "courses"] });
-      toast({ title: "Success", description: "PDF Course updated successfully" });
+      toast({ title: "Success", description: "PDF Module updated successfully" });
       onClose();
     },
-    onError: (error: Error) => {
-      console.error("Error updating PDF course:", error);
-      toast({ 
-        title: "Error", 
-        description: "Failed to update PDF course. Please try again.",
-        variant: "destructive"
-      });
-    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to update PDF module", variant: "destructive" });
+    }
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -992,12 +890,11 @@ function EditCourseForm({ course, onClose }: { course: PdfCourse; onClose: () =>
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <Label htmlFor="title">Course Title</Label>
+        <Label htmlFor="title">Module Name</Label>
         <Input
           id="title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="e.g., Calculus and Algebra"
           required
         />
       </div>
@@ -1007,7 +904,6 @@ function EditCourseForm({ course, onClose }: { course: PdfCourse; onClose: () =>
           id="description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Brief description of this course"
         />
       </div>
       <div className="flex justify-end space-x-2">
@@ -1015,7 +911,7 @@ function EditCourseForm({ course, onClose }: { course: PdfCourse; onClose: () =>
           Cancel
         </Button>
         <Button type="submit" disabled={updateMutation.isPending}>
-          {updateMutation.isPending ? "Updating..." : "Update Course"}
+          {updateMutation.isPending ? "Updating..." : "Update Module"}
         </Button>
       </div>
     </form>
@@ -1034,17 +930,12 @@ function EditSubjectForm({ subject, onClose }: { subject: PdfSubject; onClose: (
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/pdf/courses", subject.courseId, "subjects"] });
-      toast({ title: "Success", description: "PDF Subject updated successfully" });
+      toast({ title: "Success", description: "PDF Section updated successfully" });
       onClose();
     },
-    onError: (error: Error) => {
-      console.error("Error updating PDF subject:", error);
-      toast({ 
-        title: "Error", 
-        description: "Failed to update PDF subject. Please try again.",
-        variant: "destructive"
-      });
-    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to update PDF section", variant: "destructive" });
+    }
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -1055,12 +946,11 @@ function EditSubjectForm({ subject, onClose }: { subject: PdfSubject; onClose: (
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <Label htmlFor="title">Subject Title</Label>
+        <Label htmlFor="title">Section Name</Label>
         <Input
           id="title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="e.g., Differential Calculus"
           required
         />
       </div>
@@ -1070,7 +960,6 @@ function EditSubjectForm({ subject, onClose }: { subject: PdfSubject; onClose: (
           id="description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Brief description of this subject"
         />
       </div>
       <div className="flex justify-end space-x-2">
@@ -1078,7 +967,7 @@ function EditSubjectForm({ subject, onClose }: { subject: PdfSubject; onClose: (
           Cancel
         </Button>
         <Button type="submit" disabled={updateMutation.isPending}>
-          {updateMutation.isPending ? "Updating..." : "Update Subject"}
+          {updateMutation.isPending ? "Updating..." : "Update Section"}
         </Button>
       </div>
     </form>
@@ -1088,15 +977,11 @@ function EditSubjectForm({ subject, onClose }: { subject: PdfSubject; onClose: (
 function EditFileForm({ file, onClose }: { file: PdfFile; onClose: () => void }) {
   const [title, setTitle] = useState(file.title);
   const [description, setDescription] = useState(file.description || "");
-  const [fileUrl, setFileUrl] = useState(file.fileUrl);
-  const [embedUrl, setEmbedUrl] = useState(file.embedUrl);
-  const [platform, setPlatform] = useState<string>(file.platform || "google_drive");
-  const [pageCount, setPageCount] = useState(file.pageCount?.toString() || "1");
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const updateMutation = useMutation({
-    mutationFn: async (data: any) => {
+    mutationFn: async (data: { title: string; description: string }) => {
       return await apiRequest("PATCH", `/api/pdf/files/${file.id}`, data);
     },
     onSuccess: () => {
@@ -1104,100 +989,35 @@ function EditFileForm({ file, onClose }: { file: PdfFile; onClose: () => void })
       toast({ title: "Success", description: "PDF File updated successfully" });
       onClose();
     },
-    onError: (error: Error) => {
-      console.error("Error updating PDF file:", error);
-      toast({ 
-        title: "Error", 
-        description: "Failed to update PDF file. Please try again.",
-        variant: "destructive"
-      });
-    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to update PDF file", variant: "destructive" });
+    }
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    updateMutation.mutate({
-      title,
-      description,
-      fileUrl,
-      embedUrl,
-      platform,
-      pageCount: parseInt(pageCount) || 1,
-    });
+    updateMutation.mutate({ title, description });
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="title">File Title</Label>
-          <Input
-            id="title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g., Calculus Basics"
-            required
-          />
-        </div>
-        <div>
-          <Label htmlFor="platform">Platform</Label>
-          <Select value={platform} onValueChange={setPlatform}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="google_drive">Google Drive</SelectItem>
-              <SelectItem value="onedrive">OneDrive</SelectItem>
-              <SelectItem value="dropbox">Dropbox</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+      <div>
+        <Label htmlFor="title">File Title</Label>
+        <Input
+          id="title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          required
+        />
       </div>
-      
       <div>
         <Label htmlFor="description">Description</Label>
         <Textarea
           id="description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="Brief description of this PDF file"
         />
       </div>
-      
-      <div>
-        <Label htmlFor="fileUrl">File URL</Label>
-        <Input
-          id="fileUrl"
-          value={fileUrl}
-          onChange={(e) => setFileUrl(e.target.value)}
-          placeholder="https://drive.google.com/file/d/..."
-          required
-        />
-      </div>
-      
-      <div>
-        <Label htmlFor="embedUrl">Embed URL</Label>
-        <Input
-          id="embedUrl"
-          value={embedUrl || ""}
-          onChange={(e) => setEmbedUrl(e.target.value)}
-          placeholder="https://drive.google.com/file/d/.../preview"
-          required
-        />
-      </div>
-      
-      <div>
-        <Label htmlFor="pageCount">Page Count</Label>
-        <Input
-          id="pageCount"
-          type="number"
-          value={pageCount}
-          onChange={(e) => setPageCount(e.target.value)}
-          placeholder="25"
-          min="1"
-        />
-      </div>
-      
       <div className="flex justify-end space-x-2">
         <Button type="button" variant="outline" onClick={onClose}>
           Cancel

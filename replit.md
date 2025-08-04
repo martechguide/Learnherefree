@@ -41,7 +41,7 @@ Preferred communication style: Simple, everyday language.
 - **Route Protection**: Middleware-based authentication checks on all protected routes
 
 ## Content Management
-- **Hierarchical Structure**: Batches → Subjects → Videos
+- **Video Management - Hierarchical Structure**: Batches → Subjects → Videos
 - **Video Integration**: YouTube video embedding with privacy-enhanced URLs and comprehensive protection system
 - **Universal Protection System**: Standardized `VideoProtectionSystem` component applied to ALL video embeds automatically
 - **Mandatory Implementation**: Every video embed MUST use `VideoProtectionSystem` for consistent blocking functionality
@@ -55,13 +55,19 @@ Preferred communication style: Simple, everyday language.
 - **Video Seeking Controls**: Custom forward/backward seeking with interactive timeline
 - **Hover Controls**: Video controls appear on hover with play/pause, skip, and volume
 - **Timeline Scrubbing**: Interactive seek bar for precise video navigation
-- **Multi-Platform File Support**: Enhanced PDF and PPT management with support for multiple platforms:
-  - **Platform Support**: Google Drive, OneDrive, Dropbox, Scribd, Canva, Direct Upload, HTML Embed
-  - **Enhanced File Form**: Unified `EnhancedFileForm` component with dynamic platform-specific placeholders
-  - **Canva Integration**: Full support for Canva PDF and PPT documents with proper embed URLs
-  - **File Upload**: Direct file upload capability alongside URL-based embedding
-  - **HTML Embed**: Custom HTML embed code support for specialized integrations
-- **Admin Features**: Admin dashboard for content and user management
+
+## PDF & PPT Management System
+- **Folder-Based Hierarchy**: Categories → Modules → Sections → Files (completely separate from video management)
+- **Multi-Level Upload Support**: Files can be uploaded at any level (Category, Module, Section, or Individual)
+- **Platform Integration**: Google Drive, OneDrive, Dropbox, Scribd, Canva, Direct Upload, HTML Embed
+- **Enhanced File Form**: Unified `EnhancedFileForm` component with dynamic platform-specific placeholders
+- **Canva Integration**: Full support for Canva PDF and PPT documents with proper embed URLs
+- **File Upload**: Direct file upload capability alongside URL-based embedding
+- **HTML Embed**: Custom HTML embed code support for specialized integrations
+- **Content Management Style Navigation**: Folder-based navigation similar to video content management
+- **Renamed Hierarchy**: Uses different naming (Categories vs Batches, Modules vs Courses, Sections vs Subjects) to avoid conflicts
+- **Independent Operation**: PDF/PPT system operates completely independently from video content system
+- **Fresh Data Architecture**: All old PDF data cleared, fresh structure implemented (August 2025)
 
 
 
