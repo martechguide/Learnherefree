@@ -858,11 +858,11 @@ export default function AdminDashboard() {
       </header>
 
       <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <Card className="bg-white shadow">
+        <Card className="bg-white shadow max-w-full overflow-hidden">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <div className="border-b border-gray-200 px-6">
+            <div className="border-b border-gray-200 px-4 sm:px-6">
               <TabsList className="h-auto p-0 bg-transparent">
-                <div className="flex space-x-8">
+                <div className="flex space-x-4 sm:space-x-8 overflow-x-auto pb-2">
                   <TabsTrigger 
                     value="batches" 
                     className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
@@ -2416,8 +2416,10 @@ export default function AdminDashboard() {
               <PptManagement />
             </TabsContent>
 
-            <TabsContent value="file-management" className="p-6 mt-0">
-              <FileManagement />
+            <TabsContent value="file-management" className="p-0 mt-0 w-full max-w-full overflow-hidden">
+              <div className="p-4 sm:p-6">
+                <FileManagement />
+              </div>
             </TabsContent>
 
 
