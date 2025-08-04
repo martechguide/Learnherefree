@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { FileText, FolderOpen, BookOpen, Eye, Plus } from "lucide-react";
+import { FileText, FolderOpen, BookOpen, Eye, Plus, ArrowLeft, Home } from "lucide-react";
 import PDFViewer from "@/components/pdf-viewer";
+import { Link } from "wouter";
 import type { PdfBatch, PdfCourse, PdfSubject, PdfFile } from "@shared/schema";
 
 export default function PDFContent() {
@@ -81,6 +82,22 @@ export default function PDFContent() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-100 dark:from-gray-900 dark:to-amber-900">
       <div className="container mx-auto px-4 py-8">
+        {/* Navigation Buttons */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center space-x-4">
+            <Link href="/">
+              <Button variant="outline" size="sm">
+                <Home className="w-4 h-4 mr-2" />
+                Home
+              </Button>
+            </Link>
+            <Button variant="outline" size="sm" onClick={() => window.history.back()}>
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back
+            </Button>
+          </div>
+        </div>
+
         {/* Header */}
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-4">

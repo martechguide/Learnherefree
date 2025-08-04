@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Presentation, FolderOpen, BookOpen, Eye, Play } from "lucide-react";
+import { Presentation, FolderOpen, BookOpen, Eye, Play, ArrowLeft, Home } from "lucide-react";
 import PPTViewer from "@/components/ppt-viewer";
+import { Link } from "wouter";
 import type { PptBatch, PptCourse, PptSubject, PptFile } from "@shared/schema";
 
 export default function PPTContent() {
@@ -81,6 +82,22 @@ export default function PPTContent() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-blue-900">
       <div className="container mx-auto px-4 py-8">
+        {/* Navigation Buttons */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center space-x-4">
+            <Link href="/">
+              <Button variant="outline" size="sm">
+                <Home className="w-4 h-4 mr-2" />
+                Home
+              </Button>
+            </Link>
+            <Button variant="outline" size="sm" onClick={() => window.history.back()}>
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back
+            </Button>
+          </div>
+        </div>
+
         {/* Header */}
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-4">

@@ -130,18 +130,10 @@ export default function Home() {
               <h2 className="text-2xl font-bold text-gray-900 mb-2">Welcome back!</h2>
               <p className="text-gray-600">Choose your learning path</p>
             </div>
-            <div className="flex items-center space-x-3">
-              <Link href="/admin">
-                <Button variant="outline" size="sm">
-                  <Settings className="h-4 w-4 mr-2" />
-                  Admin Panel
-                </Button>
-              </Link>
-              <GridViewToggle 
-                viewMode={viewMode} 
-                onViewModeChange={setViewMode}
-              />
-            </div>
+            <GridViewToggle 
+              viewMode={viewMode} 
+              onViewModeChange={setViewMode}
+            />
           </div>
         </div>
 
