@@ -456,7 +456,20 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getPdfFilesByBatch(batchId: string): Promise<PdfFile[]> {
-    return await db.select().from(pdfFiles).where(and(eq(pdfFiles.batchId, batchId), eq(pdfFiles.isActive, true))).orderBy(desc(pdfFiles.createdAt));
+    return await db.select().from(pdfFiles).where(and(
+      eq(pdfFiles.batchId, batchId), 
+      eq(pdfFiles.isActive, true),
+      isNull(pdfFiles.courseId), // Only files directly at category level
+      isNull(pdfFiles.subjectId)
+    )).orderBy(desc(pdfFiles.createdAt));
+  }
+
+  async getPdfFilesByCourse(courseId: string): Promise<PdfFile[]> {
+    return await db.select().from(pdfFiles).where(and(
+      eq(pdfFiles.courseId, courseId), 
+      eq(pdfFiles.isActive, true),
+      isNull(pdfFiles.subjectId) // Only files directly at sub-category level
+    )).orderBy(desc(pdfFiles.createdAt));
   }
 
   // PPT Management operations

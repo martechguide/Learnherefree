@@ -699,6 +699,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/pdf/courses/:courseId/files", isAuthenticated, async (req: any, res) => {
+    try {
+      const { courseId } = req.params;
+      const files = await storage.getPdfFilesByCourse(courseId);
+      res.json(files);
+    } catch (error) {
+      console.error("Error fetching PDF files by course:", error);
+      res.status(500).json({ message: "Failed to fetch PDF files" });
+    }
+  });
+
   // PDF CREATE routes
   app.post("/api/pdf/batches", isAuthenticated, async (req: any, res) => {
     try {
@@ -760,9 +771,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       let fileData = req.body;
       
-      // Handle flexible upload levels by creating virtual subjects
-      if (fileData.subjectId === "batch-direct" || fileData.subjectId === "categories-direct") {
-        // Create a virtual subject for batch-level uploads
+      // Handle flexible upload levels with proper hierarchy support
+      if (fileData.subjectId === "category-direct") {
+        // Files uploaded directly to main category level
+        fileData = { 
+          ...fileData, 
+          subjectId: null,
+          courseId: null,
+          batchId: fileData.batchId
+        };
+      } else if (fileData.subjectId === "sub-category-direct") {
+        // Files uploaded directly to sub-category level
+        let actualBatchId = fileData.batchId;
+        if (!actualBatchId && fileData.courseId) {
+          const course = await storage.getPdfCourse(fileData.courseId);
+          actualBatchId = course?.batchId;
+        }
+        
+        fileData = { 
+          ...fileData, 
+          subjectId: null,
+          courseId: fileData.courseId,
+          batchId: actualBatchId
+        };
+      } else if (fileData.subjectId === "batch-direct" || fileData.subjectId === "categories-direct" || fileData.subjectId === "modules-direct") {
+        // Legacy support - create virtual subject for batch-level uploads
         const virtualSubject = await storage.createPdfSubject({
           title: `${fileData.title || 'Direct Upload'} - Category Level`,
           description: `Auto-created section for direct category uploads`,
@@ -771,17 +804,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fileData = { 
           ...fileData, 
           subjectId: virtualSubject.id,
-          batchId: fileData.batchId // Ensure batchId is preserved
+          batchId: fileData.batchId
         };
-      } else if (fileData.subjectId === "course-direct" || fileData.subjectId === "modules-direct") {
-        // Get batchId from courseId if not provided directly
+      } else if (fileData.subjectId === "course-direct") {
+        // Legacy support - create virtual subject for course-level uploads
         let actualBatchId = fileData.batchId;
         if (!actualBatchId && fileData.courseId) {
           const course = await storage.getPdfCourse(fileData.courseId);
           actualBatchId = course?.batchId;
         }
         
-        // Create a virtual subject for course-level uploads
         const virtualSubject = await storage.createPdfSubject({
           title: `${fileData.title || 'Direct Upload'} - Module Level`,
           description: `Auto-created section for direct module uploads`,
@@ -791,10 +823,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fileData = { 
           ...fileData, 
           subjectId: virtualSubject.id,
-          batchId: actualBatchId // Ensure batchId is preserved
+          batchId: actualBatchId
         };
       } else if (fileData.subjectId === "sections-direct") {
-        // Create a virtual subject for sections-level uploads
+        // Legacy support - create virtual subject for sections-level uploads
         const virtualSubject = await storage.createPdfSubject({
           title: `${fileData.title || 'Direct Upload'} - Section Level`,
           description: `Auto-created section for direct section uploads`,
@@ -804,7 +836,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fileData = { 
           ...fileData, 
           subjectId: virtualSubject.id,
-          batchId: fileData.batchId // Ensure batchId is preserved
+          batchId: fileData.batchId
         };
       }
       
