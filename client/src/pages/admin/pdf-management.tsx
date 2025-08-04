@@ -44,6 +44,7 @@ export default function PdfManagement() {
   const [showCourseDialog, setShowCourseDialog] = useState(false);
   const [showSubjectDialog, setShowSubjectDialog] = useState(false);
   const [showFileDialog, setShowFileDialog] = useState(false);
+  const [uploadLevel, setUploadLevel] = useState<"batch" | "course" | "subject" | null>(null);
   
   // Edit dialogs
   const [editBatchDialog, setEditBatchDialog] = useState(false);
@@ -243,11 +244,16 @@ export default function PdfManagement() {
               PDF Batches - Main Categories
             </div>
             {selectedBatch && (
-              <Dialog open={showFileDialog && !selectedCourse && !selectedSubject} onOpenChange={(open) => {
-                if (!open) setShowFileDialog(false);
-              }}>
+              <Dialog open={showFileDialog && !selectedCourse && !selectedSubject} onOpenChange={setShowFileDialog}>
                 <DialogTrigger asChild>
-                  <Button size="sm" className="bg-amber-600 hover:bg-amber-700">
+                  <Button 
+                    size="sm" 
+                    className="bg-amber-600 hover:bg-amber-700"
+                    onClick={() => {
+                      setUploadLevel("batch");
+                      setShowFileDialog(true);
+                    }}
+                  >
                     <Plus className="h-3 w-3 mr-1" />
                     Upload PDF
                   </Button>
@@ -346,11 +352,16 @@ export default function PdfManagement() {
                 </div>
                 <div className="flex gap-2">
                   {selectedCourse && (
-                    <Dialog open={showFileDialog && selectedCourse && !selectedSubject} onOpenChange={(open) => {
-                      if (!open) setShowFileDialog(false);
-                    }}>
+                    <Dialog open={showFileDialog && selectedCourse && !selectedSubject} onOpenChange={setShowFileDialog}>
                       <DialogTrigger asChild>
-                        <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                        <Button 
+                          size="sm" 
+                          className="bg-blue-600 hover:bg-blue-700"
+                          onClick={() => {
+                            setUploadLevel("course");
+                            setShowFileDialog(true);
+                          }}
+                        >
                           <Plus className="h-3 w-3 mr-1" />
                           Upload PDF
                         </Button>
@@ -532,7 +543,14 @@ export default function PdfManagement() {
                 {selectedSubject && (
                   <Dialog open={showFileDialog} onOpenChange={setShowFileDialog}>
                     <DialogTrigger asChild>
-                      <Button size="sm" variant="outline">
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        onClick={() => {
+                          setUploadLevel("subject");
+                          setShowFileDialog(true);
+                        }}
+                      >
                         <Plus className="h-3 w-3 mr-1" />
                         Add PDF
                       </Button>

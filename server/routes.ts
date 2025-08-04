@@ -724,10 +724,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log("Creating PDF file with data:", JSON.stringify(req.body, null, 2));
       
-      const fileData = insertPdfFileSchema.parse(req.body);
-      console.log("Parsed file data:", JSON.stringify(fileData, null, 2));
+      let fileData = req.body;
       
-      const file = await storage.createPdfFile(fileData);
+      // Handle flexible upload levels
+      if (fileData.subjectId === "batch-direct") {
+        // Direct batch upload - modify data for storage
+        fileData = { ...fileData, subjectId: null, directBatchUpload: true };
+      } else if (fileData.subjectId === "course-direct") {
+        // Direct course upload - modify data for storage
+        fileData = { ...fileData, subjectId: null, directCourseUpload: true };
+      }
+      
+      const parsedFileData = insertPdfFileSchema.parse(fileData);
+      console.log("Parsed file data:", JSON.stringify(parsedFileData, null, 2));
+      
+      const file = await storage.createPdfFile(parsedFileData);
       console.log("Created PDF file:", JSON.stringify(file, null, 2));
       
       res.json(file);
