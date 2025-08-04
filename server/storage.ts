@@ -131,6 +131,12 @@ export interface IStorage {
   deletePdfFile(fileId: string): Promise<void>;
   deletePptFile(fileId: string): Promise<void>;
 
+  // PPT file operations by hierarchy level
+  getPptFilesByBatchId(batchId: string): Promise<PptFile[]>;
+  getPptFilesByCourseId(courseId: string): Promise<PptFile[]>;
+  getPptFilesBySubjectId(subjectId: string): Promise<PptFile[]>;
+  getPptCourse(id: string): Promise<PptCourse | undefined>;
+
 }
 
 export class DatabaseStorage implements IStorage {
@@ -666,6 +672,40 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(pptFiles.createdAt));
 
     return files;
+  }
+
+  async deletePptFile(fileId: string): Promise<void> {
+    await db.delete(pptFiles).where(eq(pptFiles.id, fileId));
+  }
+
+  // PPT file operations by hierarchy level
+  async getPptFilesByBatchId(batchId: string): Promise<PptFile[]> {
+    return await db
+      .select()
+      .from(pptFiles)
+      .where(and(eq(pptFiles.batchId, batchId), isNull(pptFiles.courseId), isNull(pptFiles.subjectId)))
+      .orderBy(desc(pptFiles.createdAt));
+  }
+
+  async getPptFilesByCourseId(courseId: string): Promise<PptFile[]> {
+    return await db
+      .select()
+      .from(pptFiles)
+      .where(and(eq(pptFiles.courseId, courseId), isNull(pptFiles.subjectId)))
+      .orderBy(desc(pptFiles.createdAt));
+  }
+
+  async getPptFilesBySubjectId(subjectId: string): Promise<PptFile[]> {
+    return await db
+      .select()
+      .from(pptFiles)
+      .where(eq(pptFiles.subjectId, subjectId))
+      .orderBy(desc(pptFiles.createdAt));
+  }
+
+  async getPptCourse(id: string): Promise<PptCourse | undefined> {
+    const [course] = await db.select().from(pptCourses).where(eq(pptCourses.id, id));
+    return course;
   }
 
 }

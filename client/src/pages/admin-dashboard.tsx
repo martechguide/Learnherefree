@@ -27,7 +27,7 @@ import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Tr
 import type { Batch, Course, Subject, Video as VideoType, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 import PDFManagementNew from "./admin/pdf-management-new";
-import PptManagement from "./admin/ppt-management";
+import PPTManagementNew from "./admin/ppt-management-new";
 
 import FileManagement from "./admin/file-management";
 
@@ -2414,7 +2414,7 @@ export default function AdminDashboard() {
             </TabsContent>
 
             <TabsContent value="ppt-management" className="p-6 mt-0">
-              <PptManagement />
+              <PPTManagementNew />
             </TabsContent>
 
             <TabsContent value="file-management" className="p-6 mt-0">

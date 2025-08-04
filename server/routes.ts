@@ -877,6 +877,126 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get PPT files by batch ID (category level)
+  app.get("/api/ppt/batches/:batchId/files", isAuthenticated, async (req: any, res) => {
+    try {
+      const { batchId } = req.params;
+      const files = await storage.getPptFilesByBatchId(batchId);
+      res.json(files);
+    } catch (error) {
+      console.error("Error fetching PPT files by batch:", error);
+      res.status(500).json({ message: "Failed to fetch PPT files" });
+    }
+  });
+
+  // Get PPT files by course ID (sub-category level)
+  app.get("/api/ppt/courses/:courseId/files", isAuthenticated, async (req: any, res) => {
+    try {
+      const { courseId } = req.params;
+      const files = await storage.getPptFilesByCourseId(courseId);
+      res.json(files);
+    } catch (error) {
+      console.error("Error fetching PPT files by course:", error);
+      res.status(500).json({ message: "Failed to fetch PPT files" });
+    }
+  });
+
+  // Get PPT files by subject ID (sub-sub-category level)
+  app.get("/api/ppt/subjects/:subjectId/files", isAuthenticated, async (req: any, res) => {
+    try {
+      const { subjectId } = req.params;
+      const files = await storage.getPptFilesBySubjectId(subjectId);
+      res.json(files);
+    } catch (error) {
+      console.error("Error fetching PPT files by subject:", error);
+      res.status(500).json({ message: "Failed to fetch PPT files" });
+    }
+  });
+
+  // Create PPT file with flexible hierarchy support
+  app.post("/api/ppt/files", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      console.log("Creating PPT file with data:", JSON.stringify(req.body, null, 2));
+      
+      let fileData = req.body;
+      
+      // Handle flexible upload levels with proper hierarchy support
+      if (fileData.subjectId === "category-direct") {
+        // Files uploaded directly to main category level
+        console.log("Processing category-direct upload with batchId:", fileData.batchId);
+        fileData = { 
+          ...fileData, 
+          subjectId: null,
+          courseId: null,
+          batchId: fileData.batchId
+        };
+      } else if (fileData.subjectId === "course-direct") {
+        // Files uploaded directly to sub-category level
+        let actualBatchId = fileData.batchId;
+        if (!actualBatchId && fileData.courseId) {
+          const course = await storage.getPptCourse(fileData.courseId);
+          actualBatchId = course?.batchId;
+        }
+        fileData = { 
+          ...fileData, 
+          subjectId: null,
+          courseId: fileData.courseId,
+          batchId: actualBatchId
+        };
+      } else if (fileData.subjectId === "batch-direct" || fileData.subjectId === "categories-direct" || fileData.subjectId === "modules-direct") {
+        // Legacy support - create virtual subject for batch-level uploads
+        const virtualSubject = await storage.createPptSubject({
+          title: `${fileData.title || 'Direct Upload'} - Category Level`,
+          description: `Auto-created section for direct category uploads`,
+          batchId: fileData.batchId
+        });
+        fileData = { 
+          ...fileData, 
+          subjectId: virtualSubject.id,
+          batchId: fileData.batchId
+        };
+      } else if (fileData.subjectId === "sections-direct") {
+        // Legacy support - create virtual subject for sections-level uploads
+        const virtualSubject = await storage.createPptSubject({
+          title: `${fileData.title || 'Direct Upload'} - Section Level`,
+          description: `Auto-created section for direct section uploads`,
+          courseId: fileData.courseId,
+          batchId: fileData.batchId
+        });
+        fileData = { 
+          ...fileData, 
+          subjectId: virtualSubject.id,
+          batchId: fileData.batchId
+        };
+      }
+      
+      const parsedFileData = insertPptFileSchema.parse(fileData);
+      console.log("Parsed file data:", JSON.stringify(parsedFileData, null, 2));
+      
+      // Validation: Ensure batchId is not null for category-direct uploads
+      if (req.body.subjectId === "category-direct" && !parsedFileData.batchId) {
+        console.error("ERROR: batchId is missing for category-direct upload!");
+        return res.status(400).json({ message: "batchId is required for category-direct uploads" });
+      }
+      
+      const file = await storage.createPptFile(parsedFileData);
+      console.log("Created PPT file:", JSON.stringify(file, null, 2));
+      
+      res.json(file);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        console.error("Validation error:", error.errors);
+        return res.status(400).json({ message: "Invalid file data", errors: error.errors });
+      }
+      console.error("Error creating PPT file:", error);
+      console.error("Error stack:", (error as Error).stack);
+      res.status(500).json({ message: "Failed to create PPT file", error: (error as Error).message });
+    }
+  });
+
   // Delete PPT file
   app.delete("/api/ppt/files/:fileId", isAuthenticated, async (req: any, res) => {
     try {
