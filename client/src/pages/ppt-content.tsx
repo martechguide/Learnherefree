@@ -91,10 +91,29 @@ export default function PPTContent() {
                 Home
               </Button>
             </Link>
-            <Button variant="outline" size="sm" onClick={() => window.history.back()}>
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back
-            </Button>
+            {selectedSubject ? (
+              <Button variant="outline" size="sm" onClick={handleBackToSubjects}>
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to PPTs
+              </Button>
+            ) : selectedCourse ? (
+              <Button variant="outline" size="sm" onClick={handleBackToCourses}>
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to Subjects
+              </Button>
+            ) : selectedBatch ? (
+              <Button variant="outline" size="sm" onClick={handleBackToBatches}>
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to Courses
+              </Button>
+            ) : (
+              <Link href="/">
+                <Button variant="outline" size="sm">
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Back to Home
+                </Button>
+              </Link>
+            )}
           </div>
         </div>
 
