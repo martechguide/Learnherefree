@@ -23,13 +23,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft, FileText, Presentation, Eye, FolderTree } from "lucide-react";
+import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft, FileText, Presentation, Eye } from "lucide-react";
 import type { Batch, Course, Subject, Video as VideoType, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 import PdfManagement from "./admin/pdf-management";
 import PptManagement from "./admin/ppt-management";
 import FilePreview from "./admin/file-preview";
-import FileManagement from "./admin/file-management";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -897,13 +896,6 @@ export default function AdminDashboard() {
                   >
                     <Eye className="h-4 w-4 mr-2" />
                     File Preview
-                  </TabsTrigger>
-                  <TabsTrigger 
-                    value="file-management" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-purple-600 rounded-none px-1 py-4"
-                  >
-                    <FolderTree className="h-4 w-4 mr-2" />
-                    File Management
                   </TabsTrigger>
                 </div>
               </TabsList>
@@ -2427,9 +2419,7 @@ export default function AdminDashboard() {
               <FilePreview />
             </TabsContent>
 
-            <TabsContent value="file-management" className="p-6 mt-0">
-              <FileManagement />
-            </TabsContent>
+
           </Tabs>
         </Card>
 

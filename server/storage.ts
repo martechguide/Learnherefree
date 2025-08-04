@@ -125,11 +125,12 @@ export interface IStorage {
   createPptFile(file: InsertPptFile): Promise<PptFile>;
   getUserProgressBySubject(userId: string, subjectId: string): Promise<UserProgress[]>;
   
-  // File Management operations - Get all files with folder structure
+  // File Preview operations - Get all files with folder structure
   getAllPdfFilesWithFolders(): Promise<any[]>;
   getAllPptFilesWithFolders(): Promise<any[]>;
   deletePdfFile(fileId: string): Promise<void>;
   deletePptFile(fileId: string): Promise<void>;
+
 
 }
 
@@ -579,6 +580,10 @@ export class DatabaseStorage implements IStorage {
 
   async deletePptSubject(id: string): Promise<void> {
     await db.delete(pptSubjects).where(eq(pptSubjects.id, id));
+  }
+
+  async deletePptFile(id: string): Promise<void> {
+    await db.delete(pptFiles).where(eq(pptFiles.id, id));
   }
 
   // File Preview operations - Get all files with folder structure

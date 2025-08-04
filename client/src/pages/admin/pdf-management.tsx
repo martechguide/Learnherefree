@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { useToast } from "@/hooks/use-toast";
 import { Folder, Plus, Edit, Trash2, ArrowLeft, FileText, Eye, FolderOpen, Upload } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
-import { EnhancedFileForm } from "@/components/enhanced-file-form";
+
 
 interface PdfBatch {
   id: string;
@@ -283,12 +283,9 @@ export default function PDFManagement() {
                       <DialogTitle>Add PDF to Category</DialogTitle>
                       <DialogDescription>Add PDF directly to {batch.title} category</DialogDescription>
                     </DialogHeader>
-                    <EnhancedFileForm 
-                      batchId={batch.id}
-                      subjectId="batch-direct"
-                      fileType="pdf" 
-                      onClose={() => queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] })}
-                    />
+                    <div className="p-4">
+                      <p className="text-gray-600">PDF file upload form would go here</p>
+                    </div>
                   </DialogContent>
                 </Dialog>
               </div>
@@ -379,13 +376,9 @@ export default function PDFManagement() {
                       <DialogTitle>Add PDF to Module</DialogTitle>
                       <DialogDescription>Add PDF directly to {course.title} module</DialogDescription>
                     </DialogHeader>
-                    <EnhancedFileForm 
-                      batchId={selectedBatch!.id}
-                      courseId={course.id}
-                      subjectId="course-direct"
-                      fileType="pdf" 
-                      onClose={() => queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches", selectedBatch?.id, "courses"] })}
-                    />
+                    <div className="p-4">
+                      <p className="text-gray-600">PDF file upload form would go here</p>
+                    </div>
                   </DialogContent>
                 </Dialog>
               </div>
@@ -476,13 +469,9 @@ export default function PDFManagement() {
                       <DialogTitle>Add PDF to Section</DialogTitle>
                       <DialogDescription>Add PDF to {subject.title} section</DialogDescription>
                     </DialogHeader>
-                    <EnhancedFileForm 
-                      batchId={selectedBatch!.id}
-                      courseId={selectedCourse!.id}
-                      subjectId={subject.id}
-                      fileType="pdf" 
-                      onClose={() => queryClient.invalidateQueries({ queryKey: ["/api/pdf/courses", selectedCourse?.id, "subjects"] })}
-                    />
+                    <div className="p-4">
+                      <p className="text-gray-600">PDF file upload form would go here</p>
+                    </div>
                   </DialogContent>
                 </Dialog>
               </div>
@@ -518,13 +507,9 @@ export default function PDFManagement() {
               <DialogTitle>Add PDF File</DialogTitle>
               <DialogDescription>Add a new PDF file to {selectedSubject?.title}</DialogDescription>
             </DialogHeader>
-            <EnhancedFileForm 
-              batchId={selectedBatch!.id}
-              courseId={selectedCourse!.id}
-              subjectId={selectedSubject!.id}
-              fileType="pdf" 
-              onClose={() => setShowFileDialog(false)}
-            />
+            <div className="p-4">
+              <p className="text-gray-600">PDF file upload form would go here</p>
+            </div>
           </DialogContent>
         </Dialog>
       </div>
