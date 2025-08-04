@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -225,6 +225,9 @@ export default function PdfManagement() {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Create New PDF Batch</DialogTitle>
+              <DialogDescription>
+                Create a new main category for organizing PDF content
+              </DialogDescription>
             </DialogHeader>
             <BatchForm onClose={() => setShowBatchDialog(false)} />
           </DialogContent>
@@ -239,6 +242,32 @@ export default function PdfManagement() {
               <Folder className="h-6 w-6 mr-3 text-amber-600" />
               PDF Batches - Main Categories
             </div>
+            {selectedBatch && (
+              <Dialog open={showFileDialog && !selectedCourse && !selectedSubject} onOpenChange={(open) => {
+                if (!open) setShowFileDialog(false);
+              }}>
+                <DialogTrigger asChild>
+                  <Button size="sm" className="bg-amber-600 hover:bg-amber-700">
+                    <Plus className="h-3 w-3 mr-1" />
+                    Upload PDF
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl">
+                  <DialogHeader>
+                    <DialogTitle>Upload PDF to Main Category</DialogTitle>
+                    <DialogDescription>
+                      Upload PDF directly to {batches?.find(b => b.id === selectedBatch)?.title} category
+                    </DialogDescription>
+                  </DialogHeader>
+                  <EnhancedFileForm 
+                    subjectId="batch-direct" 
+                    batchId={selectedBatch}
+                    fileType="pdf"
+                    onClose={() => setShowFileDialog(false)} 
+                  />
+                </DialogContent>
+              </Dialog>
+            )}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -315,20 +344,52 @@ export default function PdfManagement() {
                   <BookOpen className="h-5 w-5 mr-2 text-blue-600" />
                   Courses
                 </div>
-                <Dialog open={showCourseDialog} onOpenChange={setShowCourseDialog}>
-                  <DialogTrigger asChild>
-                    <Button size="sm" variant="outline">
-                      <Plus className="h-3 w-3 mr-1" />
-                      Add Course
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>Create PDF Course</DialogTitle>
-                    </DialogHeader>
-                    <CourseForm batchId={selectedBatch} onClose={() => setShowCourseDialog(false)} />
-                  </DialogContent>
-                </Dialog>
+                <div className="flex gap-2">
+                  {selectedCourse && (
+                    <Dialog open={showFileDialog && selectedCourse && !selectedSubject} onOpenChange={(open) => {
+                      if (!open) setShowFileDialog(false);
+                    }}>
+                      <DialogTrigger asChild>
+                        <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                          <Plus className="h-3 w-3 mr-1" />
+                          Upload PDF
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-2xl">
+                        <DialogHeader>
+                          <DialogTitle>Upload PDF to Course</DialogTitle>
+                          <DialogDescription>
+                            Upload PDF directly to {courses?.find(c => c.id === selectedCourse)?.title} course
+                          </DialogDescription>
+                        </DialogHeader>
+                        <EnhancedFileForm 
+                          subjectId="course-direct" 
+                          courseId={selectedCourse}
+                          batchId={selectedBatch}
+                          fileType="pdf"
+                          onClose={() => setShowFileDialog(false)} 
+                        />
+                      </DialogContent>
+                    </Dialog>
+                  )}
+                  <Dialog open={showCourseDialog} onOpenChange={setShowCourseDialog}>
+                    <DialogTrigger asChild>
+                      <Button size="sm" variant="outline">
+                        <Plus className="h-3 w-3 mr-1" />
+                        Add Course
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Create PDF Course</DialogTitle>
+                        <DialogDescription>
+                          Create a new course under {batches?.find(b => b.id === selectedBatch)?.title}
+                        </DialogDescription>
+                      </DialogHeader>
+                      <CourseForm batchId={selectedBatch} onClose={() => setShowCourseDialog(false)} />
+                    </DialogContent>
+                  </Dialog>
+                </div>
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 max-h-96 overflow-y-auto">
@@ -400,6 +461,9 @@ export default function PdfManagement() {
                     <DialogContent>
                       <DialogHeader>
                         <DialogTitle>Create PDF Subject</DialogTitle>
+                        <DialogDescription>
+                          Create a new subject under {courses?.find(c => c.id === selectedCourse)?.title}
+                        </DialogDescription>
                       </DialogHeader>
                       <SubjectForm courseId={selectedCourse} onClose={() => setShowSubjectDialog(false)} />
                     </DialogContent>
@@ -476,8 +540,17 @@ export default function PdfManagement() {
                     <DialogContent className="max-w-2xl">
                       <DialogHeader>
                         <DialogTitle>Add PDF File</DialogTitle>
+                        <DialogDescription>
+                          Upload PDF to {subjects?.find(s => s.id === selectedSubject)?.title} subject
+                        </DialogDescription>
                       </DialogHeader>
-                      <EnhancedFileForm subjectId={selectedSubject} fileType="pdf" onClose={() => setShowFileDialog(false)} />
+                      <EnhancedFileForm 
+                        subjectId={selectedSubject} 
+                        courseId={selectedCourse}
+                        batchId={selectedBatch}
+                        fileType="pdf" 
+                        onClose={() => setShowFileDialog(false)} 
+                      />
                     </DialogContent>
                   </Dialog>
                 )}
