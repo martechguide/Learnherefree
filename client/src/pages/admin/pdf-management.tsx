@@ -23,10 +23,13 @@ import {
   BookOpen,
   Eye,
   Download,
-  Upload
+  Upload,
+  ArrowLeft,
+  Home
 } from "lucide-react";
 import type { PdfBatch, PdfCourse, PdfSubject, PdfFile } from "@shared/schema";
 import { EnhancedFileForm } from "@/components/enhanced-file-form";
+import { Link } from "wouter";
 
 export default function PdfManagement() {
   const { user } = useAuth();
@@ -191,6 +194,22 @@ export default function PdfManagement() {
 
   return (
     <div className="space-y-6">
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center space-x-4">
+          <Link href="/admin">
+            <Button variant="outline" size="sm">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to Admin
+            </Button>
+          </Link>
+          <Link href="/">
+            <Button variant="outline" size="sm">
+              <Home className="w-4 h-4 mr-2" />
+              Home
+            </Button>
+          </Link>
+        </div>
+      </div>
       <div className="flex justify-between items-center">
         <div>
           <h2 className="text-3xl font-bold text-gray-900">PDF Content Management</h2>

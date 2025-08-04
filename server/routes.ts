@@ -722,15 +722,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       
+      console.log("Creating PDF file with data:", JSON.stringify(req.body, null, 2));
+      
       const fileData = insertPdfFileSchema.parse(req.body);
+      console.log("Parsed file data:", JSON.stringify(fileData, null, 2));
+      
       const file = await storage.createPdfFile(fileData);
+      console.log("Created PDF file:", JSON.stringify(file, null, 2));
+      
       res.json(file);
     } catch (error) {
       if (error instanceof z.ZodError) {
+        console.error("Validation error:", error.errors);
         return res.status(400).json({ message: "Invalid file data", errors: error.errors });
       }
       console.error("Error creating PDF file:", error);
-      res.status(500).json({ message: "Failed to create PDF file" });
+      console.error("Error stack:", (error as Error).stack);
+      res.status(500).json({ message: "Failed to create PDF file", error: (error as Error).message });
     }
   });
 
