@@ -96,6 +96,11 @@ export default function PDFManagement() {
     enabled: currentView === "courses" && !!selectedBatch
   });
 
+  const { data: batchFiles } = useQuery({
+    queryKey: ["/api/pdf/batches", selectedBatch?.id, "files"],
+    enabled: currentView === "courses" && !!selectedBatch
+  });
+
   const { data: subjects } = useQuery({
     queryKey: ["/api/pdf/courses", selectedCourse?.id, "subjects"],
     enabled: currentView === "subjects" && !!selectedCourse
@@ -337,6 +342,7 @@ export default function PDFManagement() {
                 onClose={() => {
                   setShowAddToModulesDialog(false);
                   queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches", selectedBatch?.id, "courses"] });
+                  queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches", selectedBatch?.id, "files"] });
                   queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
                 }}
               />
@@ -344,6 +350,53 @@ export default function PDFManagement() {
           </Dialog>
         </div>
       </div>
+
+      {/* Direct Files in Category */}
+      {batchFiles && Array.isArray(batchFiles) && batchFiles.length > 0 && (
+        <div className="mb-8">
+          <h3 className="text-lg font-semibold mb-4 flex items-center">
+            <FileText className="h-5 w-5 mr-2 text-green-600" />
+            PDF Files in "{selectedBatch?.title}" Category
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {batchFiles.map((file: PdfFile) => (
+              <Card key={file.id} className="hover:shadow-lg transition-shadow border-green-200">
+                <CardContent className="p-4">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center flex-1">
+                      <FileText className="h-6 w-6 text-green-600 mr-3" />
+                      <div className="flex-1">
+                        <h4 className="font-medium text-sm">{file.title}</h4>
+                        <p className="text-xs text-gray-500 mt-1">{file.description}</p>
+                      </div>
+                    </div>
+                    <div className="flex gap-1">
+                      <Button size="sm" variant="ghost" onClick={() => setEditingFile(file)}>
+                        <Edit className="h-3 w-3" />
+                      </Button>
+                      <Button size="sm" variant="ghost" className="text-red-600">
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center justify-between">
+                    <Badge variant="outline" className="text-xs">
+                      {file.platform}
+                    </Badge>
+                    <Badge variant="secondary" className="text-xs">
+                      {file.pageCount || 0} pages
+                    </Badge>
+                    <Button size="sm" variant="ghost">
+                      <Eye className="h-3 w-3" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {courses && Array.isArray(courses) && courses.map((course: PdfCourse) => (
