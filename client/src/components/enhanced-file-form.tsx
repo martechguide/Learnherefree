@@ -154,17 +154,14 @@ export function EnhancedFileForm({ subjectId, batchId, courseId, onClose, fileTy
     }
     
     // Add appropriate ID based on context
-    if (subjectId && subjectId !== "batch-direct" && subjectId !== "course-direct" && subjectId !== "modules-direct" && subjectId !== "sections-direct") {
-      fileData.subjectId = subjectId;
-    } else {
-      // For direct uploads, always include the correct hierarchy IDs
-      fileData.subjectId = subjectId; // This could be "modules-direct", "batch-direct", etc.
-      if (batchId) {
-        fileData.batchId = batchId;
-      }
-      if (courseId) {
-        fileData.courseId = courseId;
-      }
+    fileData.subjectId = subjectId;
+    
+    // Always include hierarchy IDs when available
+    if (batchId) {
+      fileData.batchId = batchId;
+    }
+    if (courseId) {
+      fileData.courseId = courseId;
     }
     
     createMutation.mutate(fileData);

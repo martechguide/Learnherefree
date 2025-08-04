@@ -79,33 +79,33 @@ export default function PDFManagementNew() {
   const [editingSubSubCategory, setEditingSubSubCategory] = useState<PdfSubSubCategory | null>(null);
 
   // Queries for each level
-  const { data: categories = [], isLoading: categoriesLoading } = useQuery({
+  const { data: categories = [], isLoading: categoriesLoading } = useQuery<PdfCategory[]>({
     queryKey: ["/api/pdf/batches"],
     enabled: true
   });
 
-  const { data: subCategories = [], isLoading: subCategoriesLoading } = useQuery({
+  const { data: subCategories = [], isLoading: subCategoriesLoading } = useQuery<PdfSubCategory[]>({
     queryKey: ["/api/pdf/batches", selectedCategory?.id, "courses"],
     enabled: !!selectedCategory && (currentView === "sub-categories" || currentView === "sub-sub-categories" || currentView === "all-files")
   });
 
-  const { data: subSubCategories = [], isLoading: subSubCategoriesLoading } = useQuery({
+  const { data: subSubCategories = [], isLoading: subSubCategoriesLoading } = useQuery<PdfSubSubCategory[]>({
     queryKey: ["/api/pdf/courses", selectedSubCategory?.id, "subjects"],
     enabled: !!selectedSubCategory && (currentView === "sub-sub-categories" || currentView === "all-files")
   });
 
   // Files at each level
-  const { data: categoryFiles = [] } = useQuery({
+  const { data: categoryFiles = [] } = useQuery<PdfFile[]>({
     queryKey: ["/api/pdf/batches", selectedCategory?.id, "files"],
     enabled: !!selectedCategory && (currentView === "sub-categories" || currentView === "all-files")
   });
 
-  const { data: subCategoryFiles = [] } = useQuery({
+  const { data: subCategoryFiles = [] } = useQuery<PdfFile[]>({
     queryKey: ["/api/pdf/courses", selectedSubCategory?.id, "files"],
     enabled: !!selectedSubCategory && (currentView === "sub-sub-categories" || currentView === "all-files")
   });
 
-  const { data: subSubCategoryFiles = [] } = useQuery({
+  const { data: subSubCategoryFiles = [] } = useQuery<PdfFile[]>({
     queryKey: ["/api/pdf/subjects", selectedSubSubCategory?.id, "files"],
     enabled: !!selectedSubSubCategory && currentView === "all-files"
   });

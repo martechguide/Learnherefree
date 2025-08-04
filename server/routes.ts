@@ -774,6 +774,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Handle flexible upload levels with proper hierarchy support
       if (fileData.subjectId === "category-direct") {
         // Files uploaded directly to main category level
+        console.log("Processing category-direct upload with batchId:", fileData.batchId);
         fileData = { 
           ...fileData, 
           subjectId: null,
@@ -842,6 +843,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const parsedFileData = insertPdfFileSchema.parse(fileData);
       console.log("Parsed file data:", JSON.stringify(parsedFileData, null, 2));
+      
+      // Validation: Ensure batchId is not null for category-direct uploads
+      if (req.body.subjectId === "category-direct" && !parsedFileData.batchId) {
+        console.error("ERROR: batchId is missing for category-direct upload!");
+        return res.status(400).json({ message: "batchId is required for category-direct uploads" });
+      }
       
       const file = await storage.createPdfFile(parsedFileData);
       console.log("Created PDF file:", JSON.stringify(file, null, 2));
