@@ -125,9 +125,11 @@ export interface IStorage {
   createPptFile(file: InsertPptFile): Promise<PptFile>;
   getUserProgressBySubject(userId: string, subjectId: string): Promise<UserProgress[]>;
   
-  // File Preview operations - Get all files with folder structure
-  getAllPdfFilesWithStructure(): Promise<any[]>;
-  getAllPptFilesWithStructure(): Promise<any[]>;
+  // File Management operations - Get all files with folder structure
+  getAllPdfFilesWithFolders(): Promise<any[]>;
+  getAllPptFilesWithFolders(): Promise<any[]>;
+  deletePdfFile(fileId: string): Promise<void>;
+  deletePptFile(fileId: string): Promise<void>;
 
 }
 
@@ -584,6 +586,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   // File Preview operations - Get all files with folder structure
+  // Alias method for consistency with API expectations
+  async getAllPdfFilesWithFolders(): Promise<any[]> {
+    return this.getAllPdfFilesWithStructure();
+  }
+
   async getAllPdfFilesWithStructure(): Promise<any[]> {
     const files = await db
       .select({
@@ -611,6 +618,11 @@ export class DatabaseStorage implements IStorage {
     return files;
   }
 
+  // Alias method for consistency with API expectations
+  async getAllPptFilesWithFolders(): Promise<any[]> {
+    return this.getAllPptFilesWithStructure();
+  }
+
   async getAllPptFilesWithStructure(): Promise<any[]> {
     const files = await db
       .select({
@@ -620,7 +632,7 @@ export class DatabaseStorage implements IStorage {
         platform: pptFiles.platform,
         embedUrl: pptFiles.embedUrl,
         fileUrl: pptFiles.fileUrl,
-        slideCount: pptFiles.slideCount,
+        pageCount: pptFiles.pageCount, // Changed from slideCount to pageCount for consistency
         createdAt: pptFiles.createdAt,
         batchId: pptFiles.batchId,
         courseId: pptFiles.courseId,
@@ -636,6 +648,14 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(pptFiles.createdAt));
 
     return files;
+  }
+
+  async deletePdfFile(fileId: string): Promise<void> {
+    await db.delete(pdfFiles).where(eq(pdfFiles.id, fileId));
+  }
+
+  async deletePptFile(fileId: string): Promise<void> {
+    await db.delete(pptFiles).where(eq(pptFiles.id, fileId));
   }
 }
 

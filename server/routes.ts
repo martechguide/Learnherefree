@@ -618,6 +618,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PDF Management Routes
+  // Get all PDF files with folder information for admin
+  app.get("/api/admin/pdf/all-files", isAuthenticated, async (req: any, res) => {
+    try {
+      const files = await storage.getAllPdfFilesWithFolders();
+      res.json(files);
+    } catch (error) {
+      console.error("Error fetching all PDF files:", error);
+      res.status(500).json({ message: "Failed to fetch PDF files" });
+    }
+  });
+
+  // Delete PDF file
+  app.delete("/api/pdf/files/:fileId", isAuthenticated, async (req: any, res) => {
+    try {
+      const { fileId } = req.params;
+      await storage.deletePdfFile(fileId);
+      res.json({ message: "PDF file deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting PDF file:", error);
+      res.status(500).json({ message: "Failed to delete PDF file" });
+    }
+  });
+
   // PDF Batches
   app.get("/api/pdf/batches", isAuthenticated, async (req: any, res) => {
     try {
@@ -754,6 +777,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PPT Management Routes
+  // Get all PPT files with folder information for admin
+  app.get("/api/admin/ppt/all-files", isAuthenticated, async (req: any, res) => {
+    try {
+      const files = await storage.getAllPptFilesWithFolders();
+      res.json(files);
+    } catch (error) {
+      console.error("Error fetching all PPT files:", error);
+      res.status(500).json({ message: "Failed to fetch PPT files" });
+    }
+  });
+
+  // Delete PPT file
+  app.delete("/api/ppt/files/:fileId", isAuthenticated, async (req: any, res) => {
+    try {
+      const { fileId } = req.params;
+      await storage.deletePptFile(fileId);
+      res.json({ message: "PPT file deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting PPT file:", error);
+      res.status(500).json({ message: "Failed to delete PPT file" });
+    }
+  });
+
   // PPT Batches
   app.get("/api/ppt/batches", isAuthenticated, async (req: any, res) => {
     try {

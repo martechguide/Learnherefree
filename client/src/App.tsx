@@ -15,6 +15,7 @@ import AdminDashboard from "@/pages/admin-dashboard";
 import PDFContent from "@/pages/pdf-content";
 import PPTContent from "@/pages/ppt-content";
 import FilePreview from "@/pages/admin/file-preview";
+import FileManagement from "@/pages/admin/file-management";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -35,6 +36,7 @@ function Router() {
           <Route path="/admin" component={AdminDashboard} />
           <Route path="/admin-dashboard" component={AdminDashboard} />
           <Route path="/admin/file-preview" component={FilePreview} />
+          <Route path="/admin/file-management" component={FileManagement} />
           <Route path="/pdf-content" component={PDFContent} />
           <Route path="/ppt-content" component={PPTContent} />
         </>
