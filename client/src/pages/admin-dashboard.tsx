@@ -857,52 +857,52 @@ export default function AdminDashboard() {
         </div>
       </header>
 
-      <main className="w-full max-w-full mx-auto py-6 px-4 sm:px-6 lg:px-8 overflow-hidden">
+      <main className="w-full max-w-full mx-auto py-6 px-2 sm:px-4 lg:px-8 overflow-hidden">
         <Card className="bg-white shadow w-full max-w-full overflow-hidden">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full max-w-full overflow-hidden">
-            <div className="border-b border-gray-200 px-2 sm:px-6">
-              <TabsList className="h-auto p-0 bg-transparent w-full">
-                <div className="flex space-x-2 sm:space-x-4 lg:space-x-8 overflow-x-auto scrollbar-hide min-w-max">
+            <div className="border-b border-gray-200 px-1 sm:px-2 lg:px-6 overflow-hidden">
+              <TabsList className="h-auto p-0 bg-transparent w-full justify-start">
+                <div className="flex space-x-1 sm:space-x-2 lg:space-x-4 overflow-x-auto scrollbar-hide pb-1 w-full min-w-0">
                   <TabsTrigger 
                     value="batches" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 sm:px-3 py-4 text-xs sm:text-sm whitespace-nowrap"
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 sm:px-2 lg:px-3 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap flex-shrink-0 min-w-0"
                   >
-                    <Users className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                    <span className="hidden sm:inline">Content Management</span>
-                    <span className="sm:hidden">Content</span>
+                    <Users className="h-3 w-3 sm:h-4 sm:w-4 mr-1 flex-shrink-0" />
+                    <span className="hidden md:inline">Content Management</span>
+                    <span className="md:hidden">Content</span>
                   </TabsTrigger>
                   <TabsTrigger 
                     value="multi-platform" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 sm:px-3 py-4 text-xs sm:text-sm whitespace-nowrap"
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 sm:px-2 lg:px-3 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap flex-shrink-0 min-w-0"
                   >
-                    <Video className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                    <span className="hidden sm:inline">Multi-Platform Videos</span>
-                    <span className="sm:hidden">Videos</span>
+                    <Video className="h-3 w-3 sm:h-4 sm:w-4 mr-1 flex-shrink-0" />
+                    <span className="hidden md:inline">Multi-Platform Videos</span>
+                    <span className="md:hidden">Videos</span>
                   </TabsTrigger>
                   <TabsTrigger 
                     value="pdf-management" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-amber-600 rounded-none px-1 sm:px-3 py-4 text-xs sm:text-sm whitespace-nowrap"
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-amber-600 rounded-none px-1 sm:px-2 lg:px-3 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap flex-shrink-0 min-w-0"
                   >
-                    <FileText className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                    <span className="hidden sm:inline">PDF Management</span>
-                    <span className="sm:hidden">PDF</span>
+                    <FileText className="h-3 w-3 sm:h-4 sm:w-4 mr-1 flex-shrink-0" />
+                    <span className="hidden md:inline">PDF Management</span>
+                    <span className="md:hidden">PDF</span>
                   </TabsTrigger>
                   <TabsTrigger 
                     value="ppt-management" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 sm:px-3 py-4 text-xs sm:text-sm whitespace-nowrap"
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 sm:px-2 lg:px-3 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap flex-shrink-0 min-w-0"
                   >
-                    <Presentation className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                    <span className="hidden sm:inline">PPT Management</span>
-                    <span className="sm:hidden">PPT</span>
+                    <Presentation className="h-3 w-3 sm:h-4 sm:w-4 mr-1 flex-shrink-0" />
+                    <span className="hidden md:inline">PPT Management</span>
+                    <span className="md:hidden">PPT</span>
                   </TabsTrigger>
 
                   <TabsTrigger 
                     value="file-management" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-purple-600 rounded-none px-1 sm:px-3 py-4 text-xs sm:text-sm whitespace-nowrap"
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-purple-600 rounded-none px-1 sm:px-2 lg:px-3 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap flex-shrink-0 min-w-0"
                   >
-                    <FolderTree className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                    <span className="hidden sm:inline">File Management</span>
-                    <span className="sm:hidden">Files</span>
+                    <FolderTree className="h-3 w-3 sm:h-4 sm:w-4 mr-1 flex-shrink-0" />
+                    <span className="hidden md:inline">File Management</span>
+                    <span className="md:hidden">Files</span>
                   </TabsTrigger>
                 </div>
               </TabsList>
