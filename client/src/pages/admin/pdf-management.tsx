@@ -215,9 +215,33 @@ export default function PdfManagement() {
         {/* Batches Panel */}
         <Card className="lg:col-span-1">
           <CardHeader className="pb-3">
-            <CardTitle className="text-lg flex items-center">
-              <Folder className="h-5 w-5 mr-2 text-amber-600" />
-              PDF Batches
+            <CardTitle className="text-lg flex items-center justify-between">
+              <div className="flex items-center">
+                <Folder className="h-5 w-5 mr-2 text-amber-600" />
+                PDF Batches
+              </div>
+              {selectedBatch && (
+                <Dialog open={showFileDialog && !selectedCourse && !selectedSubject} onOpenChange={(open) => {
+                  if (!open) setShowFileDialog(false);
+                }}>
+                  <DialogTrigger asChild>
+                    <Button size="sm" variant="outline" className="text-xs" onClick={() => setShowFileDialog(true)}>
+                      <Plus className="h-3 w-3 mr-1" />
+                      Add PDF
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-2xl">
+                    <DialogHeader>
+                      <DialogTitle>Upload PDF to Batch</DialogTitle>
+                    </DialogHeader>
+                    <FileForm 
+                      subjectId="batch-direct" 
+                      batchId={selectedBatch}
+                      onClose={() => setShowFileDialog(false)} 
+                    />
+                  </DialogContent>
+                </Dialog>
+              )}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -284,19 +308,43 @@ export default function PdfManagement() {
                 PDF Courses
               </div>
               {selectedBatch && (
-                <Dialog open={showCourseDialog} onOpenChange={setShowCourseDialog}>
-                  <DialogTrigger asChild>
-                    <Button size="sm" variant="outline">
-                      <Plus className="h-3 w-3" />
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>Create PDF Course</DialogTitle>
-                    </DialogHeader>
-                    <CourseForm batchId={selectedBatch} onClose={() => setShowCourseDialog(false)} />
-                  </DialogContent>
-                </Dialog>
+                <div className="flex gap-2">
+                  {selectedCourse && (
+                    <Dialog open={showFileDialog && selectedCourse && !selectedSubject} onOpenChange={(open) => {
+                      if (!open) setShowFileDialog(false);
+                    }}>
+                      <DialogTrigger asChild>
+                        <Button size="sm" variant="outline" className="text-xs" onClick={() => setShowFileDialog(true)}>
+                          <Plus className="h-3 w-3 mr-1" />
+                          Add PDF
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-2xl">
+                        <DialogHeader>
+                          <DialogTitle>Upload PDF to Course</DialogTitle>
+                        </DialogHeader>
+                        <FileForm 
+                          subjectId="course-direct" 
+                          courseId={selectedCourse}
+                          onClose={() => setShowFileDialog(false)} 
+                        />
+                      </DialogContent>
+                    </Dialog>
+                  )}
+                  <Dialog open={showCourseDialog} onOpenChange={setShowCourseDialog}>
+                    <DialogTrigger asChild>
+                      <Button size="sm" variant="outline">
+                        <Plus className="h-3 w-3" />
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Create PDF Course</DialogTitle>
+                      </DialogHeader>
+                      <CourseForm batchId={selectedBatch} onClose={() => setShowCourseDialog(false)} />
+                    </DialogContent>
+                  </Dialog>
+                </div>
               )}
             </CardTitle>
           </CardHeader>
@@ -362,19 +410,42 @@ export default function PdfManagement() {
                 PDF Subjects
               </div>
               {selectedCourse && (
-                <Dialog open={showSubjectDialog} onOpenChange={setShowSubjectDialog}>
-                  <DialogTrigger asChild>
-                    <Button size="sm" variant="outline">
-                      <Plus className="h-3 w-3" />
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>Create PDF Subject</DialogTitle>
-                    </DialogHeader>
-                    <SubjectForm courseId={selectedCourse} onClose={() => setShowSubjectDialog(false)} />
-                  </DialogContent>
-                </Dialog>
+                <div className="flex gap-2">
+                  {selectedSubject && (
+                    <Dialog open={showFileDialog && selectedSubject} onOpenChange={(open) => {
+                      if (!open) setShowFileDialog(false);
+                    }}>
+                      <DialogTrigger asChild>
+                        <Button size="sm" variant="outline" className="text-xs" onClick={() => setShowFileDialog(true)}>
+                          <Plus className="h-3 w-3 mr-1" />
+                          Add PDF
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-2xl">
+                        <DialogHeader>
+                          <DialogTitle>Upload PDF to Subject</DialogTitle>
+                        </DialogHeader>
+                        <FileForm 
+                          subjectId={selectedSubject}
+                          onClose={() => setShowFileDialog(false)} 
+                        />
+                      </DialogContent>
+                    </Dialog>
+                  )}
+                  <Dialog open={showSubjectDialog} onOpenChange={setShowSubjectDialog}>
+                    <DialogTrigger asChild>
+                      <Button size="sm" variant="outline">
+                        <Plus className="h-3 w-3" />
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Create PDF Subject</DialogTitle>
+                      </DialogHeader>
+                      <SubjectForm courseId={selectedCourse} onClose={() => setShowSubjectDialog(false)} />
+                    </DialogContent>
+                  </Dialog>
+                </div>
               )}
             </CardTitle>
           </CardHeader>
@@ -771,7 +842,12 @@ function SubjectForm({ courseId, onClose }: { courseId: string; onClose: () => v
   );
 }
 
-function FileForm({ subjectId, onClose }: { subjectId: string; onClose: () => void }) {
+function FileForm({ subjectId, batchId, courseId, onClose }: { 
+  subjectId: string; 
+  batchId?: string; 
+  courseId?: string; 
+  onClose: () => void; 
+}) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [fileUrl, setFileUrl] = useState("");
@@ -786,7 +862,14 @@ function FileForm({ subjectId, onClose }: { subjectId: string; onClose: () => vo
       return await apiRequest("POST", "/api/pdf/files", data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/pdf/subjects", subjectId, "files"] });
+      // Invalidate appropriate cache based on context
+      if (subjectId && subjectId !== "batch-direct" && subjectId !== "course-direct") {
+        queryClient.invalidateQueries({ queryKey: ["/api/pdf/subjects", subjectId, "files"] });
+      } else if (batchId) {
+        queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
+      } else if (courseId) {
+        queryClient.invalidateQueries({ queryKey: ["/api/pdf/courses"] });
+      }
       toast({ title: "Success", description: "PDF File added successfully" });
       onClose();
     },
@@ -802,15 +885,25 @@ function FileForm({ subjectId, onClose }: { subjectId: string; onClose: () => vo
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    createMutation.mutate({
-      subjectId,
+    const fileData: any = {
       title,
       description,
       fileUrl,
       embedUrl,
       platform,
       pageCount: parseInt(pageCount) || 1,
-    });
+    };
+    
+    // Add appropriate ID based on context
+    if (subjectId && subjectId !== "batch-direct" && subjectId !== "course-direct") {
+      fileData.subjectId = subjectId;
+    } else if (batchId) {
+      fileData.batchId = batchId;
+    } else if (courseId) {
+      fileData.courseId = courseId;
+    }
+    
+    createMutation.mutate(fileData);
   };
 
   return (
