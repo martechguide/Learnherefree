@@ -1,79 +1,153 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { FileText, FolderOpen, BookOpen, Eye, Plus, ArrowLeft, Home } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { FileText, FolderOpen, ArrowLeft, Home, Eye, Book } from "lucide-react";
 import PDFViewer from "@/components/pdf-viewer";
 import { Link } from "wouter";
-import type { PdfBatch, PdfCourse, PdfSubject, PdfFile } from "@shared/schema";
+
+interface PdfBatch {
+  id: string;
+  title: string;
+  description: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface PdfCourse {
+  id: string;
+  batchId: string;
+  title: string;
+  description: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface PdfSubject {
+  id: string;
+  courseId: string;
+  title: string;
+  description: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface PdfFile {
+  id: string;
+  title: string;
+  description: string | null;
+  subjectId: string | null;
+  courseId: string | null;
+  batchId: string;
+  fileUrl: string;
+  embedUrl: string;
+  platform: string;
+  pageCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+type ViewLevel = "batches" | "courses" | "subjects" | "files" | "viewer";
 
 export default function PDFContent() {
-  const [selectedBatch, setSelectedBatch] = useState<string | null>(null);
-  const [selectedCourse, setSelectedCourse] = useState<string | null>(null);
-  const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
+  const [currentView, setCurrentView] = useState<ViewLevel>("batches");
+  const [selectedBatch, setSelectedBatch] = useState<PdfBatch | null>(null);
+  const [selectedCourse, setSelectedCourse] = useState<PdfCourse | null>(null);
+  const [selectedSubject, setSelectedSubject] = useState<PdfSubject | null>(null);
   const [selectedPdf, setSelectedPdf] = useState<PdfFile | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
 
-  // Fetch PDF batches
-  const { data: batches = [], isLoading: batchesLoading } = useQuery<PdfBatch[]>({
+  // Queries
+  const { data: batches = [], isLoading: batchesLoading } = useQuery({
     queryKey: ["/api/pdf/batches"],
+    enabled: currentView === "batches"
   });
 
-  // Fetch courses for selected batch
-  const { data: courses = [], isLoading: coursesLoading } = useQuery<PdfCourse[]>({
-    queryKey: ["/api/pdf/batches", selectedBatch, "courses"],
-    enabled: !!selectedBatch,
+  const { data: courses = [], isLoading: coursesLoading } = useQuery({
+    queryKey: ["/api/pdf/batches", selectedBatch?.id, "courses"],
+    enabled: currentView === "courses" && !!selectedBatch
   });
 
-  // Fetch subjects for selected course
-  const { data: subjects = [], isLoading: subjectsLoading } = useQuery<PdfSubject[]>({
-    queryKey: ["/api/pdf/courses", selectedCourse, "subjects"],
-    enabled: !!selectedCourse,
+  const { data: subjects = [], isLoading: subjectsLoading } = useQuery({
+    queryKey: ["/api/pdf/courses", selectedCourse?.id, "subjects"],
+    enabled: currentView === "subjects" && !!selectedCourse
   });
 
-  // Fetch PDFs for selected subject
-  const { data: pdfs = [], isLoading: pdfsLoading } = useQuery<PdfFile[]>({
-    queryKey: ["/api/pdf/subjects", selectedSubject, "files"],
-    enabled: !!selectedSubject,
+  const { data: files = [], isLoading: filesLoading } = useQuery({
+    queryKey: ["/api/pdf/subjects", selectedSubject?.id, "files"],
+    enabled: currentView === "files" && !!selectedSubject
   });
 
-  const handleBackToBatches = () => {
+  // Navigation handlers
+  const navigateToCourses = (batch: PdfBatch) => {
+    setSelectedBatch(batch);
+    setCurrentView("courses");
+  };
+
+  const navigateToSubjects = (course: PdfCourse) => {
+    setSelectedCourse(course);
+    setCurrentView("subjects");
+  };
+
+  const navigateToFiles = (subject: PdfSubject) => {
+    setSelectedSubject(subject);
+    setCurrentView("files");
+  };
+
+  const openPdfViewer = (file: PdfFile) => {
+    setSelectedPdf(file);
+    setCurrentView("viewer");
+  };
+
+  const goBack = () => {
+    switch (currentView) {
+      case "courses":
+        setCurrentView("batches");
+        setSelectedBatch(null);
+        break;
+      case "subjects":
+        setCurrentView("courses");
+        setSelectedCourse(null);
+        break;
+      case "files":
+        setCurrentView("subjects");
+        setSelectedSubject(null);
+        break;
+      case "viewer":
+        setCurrentView("files");
+        setSelectedPdf(null);
+        break;
+      default:
+        setCurrentView("batches");
+        break;
+    }
+  };
+
+  const goHome = () => {
+    setCurrentView("batches");
     setSelectedBatch(null);
     setSelectedCourse(null);
     setSelectedSubject(null);
     setSelectedPdf(null);
   };
 
-  const handleBackToCourses = () => {
-    setSelectedCourse(null);
-    setSelectedSubject(null);
-    setSelectedPdf(null);
-  };
-
-  const handleBackToSubjects = () => {
-    setSelectedSubject(null);
-    setSelectedPdf(null);
-  };
-
-  const handleBackToPdfs = () => {
-    setSelectedPdf(null);
-  };
-
-  if (selectedPdf) {
+  // Render PDF viewer
+  if (currentView === "viewer" && selectedPdf) {
     return (
       <div className="h-screen">
         <PDFViewer
           pdfUrl={selectedPdf.embedUrl || selectedPdf.fileUrl}
           title={selectedPdf.title}
           pageCount={selectedPdf.pageCount || 0}
-          onPageChange={setCurrentPage}
+          onPageChange={() => {}}
         />
         <Button
           className="absolute top-4 left-4 z-20"
-          onClick={handleBackToPdfs}
+          onClick={goBack}
           variant="secondary"
         >
-          ← Back to PDFs
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back to Files
         </Button>
       </div>
     );
@@ -82,7 +156,8 @@ export default function PDFContent() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-100 dark:from-gray-900 dark:to-amber-900">
       <div className="container mx-auto px-4 py-8">
-        {/* Navigation Buttons */}
+        
+        {/* Header and Navigation */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center space-x-4">
             <Link href="/">
@@ -91,244 +166,206 @@ export default function PDFContent() {
                 Home
               </Button>
             </Link>
-            {selectedSubject ? (
-              <Button variant="outline" size="sm" onClick={handleBackToSubjects}>
+            {currentView !== "batches" && (
+              <Button variant="outline" size="sm" onClick={goBack}>
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to PDFs
+                Back
               </Button>
-            ) : selectedCourse ? (
-              <Button variant="outline" size="sm" onClick={handleBackToCourses}>
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to Subjects
-              </Button>
-            ) : selectedBatch ? (
-              <Button variant="outline" size="sm" onClick={handleBackToBatches}>
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to Courses
-              </Button>
-            ) : (
-              <Link href="/">
-                <Button variant="outline" size="sm">
-                  <ArrowLeft className="w-4 h-4 mr-2" />
-                  Back to Home
-                </Button>
-              </Link>
             )}
+          </div>
+          <div className="text-sm text-gray-600">
+            PDF Content Library
+            {selectedBatch && ` / ${selectedBatch.title}`}
+            {selectedCourse && ` / ${selectedCourse.title}`}
+            {selectedSubject && ` / ${selectedSubject.title}`}
           </div>
         </div>
 
-        {/* Header */}
+        {/* Title */}
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-4">
             <div className="p-3 bg-amber-100 dark:bg-amber-900 rounded-full">
               <FileText className="h-8 w-8 text-amber-600 dark:text-amber-400" />
             </div>
           </div>
-          <h1 className="text-4xl font-bold text-gray-800 dark:text-white mb-2">
+          <h1 className="text-3xl font-bold text-gray-800 dark:text-white mb-2">
             PDF Content Library
           </h1>
           <p className="text-gray-600 dark:text-gray-300">
-            Access educational PDFs with beautiful book-like reading experience
+            Browse and view PDF documents organized by categories
           </p>
         </div>
 
-        {/* Navigation Breadcrumb */}
-        <div className="flex items-center space-x-2 mb-6 text-sm">
-          <Button variant="link" onClick={handleBackToBatches} className="p-0">
-            PDF Content
-          </Button>
-          {selectedBatch && (
-            <>
-              <span className="text-gray-400">/</span>
-              <Button variant="link" onClick={handleBackToCourses} className="p-0">
-                {batches?.find((b: PdfBatch) => b.id === selectedBatch)?.title}
-              </Button>
-            </>
-          )}
-          {selectedCourse && (
-            <>
-              <span className="text-gray-400">/</span>
-              <Button variant="link" onClick={handleBackToSubjects} className="p-0">
-                {courses?.find((c: PdfCourse) => c.id === selectedCourse)?.title}
-              </Button>
-            </>
-          )}
-          {selectedSubject && (
-            <>
-              <span className="text-gray-400">/</span>
-              <span className="text-gray-600">
-                {subjects?.find((s: PdfSubject) => s.id === selectedSubject)?.title}
-              </span>
-            </>
-          )}
-        </div>
-
-        {/* Batches View */}
-        {!selectedBatch && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Content based on current view */}
+        {currentView === "batches" && (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold flex items-center mb-4">
+              <Book className="h-6 w-6 mr-3 text-amber-600" />
+              PDF Categories
+            </h2>
+            
             {batchesLoading ? (
-              Array.from({ length: 6 }).map((_, i) => (
-                <Card key={i} className="animate-pulse">
-                  <CardContent className="p-6">
-                    <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                    <div className="h-3 bg-gray-200 rounded w-1/2"></div>
-                  </CardContent>
-                </Card>
-              ))
+              <div className="text-center py-8">Loading categories...</div>
+            ) : batches.length === 0 ? (
+              <div className="text-center py-8 text-gray-500">
+                No PDF categories available yet
+              </div>
             ) : (
-              batches?.map((batch: PdfBatch) => (
-                <Card 
-                  key={batch.id} 
-                  className="cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-white/80 backdrop-blur-sm border-amber-200"
-                  onClick={() => setSelectedBatch(batch.id)}
-                >
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center space-x-3">
-                      <div className="p-2 bg-amber-100 rounded-lg">
-                        <FolderOpen className="h-5 w-5 text-amber-600" />
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {batches.map((batch: PdfBatch) => (
+                  <Card 
+                    key={batch.id} 
+                    className="hover:shadow-lg transition-shadow cursor-pointer border-amber-200"
+                    onClick={() => navigateToCourses(batch)}
+                  >
+                    <CardContent className="p-6">
+                      <div className="flex items-center mb-4">
+                        <FolderOpen className="h-8 w-8 text-amber-600 mr-3" />
+                        <div>
+                          <h3 className="font-semibold text-lg">{batch.title}</h3>
+                          <p className="text-sm text-gray-600 mt-1">{batch.description}</p>
+                        </div>
                       </div>
-                      <CardTitle className="text-lg text-gray-800">{batch.title}</CardTitle>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-gray-600 text-sm">{batch.description}</p>
-                    <div className="mt-4 flex items-center justify-between">
-                      <span className="text-xs text-amber-600 font-medium">PDF Batch</span>
-                      <Button size="sm" variant="outline">
-                        Open <BookOpen className="h-3 w-3 ml-1" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
+                      <Badge variant="secondary" className="bg-amber-100 text-amber-800">
+                        Category
+                      </Badge>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
             )}
           </div>
         )}
 
-        {/* Courses View */}
-        {selectedBatch && !selectedCourse && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {currentView === "courses" && selectedBatch && (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold flex items-center mb-4">
+              <FolderOpen className="h-6 w-6 mr-3 text-blue-600" />
+              Modules in "{selectedBatch.title}"
+            </h2>
+            
             {coursesLoading ? (
-              Array.from({ length: 6 }).map((_, i) => (
-                <Card key={i} className="animate-pulse">
-                  <CardContent className="p-6">
-                    <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                    <div className="h-3 bg-gray-200 rounded w-1/2"></div>
-                  </CardContent>
-                </Card>
-              ))
+              <div className="text-center py-8">Loading modules...</div>
+            ) : courses.length === 0 ? (
+              <div className="text-center py-8 text-gray-500">
+                No modules found in this category
+              </div>
             ) : (
-              courses?.map((course: PdfCourse) => (
-                <Card 
-                  key={course.id} 
-                  className="cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-white/80 backdrop-blur-sm border-amber-200"
-                  onClick={() => setSelectedCourse(course.id)}
-                >
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center space-x-3">
-                      <div className="p-2 bg-orange-100 rounded-lg">
-                        <BookOpen className="h-5 w-5 text-orange-600" />
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {courses.map((course: PdfCourse) => (
+                  <Card 
+                    key={course.id} 
+                    className="hover:shadow-lg transition-shadow cursor-pointer border-blue-200"
+                    onClick={() => navigateToSubjects(course)}
+                  >
+                    <CardContent className="p-6">
+                      <div className="flex items-center mb-4">
+                        <FolderOpen className="h-8 w-8 text-blue-600 mr-3" />
+                        <div>
+                          <h3 className="font-semibold text-lg">{course.title}</h3>
+                          <p className="text-sm text-gray-600 mt-1">{course.description}</p>
+                        </div>
                       </div>
-                      <CardTitle className="text-lg text-gray-800">{course.title}</CardTitle>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-gray-600 text-sm">{course.description}</p>
-                    <div className="mt-4 flex items-center justify-between">
-                      <span className="text-xs text-orange-600 font-medium">PDF Course</span>
-                      <Button size="sm" variant="outline">
-                        Open <BookOpen className="h-3 w-3 ml-1" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
+                      <Badge variant="secondary" className="bg-blue-100 text-blue-800">
+                        Module
+                      </Badge>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
             )}
           </div>
         )}
 
-        {/* Subjects View */}
-        {selectedCourse && !selectedSubject && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {currentView === "subjects" && selectedCourse && (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold flex items-center mb-4">
+              <FolderOpen className="h-6 w-6 mr-3 text-purple-600" />
+              Sections in "{selectedCourse.title}"
+            </h2>
+            
             {subjectsLoading ? (
-              Array.from({ length: 6 }).map((_, i) => (
-                <Card key={i} className="animate-pulse">
-                  <CardContent className="p-6">
-                    <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                    <div className="h-3 bg-gray-200 rounded w-1/2"></div>
-                  </CardContent>
-                </Card>
-              ))
+              <div className="text-center py-8">Loading sections...</div>
+            ) : subjects.length === 0 ? (
+              <div className="text-center py-8 text-gray-500">
+                No sections found in this module
+              </div>
             ) : (
-              subjects?.map((subject: PdfSubject) => (
-                <Card 
-                  key={subject.id} 
-                  className="cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-white/80 backdrop-blur-sm border-amber-200"
-                  onClick={() => setSelectedSubject(subject.id)}
-                >
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center space-x-3">
-                      <div className="p-2 bg-red-100 rounded-lg">
-                        <FileText className="h-5 w-5 text-red-600" />
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {subjects.map((subject: PdfSubject) => (
+                  <Card 
+                    key={subject.id} 
+                    className="hover:shadow-lg transition-shadow cursor-pointer border-purple-200"
+                    onClick={() => navigateToFiles(subject)}
+                  >
+                    <CardContent className="p-6">
+                      <div className="flex items-center mb-4">
+                        <FolderOpen className="h-8 w-8 text-purple-600 mr-3" />
+                        <div>
+                          <h3 className="font-semibold text-lg">{subject.title}</h3>
+                          <p className="text-sm text-gray-600 mt-1">{subject.description}</p>
+                        </div>
                       </div>
-                      <CardTitle className="text-lg text-gray-800">{subject.title}</CardTitle>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-gray-600 text-sm">{subject.description}</p>
-                    <div className="mt-4 flex items-center justify-between">
-                      <span className="text-xs text-red-600 font-medium">PDF Subject</span>
-                      <Button size="sm" variant="outline">
-                        Open <FileText className="h-3 w-3 ml-1" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
+                      <Badge variant="secondary" className="bg-purple-100 text-purple-800">
+                        Section
+                      </Badge>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
             )}
           </div>
         )}
 
-        {/* PDFs View */}
-        {selectedSubject && !selectedPdf && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {pdfsLoading ? (
-              Array.from({ length: 6 }).map((_, i) => (
-                <Card key={i} className="animate-pulse">
-                  <CardContent className="p-6">
-                    <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                    <div className="h-3 bg-gray-200 rounded w-1/2"></div>
-                  </CardContent>
-                </Card>
-              ))
+        {currentView === "files" && selectedSubject && (
+          <div className="space-y-6">
+            <h2 className="text-2xl font-bold flex items-center mb-4">
+              <FileText className="h-6 w-6 mr-3 text-green-600" />
+              PDF Files in "{selectedSubject.title}"
+            </h2>
+            
+            {filesLoading ? (
+              <div className="text-center py-8">Loading PDF files...</div>
+            ) : files.length === 0 ? (
+              <div className="text-center py-8 text-gray-500">
+                No PDF files found in this section
+              </div>
             ) : (
-              pdfs?.map((pdf: PdfFile) => (
-                <Card 
-                  key={pdf.id} 
-                  className="cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-white/80 backdrop-blur-sm border-red-200 group"
-                  onClick={() => setSelectedPdf(pdf)}
-                >
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center space-x-3">
-                      <div className="p-2 bg-red-100 rounded-lg group-hover:bg-red-200 transition-colors">
-                        <FileText className="h-5 w-5 text-red-600" />
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {files.map((file: PdfFile) => (
+                  <Card 
+                    key={file.id} 
+                    className="hover:shadow-lg transition-shadow border-green-200"
+                  >
+                    <CardContent className="p-6">
+                      <div className="flex items-center mb-4">
+                        <FileText className="h-8 w-8 text-green-600 mr-3" />
+                        <div className="flex-1">
+                          <h3 className="font-semibold text-lg">{file.title}</h3>
+                          <p className="text-sm text-gray-600 mt-1">{file.description}</p>
+                        </div>
                       </div>
-                      <CardTitle className="text-lg text-gray-800">{pdf.title}</CardTitle>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-gray-600 text-sm mb-3">{pdf.description}</p>
-                    <div className="flex items-center justify-between text-xs text-gray-500 mb-4">
-                      <span>{pdf.pageCount} pages</span>
-                      <span className="capitalize">{pdf.platform}</span>
-                    </div>
-                    <Button size="sm" variant="default" className="w-full bg-red-600 hover:bg-red-700">
-                      <Eye className="h-3 w-3 mr-1" />
-                      Read PDF
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))
+                      
+                      <div className="flex items-center justify-between mb-4">
+                        <Badge variant="secondary" className="text-xs">
+                          {file.platform}
+                        </Badge>
+                        <Badge variant="outline" className="text-xs">
+                          {file.pageCount} pages
+                        </Badge>
+                      </div>
+                      
+                      <Button 
+                        onClick={() => openPdfViewer(file)}
+                        className="w-full bg-green-600 hover:bg-green-700"
+                      >
+                        <Eye className="h-4 w-4 mr-2" />
+                        View PDF
+                      </Button>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
             )}
           </div>
         )}
