@@ -76,6 +76,8 @@ export default function PDFManagement() {
   const [showAddToCategoriesDialog, setShowAddToCategoriesDialog] = useState(false);
   const [showAddToModulesDialog, setShowAddToModulesDialog] = useState(false);
   const [showAddToSectionsDialog, setShowAddToSectionsDialog] = useState(false);
+  const [showVisualEditorDialog, setShowVisualEditorDialog] = useState<string | null>(null);
+  const [visualEditorContext, setVisualEditorContext] = useState<{type: string, item: any} | null>(null);
 
   // Edit states
   const [editingBatch, setEditingBatch] = useState<PdfBatch | null>(null);
@@ -331,7 +333,8 @@ export default function PDFManagement() {
                   variant="outline" 
                   className="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200"
                   onClick={() => {
-                    toast({ title: "Visual Editor", description: "PDF visual editor will be available soon for " + batch.title });
+                    setVisualEditorContext({ type: 'batch', item: batch });
+                    setShowVisualEditorDialog(batch.id);
                   }}
                 >
                   <Edit className="h-4 w-4 mr-2" />
@@ -470,7 +473,8 @@ export default function PDFManagement() {
                   variant="outline" 
                   className="w-full bg-purple-50 hover:bg-purple-100 text-purple-700 border-purple-200"
                   onClick={() => {
-                    toast({ title: "Visual Editor", description: "PDF visual editor will be available soon for " + course.title });
+                    setVisualEditorContext({ type: 'course', item: course });
+                    setShowVisualEditorDialog(course.id);
                   }}
                 >
                   <Edit className="h-4 w-4 mr-2" />
@@ -610,7 +614,8 @@ export default function PDFManagement() {
                   variant="outline" 
                   className="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200"
                   onClick={() => {
-                    toast({ title: "Visual Editor", description: "PDF visual editor will be available soon for " + subject.title });
+                    setVisualEditorContext({ type: 'subject', item: subject });
+                    setShowVisualEditorDialog(subject.id);
                   }}
                 >
                   <Edit className="h-4 w-4 mr-2" />
@@ -707,7 +712,8 @@ export default function PDFManagement() {
                   variant="outline" 
                   className="bg-orange-50 hover:bg-orange-100 text-orange-700 border-orange-200"
                   onClick={() => {
-                    toast({ title: "Visual Editor", description: "PDF visual editor will be available soon for " + file.title });
+                    setVisualEditorContext({ type: 'file', item: file });
+                    setShowVisualEditorDialog(file.id);
                   }}
                 >
                   <Edit className="h-3 w-3 mr-1" />
@@ -771,6 +777,91 @@ export default function PDFManagement() {
           </DialogHeader>
           {editingFile && (
             <EditFileForm file={editingFile} onClose={() => setEditingFile(null)} />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Visual Editor Dialog */}
+      <Dialog open={!!showVisualEditorDialog} onOpenChange={() => {
+        setShowVisualEditorDialog(null);
+        setVisualEditorContext(null);
+      }}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              Visual Editor - {visualEditorContext?.item?.title || 'PDF Management'}
+            </DialogTitle>
+            <DialogDescription>
+              {visualEditorContext?.type === 'batch' && `Add or manage PDF files for category: ${visualEditorContext.item.title}`}
+              {visualEditorContext?.type === 'course' && `Add or manage PDF files for module: ${visualEditorContext.item.title}`}
+              {visualEditorContext?.type === 'subject' && `Add or manage PDF files for section: ${visualEditorContext.item.title}`}
+              {visualEditorContext?.type === 'file' && `Edit PDF file: ${visualEditorContext.item.title}`}
+            </DialogDescription>
+          </DialogHeader>
+          
+          {visualEditorContext && (
+            <div className="space-y-6">
+              {/* Add New PDF Section */}
+              <div className="border rounded-lg p-4 bg-gray-50">
+                <h3 className="font-semibold mb-3 text-lg">Add New PDF File</h3>
+                <EnhancedFileForm 
+                  batchId={
+                    visualEditorContext.type === 'batch' ? visualEditorContext.item.id :
+                    visualEditorContext.type === 'course' ? selectedBatch?.id :
+                    visualEditorContext.type === 'subject' ? selectedBatch?.id :
+                    visualEditorContext.type === 'file' ? visualEditorContext.item.batchId : ''
+                  }
+                  courseId={
+                    visualEditorContext.type === 'course' ? visualEditorContext.item.id :
+                    visualEditorContext.type === 'subject' ? selectedCourse?.id :
+                    visualEditorContext.type === 'file' ? visualEditorContext.item.courseId : undefined
+                  }
+                  subjectId={
+                    visualEditorContext.type === 'batch' ? 'batch-direct' :
+                    visualEditorContext.type === 'course' ? 'course-direct' :
+                    visualEditorContext.type === 'subject' ? visualEditorContext.item.id :
+                    visualEditorContext.type === 'file' ? visualEditorContext.item.subjectId : 'direct'
+                  }
+                  fileType="pdf" 
+                  editingFile={visualEditorContext.type === 'file' ? visualEditorContext.item : undefined}
+                  onClose={() => {
+                    setShowVisualEditorDialog(null);
+                    setVisualEditorContext(null);
+                    queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
+                    if (selectedBatch) {
+                      queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches", selectedBatch.id, "courses"] });
+                    }
+                    if (selectedCourse) {
+                      queryClient.invalidateQueries({ queryKey: ["/api/pdf/courses", selectedCourse.id, "subjects"] });
+                    }
+                    if (selectedSubject) {
+                      queryClient.invalidateQueries({ queryKey: ["/api/pdf/subjects", selectedSubject.id, "files"] });
+                    }
+                  }}
+                />
+              </div>
+
+              {/* Context Information */}
+              <div className="border rounded-lg p-4 bg-blue-50">
+                <h3 className="font-semibold mb-2">Context Information</h3>
+                <div className="text-sm text-gray-700">
+                  <p><strong>Type:</strong> {visualEditorContext.type.charAt(0).toUpperCase() + visualEditorContext.type.slice(1)}</p>
+                  <p><strong>Name:</strong> {visualEditorContext.item.title}</p>
+                  {visualEditorContext.item.description && (
+                    <p><strong>Description:</strong> {visualEditorContext.item.description}</p>
+                  )}
+                  {visualEditorContext.type === 'file' && (
+                    <>
+                      <p><strong>Platform:</strong> {visualEditorContext.item.platform}</p>
+                      <p><strong>Pages:</strong> {visualEditorContext.item.pageCount}</p>
+                      {visualEditorContext.item.fileUrl && (
+                        <p><strong>File URL:</strong> <a href={visualEditorContext.item.fileUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">View File</a></p>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
           )}
         </DialogContent>
       </Dialog>
