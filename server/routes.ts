@@ -768,7 +768,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           description: `Auto-created section for direct category uploads`,
           batchId: fileData.batchId
         });
-        fileData = { ...fileData, subjectId: virtualSubject.id };
+        fileData = { 
+          ...fileData, 
+          subjectId: virtualSubject.id,
+          batchId: fileData.batchId // Ensure batchId is preserved
+        };
       } else if (fileData.subjectId === "course-direct" || fileData.subjectId === "modules-direct") {
         // Create a virtual subject for course-level uploads
         const virtualSubject = await storage.createPdfSubject({
@@ -777,7 +781,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           courseId: fileData.courseId,
           batchId: fileData.batchId
         });
-        fileData = { ...fileData, subjectId: virtualSubject.id };
+        fileData = { 
+          ...fileData, 
+          subjectId: virtualSubject.id,
+          batchId: fileData.batchId // Ensure batchId is preserved
+        };
       } else if (fileData.subjectId === "sections-direct") {
         // Create a virtual subject for sections-level uploads
         const virtualSubject = await storage.createPdfSubject({
@@ -786,7 +794,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           courseId: fileData.courseId,
           batchId: fileData.batchId
         });
-        fileData = { ...fileData, subjectId: virtualSubject.id };
+        fileData = { 
+          ...fileData, 
+          subjectId: virtualSubject.id,
+          batchId: fileData.batchId // Ensure batchId is preserved
+        };
       }
       
       const parsedFileData = insertPdfFileSchema.parse(fileData);
