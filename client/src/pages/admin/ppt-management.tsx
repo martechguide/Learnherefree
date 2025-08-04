@@ -26,6 +26,7 @@ import {
   Monitor
 } from "lucide-react";
 import type { PptBatch, PptCourse, PptSubject, PptFile } from "@shared/schema";
+import { EnhancedFileForm } from "@/components/enhanced-file-form";
 
 export default function PptManagement() {
   const { user } = useAuth();
@@ -234,9 +235,10 @@ export default function PptManagement() {
                     <DialogHeader>
                       <DialogTitle>Upload PPT to Batch</DialogTitle>
                     </DialogHeader>
-                    <FileForm 
+                    <EnhancedFileForm 
                       subjectId="batch-direct" 
                       batchId={selectedBatch}
+                      fileType="ppt"
                       onClose={() => setShowFileDialog(false)} 
                     />
                   </DialogContent>
@@ -323,9 +325,10 @@ export default function PptManagement() {
                         <DialogHeader>
                           <DialogTitle>Upload PPT to Course</DialogTitle>
                         </DialogHeader>
-                        <FileForm 
+                        <EnhancedFileForm 
                           subjectId="course-direct" 
                           courseId={selectedCourse}
+                          fileType="ppt"
                           onClose={() => setShowFileDialog(false)} 
                         />
                       </DialogContent>
@@ -425,8 +428,9 @@ export default function PptManagement() {
                         <DialogHeader>
                           <DialogTitle>Upload PPT to Subject</DialogTitle>
                         </DialogHeader>
-                        <FileForm 
+                        <EnhancedFileForm 
                           subjectId={selectedSubject}
+                          fileType="ppt"
                           onClose={() => setShowFileDialog(false)} 
                         />
                       </DialogContent>
@@ -518,7 +522,7 @@ export default function PptManagement() {
                     <DialogHeader>
                       <DialogTitle>Add PPT File</DialogTitle>
                     </DialogHeader>
-                    <FileForm subjectId={selectedSubject} onClose={() => setShowFileDialog(false)} />
+                    <EnhancedFileForm subjectId={selectedSubject} fileType="ppt" onClose={() => setShowFileDialog(false)} />
                   </DialogContent>
                 </Dialog>
               )}
@@ -842,153 +846,7 @@ function SubjectForm({ courseId, onClose }: { courseId: string; onClose: () => v
   );
 }
 
-function FileForm({ subjectId, batchId, courseId, onClose }: { 
-  subjectId: string; 
-  batchId?: string; 
-  courseId?: string; 
-  onClose: () => void; 
-}) {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [fileUrl, setFileUrl] = useState("");
-  const [embedUrl, setEmbedUrl] = useState("");
-  const [platform, setPlatform] = useState("google_slides");
-  const [slideCount, setSlideCount] = useState("");
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
 
-  const createMutation = useMutation({
-    mutationFn: async (data: any) => {
-      return await apiRequest("POST", "/api/ppt/files", data);
-    },
-    onSuccess: () => {
-      // Invalidate appropriate cache based on context
-      if (subjectId && subjectId !== "batch-direct" && subjectId !== "course-direct") {
-        queryClient.invalidateQueries({ queryKey: ["/api/ppt/subjects", subjectId, "files"] });
-      } else if (batchId) {
-        queryClient.invalidateQueries({ queryKey: ["/api/ppt/batches"] });
-      } else if (courseId) {
-        queryClient.invalidateQueries({ queryKey: ["/api/ppt/courses"] });
-      }
-      toast({ title: "Success", description: "PPT File added successfully" });
-      onClose();
-    },
-    onError: (error: Error) => {
-      console.error("Error creating PPT file:", error);
-      toast({ 
-        title: "Error", 
-        description: "Failed to add PPT file. Please try again.",
-        variant: "destructive"
-      });
-    },
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const fileData: any = {
-      title,
-      description,
-      fileUrl,
-      embedUrl,
-      platform,
-      slideCount: parseInt(slideCount) || 1,
-    };
-    
-    // Add appropriate ID based on context
-    if (subjectId && subjectId !== "batch-direct" && subjectId !== "course-direct") {
-      fileData.subjectId = subjectId;
-    } else if (batchId) {
-      fileData.batchId = batchId;
-    } else if (courseId) {
-      fileData.courseId = courseId;
-    }
-    
-    createMutation.mutate(fileData);
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="title">Presentation Title</Label>
-          <Input
-            id="title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g., Array Data Structure"
-            required
-          />
-        </div>
-        <div>
-          <Label htmlFor="platform">Platform</Label>
-          <Select value={platform} onValueChange={setPlatform}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="google_slides">Google Slides</SelectItem>
-              <SelectItem value="powerpoint_online">PowerPoint Online</SelectItem>
-              <SelectItem value="canva">Canva</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-      
-      <div>
-        <Label htmlFor="description">Description</Label>
-        <Textarea
-          id="description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder="Brief description of this presentation"
-        />
-      </div>
-      
-      <div>
-        <Label htmlFor="fileUrl">Presentation URL</Label>
-        <Input
-          id="fileUrl"
-          value={fileUrl}
-          onChange={(e) => setFileUrl(e.target.value)}
-          placeholder="https://docs.google.com/presentation/d/..."
-          required
-        />
-      </div>
-      
-      <div>
-        <Label htmlFor="embedUrl">Embed URL</Label>
-        <Input
-          id="embedUrl"
-          value={embedUrl}
-          onChange={(e) => setEmbedUrl(e.target.value)}
-          placeholder="https://docs.google.com/presentation/d/.../embed"
-          required
-        />
-      </div>
-      
-      <div>
-        <Label htmlFor="slideCount">Slide Count</Label>
-        <Input
-          id="slideCount"
-          type="number"
-          value={slideCount}
-          onChange={(e) => setSlideCount(e.target.value)}
-          placeholder="15"
-          min="1"
-        />
-      </div>
-      
-      <div className="flex justify-end space-x-2">
-        <Button type="button" variant="outline" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button type="submit" disabled={createMutation.isPending}>
-          {createMutation.isPending ? "Adding..." : "Add Presentation"}
-        </Button>
-      </div>
-    </form>
-  );
-}
 
 // Edit Form Components
 function EditBatchForm({ batch, onClose }: { batch: PptBatch; onClose: () => void }) {
