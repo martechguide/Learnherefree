@@ -231,41 +231,18 @@ export default function PdfManagement() {
         </Dialog>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        {/* Batches Panel */}
-        <Card className="lg:col-span-1">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg flex items-center justify-between">
-              <div className="flex items-center">
-                <Folder className="h-5 w-5 mr-2 text-amber-600" />
-                PDF Batches
-              </div>
-              {selectedBatch && (
-                <Dialog open={showFileDialog && !selectedCourse && !selectedSubject} onOpenChange={(open) => {
-                  if (!open) setShowFileDialog(false);
-                }}>
-                  <DialogTrigger asChild>
-                    <Button size="sm" variant="outline" className="text-xs" onClick={() => setShowFileDialog(true)}>
-                      <Plus className="h-3 w-3 mr-1" />
-                      Add PDF
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-2xl">
-                    <DialogHeader>
-                      <DialogTitle>Upload PDF to Batch</DialogTitle>
-                    </DialogHeader>
-                    <EnhancedFileForm 
-                      subjectId="batch-direct" 
-                      batchId={selectedBatch}
-                      fileType="pdf"
-                      onClose={() => setShowFileDialog(false)} 
-                    />
-                  </DialogContent>
-                </Dialog>
-              )}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
+      {/* Main Batches Section */}
+      <Card className="mb-6">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-xl flex items-center justify-between">
+            <div className="flex items-center">
+              <Folder className="h-6 w-6 mr-3 text-amber-600" />
+              PDF Batches - Main Categories
+            </div>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {batches?.map((batch) => (
               <div
                 key={batch.id}
@@ -274,26 +251,26 @@ export default function PdfManagement() {
                   setSelectedCourse("");
                   setSelectedSubject("");
                 }}
-                className={`p-3 rounded-lg cursor-pointer transition-colors ${
+                className={`p-4 rounded-lg cursor-pointer transition-all duration-200 ${
                   selectedBatch === batch.id
-                    ? "bg-amber-100 border-amber-300 border"
-                    : "bg-gray-50 hover:bg-gray-100"
+                    ? "bg-amber-100 border-2 border-amber-300 shadow-md"
+                    : "bg-white hover:bg-gray-50 border border-gray-200 hover:shadow-md"
                 }`}
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center">
                     {selectedBatch === batch.id ? (
-                      <FolderOpen className="h-4 w-4 mr-2 text-amber-600" />
+                      <FolderOpen className="h-5 w-5 mr-3 text-amber-600" />
                     ) : (
-                      <Folder className="h-4 w-4 mr-2 text-gray-500" />
+                      <Folder className="h-5 w-5 mr-3 text-gray-500" />
                     )}
-                    <span className="font-medium text-sm">{batch.title}</span>
+                    <span className="font-semibold text-base">{batch.title}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Button 
                       size="sm" 
                       variant="ghost" 
-                      className="h-6 w-6 p-0"
+                      className="h-7 w-7 p-0"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleEdit('batch', batch);
@@ -304,7 +281,7 @@ export default function PdfManagement() {
                     <Button 
                       size="sm" 
                       variant="ghost" 
-                      className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
+                      className="h-7 w-7 p-0 text-red-600 hover:text-red-700"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleDelete('batch', batch.id, batch.title);
@@ -314,151 +291,110 @@ export default function PdfManagement() {
                     </Button>
                   </div>
                 </div>
-                <p className="text-xs text-gray-600 mt-1 ml-6">{batch.description}</p>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-
-        {/* Courses Panel */}
-        <Card className="lg:col-span-1">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg flex items-center justify-between">
-              <div className="flex items-center">
-                <BookOpen className="h-5 w-5 mr-2 text-blue-600" />
-                PDF Courses
-              </div>
-              {selectedBatch && (
-                <div className="flex gap-2">
-                  {selectedCourse && (
-                    <Dialog open={showFileDialog && selectedCourse && !selectedSubject} onOpenChange={(open) => {
-                      if (!open) setShowFileDialog(false);
-                    }}>
-                      <DialogTrigger asChild>
-                        <Button size="sm" variant="outline" className="text-xs" onClick={() => setShowFileDialog(true)}>
-                          <Plus className="h-3 w-3 mr-1" />
-                          Add PDF
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="max-w-2xl">
-                        <DialogHeader>
-                          <DialogTitle>Upload PDF to Course</DialogTitle>
-                        </DialogHeader>
-                        <EnhancedFileForm 
-                          subjectId="course-direct" 
-                          courseId={selectedCourse}
-                          fileType="pdf"
-                          onClose={() => setShowFileDialog(false)} 
-                        />
-                      </DialogContent>
-                    </Dialog>
-                  )}
-                  <Dialog open={showCourseDialog} onOpenChange={setShowCourseDialog}>
-                    <DialogTrigger asChild>
-                      <Button size="sm" variant="outline">
-                        <Plus className="h-3 w-3" />
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                      <DialogHeader>
-                        <DialogTitle>Create PDF Course</DialogTitle>
-                      </DialogHeader>
-                      <CourseForm batchId={selectedBatch} onClose={() => setShowCourseDialog(false)} />
-                    </DialogContent>
-                  </Dialog>
-                </div>
-              )}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {!selectedBatch && (
-              <p className="text-sm text-gray-500 text-center py-8">Select a batch first</p>
-            )}
-            {courses?.map((course) => (
-              <div
-                key={course.id}
-                onClick={() => {
-                  setSelectedCourse(course.id);
-                  setSelectedSubject("");
-                }}
-                className={`p-3 rounded-lg cursor-pointer transition-colors ${
-                  selectedCourse === course.id
-                    ? "bg-blue-100 border-blue-300 border"
-                    : "bg-gray-50 hover:bg-gray-100"
-                }`}
-              >
+                <p className="text-sm text-gray-600 mb-3">{batch.description}</p>
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <BookOpen className="h-4 w-4 mr-2 text-blue-600" />
-                    <span className="font-medium text-sm">{course.title}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Button 
-                      size="sm" 
-                      variant="ghost" 
-                      className="h-6 w-6 p-0"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleEdit('course', course);
-                      }}
-                    >
-                      <Edit className="h-3 w-3" />
-                    </Button>
-                    <Button 
-                      size="sm" 
-                      variant="ghost" 
-                      className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDelete('course', course.id, course.title);
-                      }}
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </Button>
-                  </div>
+                  <Badge variant="secondary" className="text-xs">Main Category</Badge>
+                  {selectedBatch === batch.id && (
+                    <Badge variant="default" className="text-xs bg-amber-600">Selected</Badge>
+                  )}
                 </div>
-                <p className="text-xs text-gray-600 mt-1 ml-6">{course.description}</p>
               </div>
             ))}
-          </CardContent>
-        </Card>
+          </div>
+        </CardContent>
+      </Card>
 
-        {/* Subjects Panel */}
-        <Card className="lg:col-span-1">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg flex items-center justify-between">
-              <div className="flex items-center">
-                <FileText className="h-5 w-5 mr-2 text-green-600" />
-                PDF Subjects
-              </div>
-              {selectedCourse && (
-                <div className="flex gap-2">
-                  {selectedSubject && (
-                    <Dialog open={showFileDialog && selectedSubject} onOpenChange={(open) => {
-                      if (!open) setShowFileDialog(false);
-                    }}>
-                      <DialogTrigger asChild>
-                        <Button size="sm" variant="outline" className="text-xs" onClick={() => setShowFileDialog(true)}>
-                          <Plus className="h-3 w-3 mr-1" />
-                          Add PDF
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="max-w-2xl">
-                        <DialogHeader>
-                          <DialogTitle>Upload PDF to Subject</DialogTitle>
-                        </DialogHeader>
-                        <EnhancedFileForm 
-                          subjectId={selectedSubject}
-                          fileType="pdf"
-                          onClose={() => setShowFileDialog(false)} 
-                        />
-                      </DialogContent>
-                    </Dialog>
-                  )}
+      {/* Sub Categories Section - Only show when batch is selected */}
+      {selectedBatch && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+          {/* Courses Panel */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg flex items-center justify-between">
+                <div className="flex items-center">
+                  <BookOpen className="h-5 w-5 mr-2 text-blue-600" />
+                  Courses
+                </div>
+                <Dialog open={showCourseDialog} onOpenChange={setShowCourseDialog}>
+                  <DialogTrigger asChild>
+                    <Button size="sm" variant="outline">
+                      <Plus className="h-3 w-3 mr-1" />
+                      Add Course
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Create PDF Course</DialogTitle>
+                    </DialogHeader>
+                    <CourseForm batchId={selectedBatch} onClose={() => setShowCourseDialog(false)} />
+                  </DialogContent>
+                </Dialog>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 max-h-96 overflow-y-auto">
+              {courses?.map((course) => (
+                <div
+                  key={course.id}
+                  onClick={() => {
+                    setSelectedCourse(course.id);
+                    setSelectedSubject("");
+                  }}
+                  className={`p-3 rounded-lg cursor-pointer transition-colors ${
+                    selectedCourse === course.id
+                      ? "bg-blue-100 border-blue-300 border"
+                      : "bg-gray-50 hover:bg-gray-100"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center">
+                      <BookOpen className="h-4 w-4 mr-2 text-blue-600" />
+                      <span className="font-medium text-sm">{course.title}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="h-6 w-6 p-0"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleEdit('course', course);
+                        }}
+                      >
+                        <Edit className="h-3 w-3" />
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDelete('course', course.id, course.title);
+                        }}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  </div>
+                  <p className="text-xs text-gray-600 mt-1 ml-6">{course.description}</p>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
+          {/* Subjects Panel */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg flex items-center justify-between">
+                <div className="flex items-center">
+                  <FileText className="h-5 w-5 mr-2 text-green-600" />
+                  Subjects
+                </div>
+                {selectedCourse && (
                   <Dialog open={showSubjectDialog} onOpenChange={setShowSubjectDialog}>
                     <DialogTrigger asChild>
                       <Button size="sm" variant="outline">
-                        <Plus className="h-3 w-3" />
+                        <Plus className="h-3 w-3 mr-1" />
+                        Add Subject
                       </Button>
                     </DialogTrigger>
                     <DialogContent>
@@ -468,146 +404,147 @@ export default function PdfManagement() {
                       <SubjectForm courseId={selectedCourse} onClose={() => setShowSubjectDialog(false)} />
                     </DialogContent>
                   </Dialog>
-                </div>
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 max-h-96 overflow-y-auto">
+              {!selectedCourse && (
+                <p className="text-sm text-gray-500 text-center py-8">Select a course first</p>
               )}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {!selectedCourse && (
-              <p className="text-sm text-gray-500 text-center py-8">Select a course first</p>
-            )}
-            {subjects?.map((subject) => (
-              <div
-                key={subject.id}
-                onClick={() => setSelectedSubject(subject.id)}
-                className={`p-3 rounded-lg cursor-pointer transition-colors ${
-                  selectedSubject === subject.id
-                    ? "bg-green-100 border-green-300 border"
-                    : "bg-gray-50 hover:bg-gray-100"
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <FileText className="h-4 w-4 mr-2 text-green-600" />
-                    <span className="font-medium text-sm">{subject.title}</span>
+              {subjects?.map((subject) => (
+                <div
+                  key={subject.id}
+                  onClick={() => setSelectedSubject(subject.id)}
+                  className={`p-3 rounded-lg cursor-pointer transition-colors ${
+                    selectedSubject === subject.id
+                      ? "bg-green-100 border-green-300 border"
+                      : "bg-gray-50 hover:bg-gray-100"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center">
+                      <FileText className="h-4 w-4 mr-2 text-green-600" />
+                      <span className="font-medium text-sm">{subject.title}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="h-6 w-6 p-0"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleEdit('subject', subject);
+                        }}
+                      >
+                        <Edit className="h-3 w-3" />
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDelete('subject', subject.id, subject.title);
+                        }}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <Button 
-                      size="sm" 
-                      variant="ghost" 
-                      className="h-6 w-6 p-0"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleEdit('subject', subject);
-                      }}
-                    >
-                      <Edit className="h-3 w-3" />
-                    </Button>
-                    <Button 
-                      size="sm" 
-                      variant="ghost" 
-                      className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDelete('subject', subject.id, subject.title);
-                      }}
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </Button>
-                  </div>
+                  <p className="text-xs text-gray-600 mt-1 ml-6">{subject.description}</p>
                 </div>
-                <p className="text-xs text-gray-600 mt-1 ml-6">{subject.description}</p>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+              ))}
+            </CardContent>
+          </Card>
 
-        {/* Files Panel */}
-        <Card className="lg:col-span-1">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg flex items-center justify-between">
-              <div className="flex items-center">
-                <Download className="h-5 w-5 mr-2 text-purple-600" />
-                PDF Files
-              </div>
-              {selectedSubject && (
-                <Dialog open={showFileDialog} onOpenChange={setShowFileDialog}>
-                  <DialogTrigger asChild>
-                    <Button size="sm" variant="outline">
-                      <Plus className="h-3 w-3" />
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-2xl">
-                    <DialogHeader>
-                      <DialogTitle>Add PDF File</DialogTitle>
-                    </DialogHeader>
-                    <EnhancedFileForm subjectId={selectedSubject} fileType="pdf" onClose={() => setShowFileDialog(false)} />
-                  </DialogContent>
-                </Dialog>
+          {/* Files Panel */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg flex items-center justify-between">
+                <div className="flex items-center">
+                  <Download className="h-5 w-5 mr-2 text-purple-600" />
+                  PDF Files
+                </div>
+                {selectedSubject && (
+                  <Dialog open={showFileDialog} onOpenChange={setShowFileDialog}>
+                    <DialogTrigger asChild>
+                      <Button size="sm" variant="outline">
+                        <Plus className="h-3 w-3 mr-1" />
+                        Add PDF
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-2xl">
+                      <DialogHeader>
+                        <DialogTitle>Add PDF File</DialogTitle>
+                      </DialogHeader>
+                      <EnhancedFileForm subjectId={selectedSubject} fileType="pdf" onClose={() => setShowFileDialog(false)} />
+                    </DialogContent>
+                  </Dialog>
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2 max-h-96 overflow-y-auto">
+              {!selectedSubject && (
+                <p className="text-sm text-gray-500 text-center py-8">Select a subject first</p>
               )}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {!selectedSubject && (
-              <p className="text-sm text-gray-500 text-center py-8">Select a subject first</p>
-            )}
-            {files?.map((file) => (
-              <div key={file.id} className="p-3 bg-gray-50 rounded-lg">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <FileText className="h-4 w-4 mr-2 text-purple-600" />
-                    <span className="font-medium text-sm">{file.title}</span>
+              {files?.map((file) => (
+                <div key={file.id} className="p-3 bg-gray-50 rounded-lg">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center">
+                      <FileText className="h-4 w-4 mr-2 text-purple-600" />
+                      <span className="font-medium text-sm">{file.title}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Badge variant="secondary" className="text-xs">
+                        {file.pageCount} pages
+                      </Badge>
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="h-6 w-6 p-0"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toast({ title: "Coming Soon", description: "PDF viewer will be available soon" });
+                        }}
+                      >
+                        <Eye className="h-3 w-3" />
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="h-6 w-6 p-0"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleEdit('file', file);
+                        }}
+                      >
+                        <Edit className="h-3 w-3" />
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="ghost" 
+                        className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDelete('file', file.id, file.title);
+                        }}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <Badge variant="secondary" className="text-xs">
-                      {file.pageCount} pages
+                  <p className="text-xs text-gray-600 mt-1 ml-6">{file.description}</p>
+                  <div className="flex items-center mt-2 ml-6">
+                    <Badge variant="outline" className="text-xs">
+                      {file.platform}
                     </Badge>
-                    <Button 
-                      size="sm" 
-                      variant="ghost" 
-                      className="h-6 w-6 p-0"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toast({ title: "Coming Soon", description: "PDF viewer will be available soon" });
-                      }}
-                    >
-                      <Eye className="h-3 w-3" />
-                    </Button>
-                    <Button 
-                      size="sm" 
-                      variant="ghost" 
-                      className="h-6 w-6 p-0"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleEdit('file', file);
-                      }}
-                    >
-                      <Edit className="h-3 w-3" />
-                    </Button>
-                    <Button 
-                      size="sm" 
-                      variant="ghost" 
-                      className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDelete('file', file.id, file.title);
-                      }}
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </Button>
                   </div>
                 </div>
-                <p className="text-xs text-gray-600 mt-1 ml-6">{file.description}</p>
-                <div className="flex items-center mt-2 ml-6">
-                  <Badge variant="outline" className="text-xs">
-                    {file.platform}
-                  </Badge>
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </div>
+              ))}
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {/* Edit Dialogs */}
       <Dialog open={editBatchDialog} onOpenChange={setEditBatchDialog}>
@@ -1062,7 +999,7 @@ function EditFileForm({ file, onClose }: { file: PdfFile; onClose: () => void })
   const [description, setDescription] = useState(file.description || "");
   const [fileUrl, setFileUrl] = useState(file.fileUrl);
   const [embedUrl, setEmbedUrl] = useState(file.embedUrl);
-  const [platform, setPlatform] = useState(file.platform);
+  const [platform, setPlatform] = useState<string>(file.platform || "google_drive");
   const [pageCount, setPageCount] = useState(file.pageCount?.toString() || "1");
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -1151,7 +1088,7 @@ function EditFileForm({ file, onClose }: { file: PdfFile; onClose: () => void })
         <Label htmlFor="embedUrl">Embed URL</Label>
         <Input
           id="embedUrl"
-          value={embedUrl}
+          value={embedUrl || ""}
           onChange={(e) => setEmbedUrl(e.target.value)}
           placeholder="https://drive.google.com/file/d/.../preview"
           required
