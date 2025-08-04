@@ -749,13 +749,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       let fileData = req.body;
       
-      // Handle flexible upload levels
-      if (fileData.subjectId === "batch-direct") {
-        // Direct batch upload - modify data for storage
-        fileData = { ...fileData, subjectId: null, directBatchUpload: true };
-      } else if (fileData.subjectId === "course-direct") {
-        // Direct course upload - modify data for storage
-        fileData = { ...fileData, subjectId: null, directCourseUpload: true };
+      // Handle flexible upload levels by creating virtual subjects
+      if (fileData.subjectId === "batch-direct" || fileData.subjectId === "categories-direct") {
+        // Create a virtual subject for batch-level uploads
+        const virtualSubject = await storage.createPdfSubject({
+          title: `${fileData.title || 'Direct Upload'} - Category Level`,
+          description: `Auto-created section for direct category uploads`,
+          batchId: fileData.batchId
+        });
+        fileData = { ...fileData, subjectId: virtualSubject.id };
+      } else if (fileData.subjectId === "course-direct" || fileData.subjectId === "modules-direct") {
+        // Create a virtual subject for course-level uploads
+        const virtualSubject = await storage.createPdfSubject({
+          title: `${fileData.title || 'Direct Upload'} - Module Level`,
+          description: `Auto-created section for direct module uploads`,
+          courseId: fileData.courseId,
+          batchId: fileData.batchId
+        });
+        fileData = { ...fileData, subjectId: virtualSubject.id };
+      } else if (fileData.subjectId === "sections-direct") {
+        // Create a virtual subject for sections-level uploads
+        const virtualSubject = await storage.createPdfSubject({
+          title: `${fileData.title || 'Direct Upload'} - Section Level`,
+          description: `Auto-created section for direct section uploads`,
+          courseId: fileData.courseId,
+          batchId: fileData.batchId
+        });
+        fileData = { ...fileData, subjectId: virtualSubject.id };
       }
       
       const parsedFileData = insertPdfFileSchema.parse(fileData);
