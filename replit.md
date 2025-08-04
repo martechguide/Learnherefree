@@ -68,6 +68,7 @@ Preferred communication style: Simple, everyday language.
 - **Renamed Hierarchy**: Uses different naming (Categories vs Batches, Modules vs Courses, Sections vs Subjects) to avoid conflicts
 - **Independent Operation**: PDF/PPT system operates completely independently from video content system
 - **Fresh Data Architecture**: All old PDF data cleared, fresh structure implemented (August 2025)
+- **English Interface**: Complete language conversion from Hindi to English across all File Management components (August 2025)
 
 
 

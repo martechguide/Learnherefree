@@ -84,9 +84,9 @@ export default function FileManagement() {
 
   // Group files by folder structure for organized display
   const groupedFiles = filteredFiles.reduce((acc, file) => {
-    const categoryKey = file.batchTitle || "अज्ञात श्रेणी";
-    const folderKey = file.courseTitle || "अज्ञात फ़ोल्डर";
-    const sectionKey = file.subjectTitle || "मुख्य फ़ोल्डर";
+    const categoryKey = file.batchTitle || "Unknown Category";
+    const folderKey = file.courseTitle || "Unknown Folder";
+    const sectionKey = file.subjectTitle || "Main Folder";
     
     if (!acc[categoryKey]) acc[categoryKey] = {};
     if (!acc[categoryKey][folderKey]) acc[categoryKey][folderKey] = {};
@@ -103,10 +103,10 @@ export default function FileManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/pdf/all-files"] });
-      toast({ title: "सफलता", description: "PDF फ़ाइल सफलतापूर्वक हटा दी गई" });
+      toast({ title: "Success", description: "PDF file deleted successfully" });
     },
     onError: () => {
-      toast({ title: "त्रुटि", description: "PDF फ़ाइल हटाने में असफल", variant: "destructive" });
+      toast({ title: "Error", description: "Failed to delete PDF file", variant: "destructive" });
     }
   });
 
@@ -116,10 +116,10 @@ export default function FileManagement() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/ppt/all-files"] });
-      toast({ title: "सफलता", description: "PPT फ़ाइल सफलतापूर्वक हटा दी गई" });
+      toast({ title: "Success", description: "PPT file deleted successfully" });
     },
     onError: () => {
-      toast({ title: "त्रुटि", description: "PPT फ़ाइल हटाने में असफल", variant: "destructive" });
+      toast({ title: "Error", description: "Failed to delete PPT file", variant: "destructive" });
     }
   });
 
@@ -136,13 +136,13 @@ export default function FileManagement() {
     if (file.batchTitle) parts.push(file.batchTitle);
     if (file.courseTitle) parts.push(file.courseTitle);
     if (file.subjectTitle) parts.push(file.subjectTitle);
-    return parts.join(" / ") || "अज्ञात स्थान";
+    return parts.join(" / ") || "Unknown Location";
   };
 
   if (pdfLoading || pptLoading) {
     return (
       <div className="p-6">
-        <div className="text-center">लोड हो रहा है...</div>
+        <div className="text-center">Loading...</div>
       </div>
     );
   }
@@ -150,19 +150,19 @@ export default function FileManagement() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-gray-900">फ़ाइल प्रबंधन केंद्र</h1>
+        <h1 className="text-3xl font-bold text-gray-900">File Management Center</h1>
         <div className="flex items-center gap-4 text-sm text-gray-600">
           <div className="flex items-center gap-2">
             <FileText className="h-4 w-4" />
-            <span>कुल PDF: {pdfFiles.length}</span>
+            <span>Total PDF: {pdfFiles.length}</span>
           </div>
           <div className="flex items-center gap-2">
             <Presentation className="h-4 w-4" />
-            <span>कुल PPT: {pptFiles.length}</span>
+            <span>Total PPT: {pptFiles.length}</span>
           </div>
           <div className="flex items-center gap-2">
             <Folder className="h-4 w-4" />
-            <span>कुल फ़ाइलें: {allFiles.length}</span>
+            <span>Total Files: {allFiles.length}</span>
           </div>
         </div>
       </div>
@@ -173,7 +173,7 @@ export default function FileManagement() {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
             <Input
-              placeholder="फ़ाइल, फ़ोल्डर या विवरण खोजें..."
+              placeholder="Search files, folders or descriptions..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10"
@@ -181,9 +181,9 @@ export default function FileManagement() {
           </div>
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-auto">
             <TabsList>
-              <TabsTrigger value="all">सभी फ़ाइलें</TabsTrigger>
-              <TabsTrigger value="pdf">PDF फ़ाइलें</TabsTrigger>
-              <TabsTrigger value="ppt">PPT फ़ाइलें</TabsTrigger>
+              <TabsTrigger value="all">All Files</TabsTrigger>
+              <TabsTrigger value="pdf">PDF Files</TabsTrigger>
+              <TabsTrigger value="ppt">PPT Files</TabsTrigger>
             </TabsList>
           </Tabs>
         </div>
@@ -192,14 +192,14 @@ export default function FileManagement() {
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
             <Filter className="h-4 w-4 text-gray-500" />
-            <span className="text-sm font-medium text-gray-700">फ़िल्टर:</span>
+            <span className="text-sm font-medium text-gray-700">Filters:</span>
           </div>
           <Select value={selectedCategory} onValueChange={setSelectedCategory}>
             <SelectTrigger className="w-48">
-              <SelectValue placeholder="श्रेणी चुनें" />
+              <SelectValue placeholder="Select Category" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">सभी श्रेणियां</SelectItem>
+              <SelectItem value="all">All Categories</SelectItem>
               {categories.map(category => (
                 <SelectItem key={category} value={category}>{category}</SelectItem>
               ))}
@@ -207,10 +207,10 @@ export default function FileManagement() {
           </Select>
           <Select value={selectedFolder} onValueChange={setSelectedFolder}>
             <SelectTrigger className="w-48">
-              <SelectValue placeholder="फ़ोल्डर चुनें" />
+              <SelectValue placeholder="Select Folder" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">सभी फ़ोल्डर</SelectItem>
+              <SelectItem value="all">All Folders</SelectItem>
               {folders.map(folder => (
                 <SelectItem key={folder} value={folder}>{folder}</SelectItem>
               ))}
@@ -225,7 +225,7 @@ export default function FileManagement() {
                 setSelectedFolder("all");
               }}
             >
-              फ़िल्टर साफ़ करें
+              Clear Filters
             </Button>
           )}
         </div>
@@ -241,7 +241,7 @@ export default function FileManagement() {
               <Badge variant="secondary" className="ml-2">
                 {Object.values(categoryFolders).reduce((acc, folderSections) => 
                   acc + Object.values(folderSections).reduce((secAcc, files) => secAcc + files.length, 0), 0
-                )} फ़ाइलें
+                )} Files
               </Badge>
             </h2>
             
@@ -253,7 +253,7 @@ export default function FileManagement() {
                     {folderName}
                     <ChevronRight className="h-3 w-3 text-gray-400" />
                     <Badge variant="outline" className="ml-1">
-                      {Object.values(folderSections).reduce((acc, files) => acc + files.length, 0)} फ़ाइलें
+                      {Object.values(folderSections).reduce((acc, files) => acc + files.length, 0)} Files
                     </Badge>
                   </h3>
                   
@@ -312,13 +312,13 @@ export default function FileManagement() {
                                   </Badge>
                                   <div className="flex items-center gap-1 text-gray-500">
                                     <Calendar className="h-3 w-3" />
-                                    <span>{new Date(file.createdAt).toLocaleDateString('hi-IN')}</span>
+                                    <span>{new Date(file.createdAt).toLocaleDateString('en-US')}</span>
                                   </div>
                                 </div>
                                 
                                 {(file.pageCount || file.slideCount) && (
                                   <div className="text-xs text-gray-500 mt-1">
-                                    {file.type === "pdf" ? `${file.pageCount} पृष्ठ` : `${file.slideCount} स्लाइड`}
+                                    {file.type === "pdf" ? `${file.pageCount} Pages` : `${file.slideCount} Slides`}
                                   </div>
                                 )}
                               </CardContent>
@@ -337,8 +337,8 @@ export default function FileManagement() {
 
       {filteredFiles.length === 0 && (
         <div className="text-center py-12">
-          <div className="text-gray-500">कोई फ़ाइल नहीं मिली</div>
-          <div className="text-sm text-gray-400 mt-1">अपने खोज शब्द बदलें या विभिन्न फ़िल्टर का प्रयास करें</div>
+          <div className="text-gray-500">No files found</div>
+          <div className="text-sm text-gray-400 mt-1">Try changing your search terms or using different filters</div>
         </div>
       )}
 
@@ -352,7 +352,7 @@ export default function FileManagement() {
               ) : (
                 <Presentation className="h-5 w-5 text-orange-600" />
               )}
-              फ़ाइल विवरण
+              File Details
             </DialogTitle>
           </DialogHeader>
           
@@ -367,23 +367,23 @@ export default function FileManagement() {
               
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium text-gray-700">फ़ाइल स्थान</label>
+                  <label className="text-sm font-medium text-gray-700">File Location</label>
                   <p className="text-sm text-gray-600">{getFileLocation(selectedFile)}</p>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-700">प्लेटफ़ॉर्म</label>
+                  <label className="text-sm font-medium text-gray-700">Platform</label>
                   <p className="text-sm text-gray-600">{selectedFile.platform}</p>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-700">बनाई गई</label>
+                  <label className="text-sm font-medium text-gray-700">Created</label>
                   <p className="text-sm text-gray-600">
-                    {new Date(selectedFile.createdAt).toLocaleDateString('hi-IN')}
+                    {new Date(selectedFile.createdAt).toLocaleDateString('en-US')}
                   </p>
                 </div>
                 {(selectedFile.pageCount || selectedFile.slideCount) && (
                   <div>
                     <label className="text-sm font-medium text-gray-700">
-                      {selectedFile.type === "pdf" ? "पृष्ठ संख्या" : "स्लाइड संख्या"}
+                      {selectedFile.type === "pdf" ? "Page Count" : "Slide Count"}
                     </label>
                     <p className="text-sm text-gray-600">
                       {selectedFile.type === "pdf" ? selectedFile.pageCount : selectedFile.slideCount}
@@ -399,7 +399,7 @@ export default function FileManagement() {
                     className="flex-1"
                   >
                     <Eye className="h-4 w-4 mr-2" />
-                    फ़ाइल देखें
+                    View File
                   </Button>
                 )}
                 <Button 
@@ -410,7 +410,7 @@ export default function FileManagement() {
                   }}
                 >
                   <Trash2 className="h-4 w-4 mr-2" />
-                  हटाएं
+                  Delete
                 </Button>
               </div>
             </div>
