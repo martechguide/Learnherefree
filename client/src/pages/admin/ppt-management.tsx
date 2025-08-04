@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { useToast } from "@/hooks/use-toast";
 import { Folder, Plus, Edit, Trash2, ArrowLeft, FileText, Eye, FolderOpen, Upload, Presentation } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
+import { EnhancedFileForm } from "@/components/enhanced-file-form";
 
 
 interface PptBatch {
@@ -283,9 +284,12 @@ export default function PPTManagement() {
                       <DialogTitle>Add PPT to Category</DialogTitle>
                       <DialogDescription>Add PPT directly to {batch.title} category</DialogDescription>
                     </DialogHeader>
-                    <div className="p-4">
-                      <p className="text-gray-600">PPT file upload form would go here</p>
-                    </div>
+                    <EnhancedFileForm 
+                      batchId={batch.id}
+                      subjectId="batch-direct"
+                      fileType="ppt" 
+                      onClose={() => queryClient.invalidateQueries({ queryKey: ["/api/ppt/batches"] })}
+                    />
                   </DialogContent>
                 </Dialog>
               </div>
@@ -376,9 +380,13 @@ export default function PPTManagement() {
                       <DialogTitle>Add PPT to Module</DialogTitle>
                       <DialogDescription>Add PPT directly to {course.title} module</DialogDescription>
                     </DialogHeader>
-                    <div className="p-4">
-                      <p className="text-gray-600">PPT file upload form would go here</p>
-                    </div>
+                    <EnhancedFileForm 
+                      batchId={selectedBatch!.id}
+                      courseId={course.id}
+                      subjectId="course-direct"
+                      fileType="ppt" 
+                      onClose={() => queryClient.invalidateQueries({ queryKey: ["/api/ppt/batches", selectedBatch?.id, "courses"] })}
+                    />
                   </DialogContent>
                 </Dialog>
               </div>
@@ -469,9 +477,13 @@ export default function PPTManagement() {
                       <DialogTitle>Add PPT to Section</DialogTitle>
                       <DialogDescription>Add PPT to {subject.title} section</DialogDescription>
                     </DialogHeader>
-                    <div className="p-4">
-                      <p className="text-gray-600">PPT file upload form would go here</p>
-                    </div>
+                    <EnhancedFileForm 
+                      batchId={selectedBatch!.id}
+                      courseId={selectedCourse!.id}
+                      subjectId={subject.id}
+                      fileType="ppt" 
+                      onClose={() => queryClient.invalidateQueries({ queryKey: ["/api/ppt/courses", selectedCourse?.id, "subjects"] })}
+                    />
                   </DialogContent>
                 </Dialog>
               </div>
@@ -507,9 +519,13 @@ export default function PPTManagement() {
               <DialogTitle>Add PPT File</DialogTitle>
               <DialogDescription>Add a new PPT file to {selectedSubject?.title}</DialogDescription>
             </DialogHeader>
-            <div className="p-4">
-              <p className="text-gray-600">PPT file upload form would go here</p>
-            </div>
+            <EnhancedFileForm 
+              batchId={selectedBatch!.id}
+              courseId={selectedCourse!.id}
+              subjectId={selectedSubject!.id}
+              fileType="ppt" 
+              onClose={() => setShowFileDialog(false)}
+            />
           </DialogContent>
         </Dialog>
       </div>
