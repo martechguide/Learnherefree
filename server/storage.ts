@@ -581,10 +581,6 @@ export class DatabaseStorage implements IStorage {
     await db.delete(pptSubjects).where(eq(pptSubjects.id, id));
   }
 
-  async deletePptFile(id: string): Promise<void> {
-    await db.delete(pptFiles).where(eq(pptFiles.id, id));
-  }
-
   // File Preview operations - Get all files with folder structure
   // Alias method for consistency with API expectations
   async getAllPdfFilesWithFolders(): Promise<any[]> {
@@ -632,7 +628,7 @@ export class DatabaseStorage implements IStorage {
         platform: pptFiles.platform,
         embedUrl: pptFiles.embedUrl,
         fileUrl: pptFiles.fileUrl,
-        pageCount: pptFiles.pageCount, // Changed from slideCount to pageCount for consistency
+        slideCount: pptFiles.slideCount, // Use slideCount for PPT files
         createdAt: pptFiles.createdAt,
         batchId: pptFiles.batchId,
         courseId: pptFiles.courseId,
@@ -650,13 +646,6 @@ export class DatabaseStorage implements IStorage {
     return files;
   }
 
-  async deletePdfFile(fileId: string): Promise<void> {
-    await db.delete(pdfFiles).where(eq(pdfFiles.id, fileId));
-  }
-
-  async deletePptFile(fileId: string): Promise<void> {
-    await db.delete(pptFiles).where(eq(pptFiles.id, fileId));
-  }
 }
 
 export const storage = new DatabaseStorage();
