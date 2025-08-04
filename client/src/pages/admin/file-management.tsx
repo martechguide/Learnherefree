@@ -8,8 +8,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Search, FileText, Presentation, Eye, Trash2, Folder, Calendar, Filter, FolderTree, ChevronRight } from "lucide-react";
+import { Search, FileText, Presentation, Eye, Trash2, Folder, Calendar, Filter, FolderTree, ChevronRight, Bot, Zap } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import FilePreview from "@/components/file-preview";
 
 interface FileWithStructure {
   id: string;
@@ -20,6 +21,8 @@ interface FileWithStructure {
   fileUrl: string;
   pageCount?: number;
   slideCount?: number;
+  fileSize?: number;
+  thumbnailUrl?: string;
   createdAt: string;
   batchTitle: string | null;
   courseTitle: string | null;
@@ -268,61 +271,25 @@ export default function FileManagement() {
                           </Badge>
                         </h4>
                         
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                           {files.map((file) => (
-                            <Card key={file.id} className="hover:shadow-md transition-shadow border-gray-200 w-full">
-                              <CardContent className="p-3 w-full">
-                                <div className="flex items-start justify-between mb-2">
-                                  <div className="flex items-center gap-2 flex-1 min-w-0">
-                                    {(file as any).type === "pdf" ? (
-                                      <FileText className="h-4 w-4 text-red-600 flex-shrink-0" />
-                                    ) : (
-                                      <Presentation className="h-4 w-4 text-orange-600 flex-shrink-0" />
-                                    )}
-                                    <div className="min-w-0 flex-1">
-                                      <h5 className="font-medium text-sm leading-tight truncate">{file.title}</h5>
-                                      {file.description && (
-                                        <p className="text-xs text-gray-500 mt-1 line-clamp-2">{file.description}</p>
-                                      )}
-                                    </div>
-                                  </div>
-                                  <div className="flex gap-1 flex-shrink-0">
-                                    <Button
-                                      size="sm"
-                                      variant="ghost"
-                                      onClick={() => setSelectedFile(file)}
-                                      className="h-6 w-6 p-0"
-                                    >
-                                      <Eye className="h-3 w-3" />
-                                    </Button>
-                                    <Button
-                                      size="sm"
-                                      variant="ghost"
-                                      onClick={() => handleDeleteFile(file)}
-                                      className="h-6 w-6 p-0 text-red-600 hover:text-red-700"
-                                    >
-                                      <Trash2 className="h-3 w-3" />
-                                    </Button>
-                                  </div>
-                                </div>
-                                
-                                <div className="flex items-center justify-between text-xs">
-                                  <Badge variant="secondary" className="text-xs">
-                                    {file.platform}
-                                  </Badge>
-                                  <div className="flex items-center gap-1 text-gray-500">
-                                    <Calendar className="h-3 w-3" />
-                                    <span>{new Date(file.createdAt).toLocaleDateString('en-US')}</span>
-                                  </div>
-                                </div>
-                                
-                                {(file.pageCount || file.slideCount) && (
-                                  <div className="text-xs text-gray-500 mt-1">
-                                    {file.type === "pdf" ? `${file.pageCount} Pages` : `${file.slideCount} Slides`}
-                                  </div>
-                                )}
-                              </CardContent>
-                            </Card>
+                            <FilePreview
+                              key={file.id}
+                              id={file.id}
+                              title={file.title}
+                              description={file.description}
+                              platform={file.platform}
+                              fileUrl={file.fileUrl}
+                              embedUrl={file.embedUrl}
+                              pageCount={file.pageCount}
+                              slideCount={file.slideCount}
+                              thumbnailUrl={file.thumbnailUrl}
+                              fileSize={file.fileSize}
+                              type={file.type}
+                              onView={() => {
+                                setSelectedFile(file);
+                              }}
+                            />
                           ))}
                         </div>
                       </div>
@@ -335,88 +302,127 @@ export default function FileManagement() {
         ))}
       </div>
 
-      {filteredFiles.length === 0 && (
-        <div className="text-center py-12">
-          <div className="text-gray-500">No files found</div>
-          <div className="text-sm text-gray-400 mt-1">Try changing your search terms or using different filters</div>
-        </div>
-      )}
-
-      {/* File Preview Dialog */}
-      <Dialog open={!!selectedFile} onOpenChange={() => setSelectedFile(null)}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              {(selectedFile as any)?.type === "pdf" ? (
-                <FileText className="h-5 w-5 text-red-600" />
-              ) : (
-                <Presentation className="h-5 w-5 text-orange-600" />
-              )}
-              File Details
-            </DialogTitle>
-          </DialogHeader>
-          
-          {selectedFile && (
-            <div className="space-y-4">
-              <div>
-                <h3 className="font-semibold text-lg">{selectedFile.title}</h3>
-                {selectedFile.description && (
-                  <p className="text-gray-600 mt-1">{selectedFile.description}</p>
+      {/* File Detail Modal */}
+      {selectedFile && (
+        <Dialog open={!!selectedFile} onOpenChange={() => setSelectedFile(null)}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                {selectedFile.type === 'pdf' ? (
+                  <FileText className="h-5 w-5 text-red-600" />
+                ) : (
+                  <Presentation className="h-5 w-5 text-blue-600" />
                 )}
-              </div>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium text-gray-700">File Location</label>
-                  <p className="text-sm text-gray-600">{getFileLocation(selectedFile)}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-700">Platform</label>
-                  <p className="text-sm text-gray-600">{selectedFile.platform}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-700">Created</label>
-                  <p className="text-sm text-gray-600">
-                    {new Date(selectedFile.createdAt).toLocaleDateString('en-US')}
-                  </p>
-                </div>
-                {(selectedFile.pageCount || selectedFile.slideCount) && (
+                {selectedFile.title}
+              </DialogTitle>
+            </DialogHeader>
+            
+            <div className="space-y-6">
+              {/* Metadata Section */}
+              <div className="bg-gradient-to-r from-blue-50 to-purple-50 p-4 rounded-lg border">
+                <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                  <Bot className="h-4 w-4 text-blue-600" />
+                  Auto-Detected Metadata
+                  <Zap className="h-3 w-3 text-yellow-500" />
+                </h3>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                   <div>
-                    <label className="text-sm font-medium text-gray-700">
-                      {(selectedFile as any).type === "pdf" ? "Page Count" : "Slide Count"}
-                    </label>
-                    <p className="text-sm text-gray-600">
-                      {(selectedFile as any).type === "pdf" ? selectedFile.pageCount : selectedFile.slideCount}
-                    </p>
+                    <span className="text-gray-600">Platform:</span>
+                    <Badge className="ml-2 text-xs">
+                      {selectedFile.platform === 'google_drive' ? 'Google Drive' :
+                       selectedFile.platform === 'onedrive' ? 'OneDrive' :
+                       selectedFile.platform === 'dropbox' ? 'Dropbox' :
+                       selectedFile.platform === 'scribd' ? 'Scribd' :
+                       selectedFile.platform === 'canva' ? 'Canva' :
+                       selectedFile.platform}
+                    </Badge>
                   </div>
-                )}
+                  <div>
+                    <span className="text-gray-600">{selectedFile.type === 'pdf' ? 'Pages:' : 'Slides:'}</span>
+                    <span className="ml-2 font-semibold text-green-600">
+                      {selectedFile.type === 'pdf' ? (selectedFile.pageCount || 'Auto-detected') : (selectedFile.slideCount || 'Auto-detected')}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-gray-600">File Size:</span>
+                    <span className="ml-2 font-medium">
+                      {selectedFile.fileSize ? 
+                        `${(selectedFile.fileSize / (1024 * 1024)).toFixed(1)} MB` : 
+                        'Detecting...'
+                      }
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-gray-600">Type:</span>
+                    <span className="ml-2 font-medium uppercase">{selectedFile.type}</span>
+                  </div>
+                </div>
               </div>
-              
-              <div className="flex gap-2">
-                {selectedFile.embedUrl && (
-                  <Button 
-                    onClick={() => window.open(selectedFile.embedUrl, '_blank')}
-                    className="flex-1"
-                  >
-                    <Eye className="h-4 w-4 mr-2" />
-                    View File
-                  </Button>
-                )}
-                <Button 
+
+              {/* File Location */}
+              <div>
+                <h3 className="font-semibold text-gray-800 mb-2">File Location</h3>
+                <p className="text-sm text-gray-600">{getFileLocation(selectedFile)}</p>
+              </div>
+
+              {/* Description */}
+              {selectedFile.description && (
+                <div>
+                  <h3 className="font-semibold text-gray-800 mb-2">Description</h3>
+                  <p className="text-sm text-gray-600">{selectedFile.description}</p>
+                </div>
+              )}
+
+              {/* Action Buttons */}
+              <div className="flex flex-wrap gap-3 pt-4 border-t">
+                <Button
+                  onClick={() => window.open(selectedFile.embedUrl || selectedFile.fileUrl, '_blank')}
+                  className="flex-1 sm:flex-none"
+                >
+                  <Eye className="h-4 w-4 mr-2" />
+                  View File
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => window.open(selectedFile.fileUrl, '_blank')}
+                  className="flex-1 sm:flex-none"
+                >
+                  <FileText className="h-4 w-4 mr-2" />
+                  Open Original
+                </Button>
+                <Button
                   variant="destructive"
                   onClick={() => {
-                    handleDeleteFile(selectedFile as any);
+                    handleDeleteFile(selectedFile);
                     setSelectedFile(null);
                   }}
+                  className="flex-1 sm:flex-none"
                 >
                   <Trash2 className="h-4 w-4 mr-2" />
                   Delete
                 </Button>
               </div>
             </div>
-          )}
-        </DialogContent>
-      </Dialog>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* Empty State */}
+      {filteredFiles.length === 0 && (
+        <div className="text-center py-12">
+          <div className="mx-auto w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+            <Search className="h-12 w-12 text-gray-400" />
+          </div>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">No files found</h3>
+          <p className="text-gray-500 max-w-md mx-auto">
+            {searchTerm || selectedCategory !== "all" || selectedFolder !== "all" ? 
+              "Try adjusting your search or filter criteria." :
+              "Upload your first PDF or PPT file to get started with the file management system."
+            }
+          </p>
+        </div>
+      )}
     </div>
   );
 }
+

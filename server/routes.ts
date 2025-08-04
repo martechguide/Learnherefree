@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { z } from "zod";
+import { extractFileMetadata, generateThumbnailUrl } from "./fileMetadata";
 import { 
   insertBatchSchema, 
   insertCourseSchema,
@@ -841,6 +842,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
         };
       }
       
+      // Extract metadata if URLs are provided
+      if (fileData.fileUrl || fileData.embedUrl) {
+        try {
+          const urlToAnalyze = fileData.embedUrl || fileData.fileUrl;
+          const metadata = await extractFileMetadata(urlToAnalyze, fileData.platform, 'pdf');
+          
+          // Update file data with extracted metadata
+          if (metadata.pageCount && !fileData.pageCount) {
+            fileData.pageCount = metadata.pageCount;
+          }
+          if (metadata.fileSize) {
+            fileData.fileSize = metadata.fileSize;
+          }
+          if (!fileData.thumbnailUrl) {
+            fileData.thumbnailUrl = generateThumbnailUrl(urlToAnalyze, fileData.platform, 'pdf');
+          }
+          
+          console.log("Extracted PDF metadata:", metadata);
+        } catch (error) {
+          console.warn("Could not extract PDF metadata:", error);
+        }
+      }
+
       const parsedFileData = insertPdfFileSchema.parse(fileData);
       console.log("Parsed file data:", JSON.stringify(parsedFileData, null, 2));
       
@@ -1113,8 +1137,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       
-      const fileData = insertPptFileSchema.parse(req.body);
-      const file = await storage.createPptFile(fileData);
+      console.log("Creating PPT file with data:", JSON.stringify(req.body, null, 2));
+      
+      let fileData = req.body;
+      
+      // Handle flexible upload levels with proper hierarchy support (same logic as PDF)
+      if (fileData.subjectId === "category-direct") {
+        console.log("Processing category-direct upload with batchId:", fileData.batchId);
+        fileData = { 
+          ...fileData, 
+          subjectId: null,
+          courseId: null,
+          batchId: fileData.batchId
+        };
+      } else if (fileData.subjectId === "sub-category-direct") {
+        let actualBatchId = fileData.batchId;
+        if (!actualBatchId && fileData.courseId) {
+          const course = await storage.getPptCourse(fileData.courseId);
+          actualBatchId = course?.batchId;
+        }
+        
+        fileData = { 
+          ...fileData, 
+          subjectId: null,
+          courseId: fileData.courseId,
+          batchId: actualBatchId
+        };
+      }
+      
+      // Extract metadata if URLs are provided
+      if (fileData.fileUrl || fileData.embedUrl) {
+        try {
+          const urlToAnalyze = fileData.embedUrl || fileData.fileUrl;
+          const metadata = await extractFileMetadata(urlToAnalyze, fileData.platform, 'ppt');
+          
+          // Update file data with extracted metadata
+          if (metadata.slideCount && !fileData.slideCount) {
+            fileData.slideCount = metadata.slideCount;
+          }
+          if (metadata.fileSize) {
+            fileData.fileSize = metadata.fileSize;
+          }
+          if (!fileData.thumbnailUrl) {
+            fileData.thumbnailUrl = generateThumbnailUrl(urlToAnalyze, fileData.platform, 'ppt');
+          }
+          
+          console.log("Extracted PPT metadata:", metadata);
+        } catch (error) {
+          console.warn("Could not extract PPT metadata:", error);
+        }
+      }
+      
+      const parsedFileData = insertPptFileSchema.parse(fileData);
+      console.log("Parsed PPT file data:", JSON.stringify(parsedFileData, null, 2));
+      
+      const file = await storage.createPptFile(parsedFileData);
+      console.log("Created PPT file:", JSON.stringify(file, null, 2));
+      
       res.json(file);
     } catch (error) {
       if (error instanceof z.ZodError) {

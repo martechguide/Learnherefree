@@ -261,7 +261,8 @@ export function EnhancedFileForm({ subjectId, batchId, courseId, onClose, fileTy
       
       <div>
         <Label htmlFor={fileType === 'pdf' ? 'pageCount' : 'slideCount'}>
-          {fileType === 'pdf' ? 'Page Count' : 'Slide Count'}
+          {fileType === 'pdf' ? 'Page Count' : 'Slide Count'} 
+          <span className="text-sm text-gray-500 ml-2">(auto-detected when possible)</span>
         </Label>
         <Input
           id={fileType === 'pdf' ? 'pageCount' : 'slideCount'}
@@ -274,9 +275,12 @@ export function EnhancedFileForm({ subjectId, batchId, courseId, onClose, fileTy
               setSlideCount(e.target.value);
             }
           }}
-          placeholder={fileType === 'pdf' ? '25' : '15'}
+          placeholder={`Leave empty for auto-detection (e.g., ${fileType === 'pdf' ? '25' : '15'})`}
           min="1"
         />
+        <p className="text-xs text-gray-500 mt-1">
+          System will automatically detect {fileType === 'pdf' ? 'page' : 'slide'} count from supported platforms (Google Drive, OneDrive, etc.)
+        </p>
       </div>
       
       <div className="flex justify-end space-x-2">
