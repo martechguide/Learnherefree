@@ -125,6 +125,9 @@ export interface IStorage {
   createPptFile(file: InsertPptFile): Promise<PptFile>;
   getUserProgressBySubject(userId: string, subjectId: string): Promise<UserProgress[]>;
   
+  // File Preview operations - Get all files with folder structure
+  getAllPdfFilesWithStructure(): Promise<any[]>;
+  getAllPptFilesWithStructure(): Promise<any[]>;
 
 }
 
@@ -578,6 +581,61 @@ export class DatabaseStorage implements IStorage {
 
   async deletePptFile(id: string): Promise<void> {
     await db.delete(pptFiles).where(eq(pptFiles.id, id));
+  }
+
+  // File Preview operations - Get all files with folder structure
+  async getAllPdfFilesWithStructure(): Promise<any[]> {
+    const files = await db
+      .select({
+        id: pdfFiles.id,
+        title: pdfFiles.title,
+        description: pdfFiles.description,
+        platform: pdfFiles.platform,
+        embedUrl: pdfFiles.embedUrl,
+        fileUrl: pdfFiles.fileUrl,
+        pageCount: pdfFiles.pageCount,
+        createdAt: pdfFiles.createdAt,
+        batchId: pdfFiles.batchId,
+        courseId: pdfFiles.courseId,
+        subjectId: pdfFiles.subjectId,
+        batchTitle: pdfBatches.title,
+        courseTitle: pdfCourses.title,
+        subjectTitle: pdfSubjects.title,
+      })
+      .from(pdfFiles)
+      .leftJoin(pdfBatches, eq(pdfFiles.batchId, pdfBatches.id))
+      .leftJoin(pdfCourses, eq(pdfFiles.courseId, pdfCourses.id))
+      .leftJoin(pdfSubjects, eq(pdfFiles.subjectId, pdfSubjects.id))
+      .orderBy(desc(pdfFiles.createdAt));
+
+    return files;
+  }
+
+  async getAllPptFilesWithStructure(): Promise<any[]> {
+    const files = await db
+      .select({
+        id: pptFiles.id,
+        title: pptFiles.title,
+        description: pptFiles.description,
+        platform: pptFiles.platform,
+        embedUrl: pptFiles.embedUrl,
+        fileUrl: pptFiles.fileUrl,
+        slideCount: pptFiles.slideCount,
+        createdAt: pptFiles.createdAt,
+        batchId: pptFiles.batchId,
+        courseId: pptFiles.courseId,
+        subjectId: pptFiles.subjectId,
+        batchTitle: pptBatches.title,
+        courseTitle: pptCourses.title,
+        subjectTitle: pptSubjects.title,
+      })
+      .from(pptFiles)
+      .leftJoin(pptBatches, eq(pptFiles.batchId, pptBatches.id))
+      .leftJoin(pptCourses, eq(pptFiles.courseId, pptCourses.id))
+      .leftJoin(pptSubjects, eq(pptFiles.subjectId, pptSubjects.id))
+      .orderBy(desc(pptFiles.createdAt));
+
+    return files;
   }
 }
 

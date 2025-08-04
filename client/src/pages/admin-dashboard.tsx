@@ -23,11 +23,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft, FileText, Presentation } from "lucide-react";
+import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft, FileText, Presentation, Eye } from "lucide-react";
 import type { Batch, Course, Subject, Video as VideoType, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 import PdfManagement from "./admin/pdf-management";
 import PptManagement from "./admin/ppt-management";
+import FilePreview from "./admin/file-preview";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -888,6 +889,13 @@ export default function AdminDashboard() {
                   >
                     <Presentation className="h-4 w-4 mr-2" />
                     PPT Management
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="file-preview" 
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-green-600 rounded-none px-1 py-4"
+                  >
+                    <Eye className="h-4 w-4 mr-2" />
+                    File Preview
                   </TabsTrigger>
                 </div>
               </TabsList>
@@ -2405,6 +2413,10 @@ export default function AdminDashboard() {
 
             <TabsContent value="ppt-management" className="p-6 mt-0">
               <PptManagement />
+            </TabsContent>
+
+            <TabsContent value="file-preview" className="p-6 mt-0">
+              <FilePreview />
             </TabsContent>
           </Tabs>
         </Card>

@@ -14,6 +14,7 @@ import MultiVideoViewer from "@/pages/multi-video-viewer";
 import AdminDashboard from "@/pages/admin-dashboard";
 import PDFContent from "@/pages/pdf-content";
 import PPTContent from "@/pages/ppt-content";
+import FilePreview from "@/pages/admin/file-preview";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -33,6 +34,7 @@ function Router() {
           <Route path="/multi-video/:videoId" component={MultiVideoViewer} />
           <Route path="/admin" component={AdminDashboard} />
           <Route path="/admin-dashboard" component={AdminDashboard} />
+          <Route path="/admin/file-preview" component={FilePreview} />
           <Route path="/pdf-content" component={PDFContent} />
           <Route path="/ppt-content" component={PPTContent} />
         </>

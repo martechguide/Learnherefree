@@ -1117,6 +1117,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // File Preview API endpoints - Get all files with folder structure
+  app.get("/api/admin/pdf/all-files", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const allFiles = await storage.getAllPdfFilesWithStructure();
+      res.json(allFiles);
+    } catch (error) {
+      console.error("Error fetching all PDF files:", error);
+      res.status(500).json({ message: "Failed to fetch PDF files" });
+    }
+  });
+
+  app.get("/api/admin/ppt/all-files", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const allFiles = await storage.getAllPptFilesWithStructure();
+      res.json(allFiles);
+    } catch (error) {
+      console.error("Error fetching all PPT files:", error);
+      res.status(500).json({ message: "Failed to fetch PPT files" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
