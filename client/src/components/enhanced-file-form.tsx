@@ -23,15 +23,15 @@ export function EnhancedFileForm({ subjectId, batchId, courseId, onClose, fileTy
   const [embedUrl, setEmbedUrl] = useState("");
   const [platform, setPlatform] = useState(fileType === 'pdf' ? "google_drive" : "google_slides");
   const [htmlCode, setHtmlCode] = useState("");
-  const [pageCount, setPageCount] = useState("1");
-  const [slideCount, setSlideCount] = useState("1");
+  const [pageCount, setPageCount] = useState("");
+  const [slideCount, setSlideCount] = useState("");
   const [fileUpload, setFileUpload] = useState<File | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   const createMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest("POST", `/api/${fileType}/files`, data);
+      return await apiRequest(`/api/${fileType}/files`, "POST", data);
     },
     onSuccess: () => {
       // Invalidate ALL related caches to ensure fresh data
