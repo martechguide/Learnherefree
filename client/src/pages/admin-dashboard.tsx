@@ -860,44 +860,49 @@ export default function AdminDashboard() {
       <main className="w-full max-w-full mx-auto py-6 px-4 sm:px-6 lg:px-8 overflow-hidden">
         <Card className="bg-white shadow w-full max-w-full overflow-hidden">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full max-w-full overflow-hidden">
-            <div className="border-b border-gray-200 px-6">
-              <TabsList className="h-auto p-0 bg-transparent">
-                <div className="flex space-x-8">
+            <div className="border-b border-gray-200 px-2 sm:px-6">
+              <TabsList className="h-auto p-0 bg-transparent w-full">
+                <div className="flex space-x-2 sm:space-x-4 lg:space-x-8 overflow-x-auto scrollbar-hide min-w-max">
                   <TabsTrigger 
                     value="batches" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 sm:px-3 py-4 text-xs sm:text-sm whitespace-nowrap"
                   >
-                    <Users className="h-4 w-4 mr-2" />
-                    Content Management
+                    <Users className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                    <span className="hidden sm:inline">Content Management</span>
+                    <span className="sm:hidden">Content</span>
                   </TabsTrigger>
                   <TabsTrigger 
                     value="multi-platform" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 sm:px-3 py-4 text-xs sm:text-sm whitespace-nowrap"
                   >
-                    <Video className="h-4 w-4 mr-2" />
-                    Multi-Platform Videos
+                    <Video className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                    <span className="hidden sm:inline">Multi-Platform Videos</span>
+                    <span className="sm:hidden">Videos</span>
                   </TabsTrigger>
                   <TabsTrigger 
                     value="pdf-management" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-amber-600 rounded-none px-1 py-4"
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-amber-600 rounded-none px-1 sm:px-3 py-4 text-xs sm:text-sm whitespace-nowrap"
                   >
-                    <FileText className="h-4 w-4 mr-2" />
-                    PDF Management
+                    <FileText className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                    <span className="hidden sm:inline">PDF Management</span>
+                    <span className="sm:hidden">PDF</span>
                   </TabsTrigger>
                   <TabsTrigger 
                     value="ppt-management" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 py-4"
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 sm:px-3 py-4 text-xs sm:text-sm whitespace-nowrap"
                   >
-                    <Presentation className="h-4 w-4 mr-2" />
-                    PPT Management
+                    <Presentation className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                    <span className="hidden sm:inline">PPT Management</span>
+                    <span className="sm:hidden">PPT</span>
                   </TabsTrigger>
 
                   <TabsTrigger 
                     value="file-management" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-purple-600 rounded-none px-1 py-4"
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-purple-600 rounded-none px-1 sm:px-3 py-4 text-xs sm:text-sm whitespace-nowrap"
                   >
-                    <FolderTree className="h-4 w-4 mr-2" />
-                    File Management
+                    <FolderTree className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                    <span className="hidden sm:inline">File Management</span>
+                    <span className="sm:hidden">Files</span>
                   </TabsTrigger>
                 </div>
               </TabsList>
@@ -2417,7 +2422,7 @@ export default function AdminDashboard() {
               <PPTManagementNew />
             </TabsContent>
 
-            <TabsContent value="file-management" className="p-0 sm:p-6 mt-0 w-full max-w-full overflow-hidden">
+            <TabsContent value="file-management" className="p-2 sm:p-6 mt-0 w-full max-w-full overflow-hidden">
               <div className="w-full max-w-full overflow-hidden">
                 <FileManagement />
               </div>
