@@ -224,47 +224,21 @@ export default function PDFManagement() {
           <Folder className="h-6 w-6 mr-3 text-amber-600" />
           PDF Categories - Main Folders
         </h2>
-        <div className="flex space-x-2">
-          <Dialog open={showBatchDialog} onOpenChange={setShowBatchDialog}>
-            <DialogTrigger asChild>
-              <Button className="bg-amber-600 hover:bg-amber-700">
-                <Plus className="h-4 w-4 mr-2" />
-                Create New Category
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Create PDF Category</DialogTitle>
-                <DialogDescription>Create a new main category folder for organizing PDF content</DialogDescription>
-              </DialogHeader>
-              <BatchForm onClose={() => setShowBatchDialog(false)} />
-            </DialogContent>
-          </Dialog>
-          
-          <Dialog open={showAddToCategoriesDialog} onOpenChange={setShowAddToCategoriesDialog}>
-            <DialogTrigger asChild>
-              <Button variant="outline" className="bg-green-50 hover:bg-green-100 text-green-700 border-green-200">
-                <Plus className="h-4 w-4 mr-2" />
-                Add PDF File
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Add PDF File to Categories</DialogTitle>
-                <DialogDescription>Add a PDF file directly to the main categories level</DialogDescription>
-              </DialogHeader>
-              <EnhancedFileForm 
-                batchId=""
-                subjectId="categories-direct"
-                fileType="pdf" 
-                onClose={() => {
-                  setShowAddToCategoriesDialog(false);
-                  queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
-                }}
-              />
-            </DialogContent>
-          </Dialog>
-        </div>
+        <Dialog open={showBatchDialog} onOpenChange={setShowBatchDialog}>
+          <DialogTrigger asChild>
+            <Button className="bg-amber-600 hover:bg-amber-700">
+              <Plus className="h-4 w-4 mr-2" />
+              Create New Category
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Create PDF Category</DialogTitle>
+              <DialogDescription>Create a new main category folder for organizing PDF content</DialogDescription>
+            </DialogHeader>
+            <BatchForm onClose={() => setShowBatchDialog(false)} />
+          </DialogContent>
+        </Dialog>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -305,41 +279,7 @@ export default function PDFManagement() {
                   Open Category Folder
                 </Button>
                 
-                <Dialog open={showAddToCategoryDialog === batch.id} onOpenChange={(open) => setShowAddToCategoryDialog(open ? batch.id : null)}>
-                  <DialogTrigger asChild>
-                    <Button variant="outline" className="w-full">
-                      <Upload className="h-4 w-4 mr-2" />
-                      Add PDF to Category
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-2xl">
-                    <DialogHeader>
-                      <DialogTitle>Add PDF to Category</DialogTitle>
-                      <DialogDescription>Add PDF directly to {batch.title} category</DialogDescription>
-                    </DialogHeader>
-                    <EnhancedFileForm 
-                      batchId={batch.id}
-                      subjectId="batch-direct"
-                      fileType="pdf" 
-                      onClose={() => {
-                        setShowAddToCategoryDialog(null);
-                        queryClient.invalidateQueries({ queryKey: ["/api/pdf/batches"] });
-                      }}
-                    />
-                  </DialogContent>
-                </Dialog>
-                
-                <Button 
-                  variant="outline" 
-                  className="w-full bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200"
-                  onClick={() => {
-                    setVisualEditorContext({ type: 'batch', item: batch });
-                    setShowVisualEditorDialog(batch.id);
-                  }}
-                >
-                  <Edit className="h-4 w-4 mr-2" />
-                  Visual Editor
-                </Button>
+
               </div>
             </CardContent>
           </Card>

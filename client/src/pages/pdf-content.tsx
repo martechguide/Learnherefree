@@ -78,6 +78,11 @@ export default function PDFContent() {
     enabled: currentView === "files" && !!selectedSubject
   });
 
+  const { data: batchFiles = [], isLoading: batchFilesLoading } = useQuery({
+    queryKey: ["/api/pdf/batches", selectedBatch?.id, "files"],
+    enabled: currentView === "courses" && !!selectedBatch
+  });
+
   // Navigation handlers
   const navigateToCourses = (batch: PdfBatch) => {
     setSelectedBatch(batch);
@@ -244,36 +249,86 @@ export default function PDFContent() {
               Modules in "{selectedBatch.title}"
             </h2>
             
-            {coursesLoading ? (
-              <div className="text-center py-8">Loading modules...</div>
-            ) : courses.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
-                No modules found in this category
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {courses.map((course: PdfCourse) => (
-                  <Card 
-                    key={course.id} 
-                    className="hover:shadow-lg transition-shadow cursor-pointer border-blue-200"
-                    onClick={() => navigateToSubjects(course)}
-                  >
-                    <CardContent className="p-6">
-                      <div className="flex items-center mb-4">
-                        <FolderOpen className="h-8 w-8 text-blue-600 mr-3" />
-                        <div>
-                          <h3 className="font-semibold text-lg">{course.title}</h3>
-                          <p className="text-sm text-gray-600 mt-1">{course.description}</p>
+            {/* Direct Files in Category */}
+            {batchFiles.length > 0 && (
+              <div className="mb-8">
+                <h3 className="text-lg font-semibold mb-4 flex items-center">
+                  <FileText className="h-5 w-5 mr-2 text-green-600" />
+                  PDF Files in this Category
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {batchFiles.map((file: PdfFile) => (
+                    <Card 
+                      key={file.id} 
+                      className="hover:shadow-lg transition-shadow cursor-pointer border-green-200"
+                      onClick={() => openPdfViewer(file)}
+                    >
+                      <CardContent className="p-4">
+                        <div className="flex items-center mb-3">
+                          <FileText className="h-6 w-6 text-green-600 mr-3" />
+                          <div className="flex-1">
+                            <h4 className="font-medium text-sm">{file.title}</h4>
+                            <p className="text-xs text-gray-500 mt-1">{file.description}</p>
+                          </div>
                         </div>
-                      </div>
-                      <Badge variant="secondary" className="bg-blue-100 text-blue-800">
-                        Module
-                      </Badge>
-                    </CardContent>
-                  </Card>
-                ))}
+                        <div className="flex items-center justify-between">
+                          <Badge variant="outline" className="text-xs">
+                            {file.platform}
+                          </Badge>
+                          <Badge variant="secondary" className="text-xs">
+                            {file.pageCount} pages
+                          </Badge>
+                          <Button size="sm" variant="ghost" onClick={(e) => {
+                            e.stopPropagation();
+                            openPdfViewer(file);
+                          }}>
+                            <Eye className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
               </div>
             )}
+            
+            {/* Modules */}
+            {coursesLoading ? (
+              <div className="text-center py-8">Loading modules...</div>
+            ) : courses.length === 0 && batchFiles.length === 0 ? (
+              <div className="text-center py-8 text-gray-500">
+                No modules or files found in this category
+              </div>
+            ) : courses.length > 0 ? (
+              <div>
+                <h3 className="text-lg font-semibold mb-4 flex items-center">
+                  <FolderOpen className="h-5 w-5 mr-2 text-blue-600" />
+                  Modules
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {courses.map((course: PdfCourse) => (
+                    <Card 
+                      key={course.id} 
+                      className="hover:shadow-lg transition-shadow cursor-pointer border-blue-200"
+                      onClick={() => navigateToSubjects(course)}
+                    >
+                      <CardContent className="p-6">
+                        <div className="flex items-center mb-4">
+                          <FolderOpen className="h-8 w-8 text-blue-600 mr-3" />
+                          <div>
+                            <h3 className="font-semibold text-lg">{course.title}</h3>
+                            <p className="text-sm text-gray-600 mt-1">{course.description}</p>
+                          </div>
+                        </div>
+                        <Badge variant="secondary" className="bg-blue-100 text-blue-800">
+                          Module
+                        </Badge>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </div>
         )}
 

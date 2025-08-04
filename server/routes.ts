@@ -688,6 +688,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/pdf/batches/:batchId/files", isAuthenticated, async (req: any, res) => {
+    try {
+      const { batchId } = req.params;
+      const files = await storage.getPdfFilesByBatch(batchId);
+      res.json(files);
+    } catch (error) {
+      console.error("Error fetching PDF batch files:", error);
+      res.status(500).json({ message: "Failed to fetch PDF batch files" });
+    }
+  });
+
   // PDF CREATE routes
   app.post("/api/pdf/batches", isAuthenticated, async (req: any, res) => {
     try {
