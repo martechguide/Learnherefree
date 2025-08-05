@@ -50,6 +50,109 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // PDF upload route
+  app.post("/api/pdf/upload", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      // Handle file upload here
+      // For now, return success response
+      const { title, description, batchId, courseId, subjectId } = req.body;
+      
+      const pdfData = {
+        title,
+        description,
+        fileUrl: '', // Will be set after file processing
+        embedUrl: '',
+        platform: 'upload',
+        batchId,
+        courseId,
+        subjectId,
+      };
+      
+      const file = await storage.createPdfFile(pdfData);
+      res.json(file);
+    } catch (error) {
+      console.error("Error uploading PDF:", error);
+      res.status(500).json({ message: "Failed to upload PDF" });
+    }
+  });
+
+  // PDF embed route
+  app.post("/api/pdf/embed", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const fileData = insertPdfFileSchema.parse(req.body);
+      const file = await storage.createPdfFile(fileData);
+      res.json(file);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid file data", errors: error.errors });
+      }
+      console.error("Error embedding PDF:", error);
+      res.status(500).json({ message: "Failed to embed PDF" });
+    }
+  });
+
+  // Get all PDF files for manager
+  app.get("/api/admin/pdf/all-files", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const files = await storage.getAllPdfFilesWithFolders();
+      res.json(files);
+    } catch (error) {
+      console.error("Error fetching PDF files:", error);
+      res.status(500).json({ message: "Failed to fetch PDF files" });
+    }
+  });
+
+  // Get PDF batches for organization
+  app.get("/api/pdf/batches", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const batches = await storage.getPdfBatches();
+      res.json(batches);
+    } catch (error) {
+      console.error("Error fetching PDF batches:", error);
+      res.status(500).json({ message: "Failed to fetch PDF batches" });
+    }
+  });
+
+  // Get PDF courses by batch
+  app.get("/api/pdf/batches/:batchId/courses", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const courses = await storage.getPdfCoursesByBatch(req.params.batchId);
+      res.json(courses);
+    } catch (error) {
+      console.error("Error fetching PDF courses:", error);
+      res.status(500).json({ message: "Failed to fetch PDF courses" });
+    }
+  });
+
+  // Get PDF subjects by course  
+  app.get("/api/pdf/batches/:batchId/courses/:courseId/subjects", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const subjects = await storage.getPdfSubjectsByCourse(req.params.courseId);
+      res.json(subjects);
+    } catch (error) {
+      console.error("Error fetching PDF subjects:", error);
+      res.status(500).json({ message: "Failed to fetch PDF subjects" });
+    }
+  });
+
   // Batch routes
   app.get("/api/batches/:batchId", isAuthenticated, async (req: any, res) => {
     try {

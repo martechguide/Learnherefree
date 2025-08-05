@@ -409,7 +409,27 @@ export const pptFilesRelations = relations(pptFiles, ({ one }) => ({
   }),
 }));
 
-// Insert schemas for PDF system
+// Type exports for PDF system
+export type PdfBatch = typeof pdfBatches.$inferSelect;
+export type PdfCourse = typeof pdfCourses.$inferSelect;
+export type PdfSubject = typeof pdfSubjects.$inferSelect;
+export type PdfFile = typeof pdfFiles.$inferSelect;
+export type InsertPdfBatch = z.infer<typeof insertPdfBatchSchema>;
+export type InsertPdfCourse = z.infer<typeof insertPdfCourseSchema>;
+export type InsertPdfSubject = z.infer<typeof insertPdfSubjectSchema>;
+export type InsertPdfFile = z.infer<typeof insertPdfFileSchema>;
+
+// Type exports for PPT system
+export type PptBatch = typeof pptBatches.$inferSelect;
+export type PptCourse = typeof pptCourses.$inferSelect;
+export type PptSubject = typeof pptSubjects.$inferSelect;
+export type PptFile = typeof pptFiles.$inferSelect;
+export type InsertPptBatch = z.infer<typeof insertPptBatchSchema>;
+export type InsertPptCourse = z.infer<typeof insertPptCourseSchema>;
+export type InsertPptSubject = z.infer<typeof insertPptSubjectSchema>;
+export type InsertPptFile = z.infer<typeof insertPptFileSchema>;
+
+// PDF Insert Schemas (moved after table definitions)
 export const insertPdfBatchSchema = createInsertSchema(pdfBatches).omit({
   id: true,
   createdAt: true,
@@ -434,7 +454,7 @@ export const insertPdfFileSchema = createInsertSchema(pdfFiles).omit({
   updatedAt: true,
 });
 
-// Insert schemas for PPT system
+// PPT Insert Schemas (moved after table definitions)
 export const insertPptBatchSchema = createInsertSchema(pptBatches).omit({
   id: true,
   createdAt: true,
@@ -458,33 +478,6 @@ export const insertPptFileSchema = createInsertSchema(pptFiles).omit({
   createdAt: true,
   updatedAt: true,
 });
-
-// Types
-export type PdfBatch = typeof pdfBatches.$inferSelect;
-export type InsertPdfBatch = z.infer<typeof insertPdfBatchSchema>;
-
-export type PdfCourse = typeof pdfCourses.$inferSelect;
-export type InsertPdfCourse = z.infer<typeof insertPdfCourseSchema>;
-
-export type PdfSubject = typeof pdfSubjects.$inferSelect;
-export type InsertPdfSubject = z.infer<typeof insertPdfSubjectSchema>;
-
-export type PdfFile = typeof pdfFiles.$inferSelect;
-export type InsertPdfFile = z.infer<typeof insertPdfFileSchema>;
-
-export type PptBatch = typeof pptBatches.$inferSelect;
-export type InsertPptBatch = z.infer<typeof insertPptBatchSchema>;
-
-export type PptCourse = typeof pptCourses.$inferSelect;
-export type InsertPptCourse = z.infer<typeof insertPptCourseSchema>;
-
-export type PptSubject = typeof pptSubjects.$inferSelect;
-export type InsertPptSubject = z.infer<typeof insertPptSubjectSchema>;
-
-export type PptFile = typeof pptFiles.$inferSelect;
-export type InsertPptFile = z.infer<typeof insertPptFileSchema>;
-
-
 
 // Types
 export type UpsertUser = typeof users.$inferInsert;

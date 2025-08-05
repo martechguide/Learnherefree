@@ -18,6 +18,7 @@ import FilePreview from "@/pages/admin/file-preview";
 import FileManagement from "@/pages/admin/file-management";
 import PDFManagementNew from "@/pages/admin/pdf-management-new";
 import PdfViewerPage from "@/pages/pdf-viewer";
+import PDFManagerPage from "@/pages/pdf-manager";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -42,6 +43,7 @@ function Router() {
           <Route path="/admin/pdf-management-new" component={PDFManagementNew} />
           <Route path="/pdf-content" component={PDFContent} />
           <Route path="/pdf-viewer/:id" component={PdfViewerPage} />
+          <Route path="/pdf-manager" component={PDFManagerPage} />
           <Route path="/ppt-content" component={PPTContent} />
         </>
       )}
