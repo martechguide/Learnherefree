@@ -60,12 +60,14 @@ const CompletePdfManager: React.FC = () => {
   // Upload mutation
   const uploadMutation = useMutation({
     mutationFn: async () => {
-      if (!selectedFile || !title) throw new Error('File and title required');
+      if (!selectedFile) throw new Error('Please select a file');
+      const finalTitle = title.trim() || selectedFile.name.replace(/\.[^/.]+$/, '');
+      if (!finalTitle) throw new Error('Title is required');
       
       const formData = new FormData();
       formData.append('file', selectedFile);
-      formData.append('title', title);
-      formData.append('description', description);
+      formData.append('title', finalTitle);
+      formData.append('description', description || '');
 
       const response = await fetch('/api/pdf/upload-file', {
         method: 'POST',
@@ -178,7 +180,8 @@ const CompletePdfManager: React.FC = () => {
     }
 
     setSelectedFile(file);
-    setTitle(file.name.replace('.pdf', ''));
+    const fileName = file.name.replace(/\.[^/.]+$/, ''); // Remove any extension
+    setTitle(fileName);
     
     // Generate preview URL
     const fileURL = URL.createObjectURL(file);
@@ -352,7 +355,7 @@ const CompletePdfManager: React.FC = () => {
 
                 <Button 
                   onClick={() => uploadMutation.mutate()}
-                  disabled={uploadMutation.isPending || !selectedFile || !title}
+                  disabled={uploadMutation.isPending || !selectedFile}
                   className="w-full"
                 >
                   {uploadMutation.isPending ? (

@@ -139,14 +139,14 @@ export default function Home() {
 
         {/* Content Type Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <Link href="/pdf-content">
-            <Card className="cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-amber-50 to-orange-100 border-amber-200">
+          <Link href="/pdf-manager">
+            <Card className="cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-red-50 to-orange-100 border-red-200">
               <CardContent className="p-6 text-center">
-                <div className="inline-flex items-center justify-center w-16 h-16 bg-amber-100 rounded-full mb-4">
-                  <FileText className="h-8 w-8 text-amber-600" />
+                <div className="inline-flex items-center justify-center w-16 h-16 bg-red-100 rounded-full mb-4">
+                  <FileText className="h-8 w-8 text-red-600" />
                 </div>
-                <h3 className="text-xl font-semibold text-gray-800 mb-2">PDF Content</h3>
-                <p className="text-gray-600 text-sm">Access educational PDFs with beautiful book-like reading experience</p>
+                <h3 className="text-xl font-semibold text-gray-800 mb-2">PDF Manager Pro</h3>
+                <p className="text-gray-600 text-sm">Upload, embed, and manage PDFs with WordPress-style interface</p>
               </CardContent>
             </Card>
           </Link>
