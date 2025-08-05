@@ -571,6 +571,11 @@ export class DatabaseStorage implements IStorage {
     await db.delete(pdfSubjects).where(eq(pdfSubjects.id, id));
   }
 
+  async getPdfFile(id: string): Promise<typeof pdfFiles.$inferSelect | null> {
+    const result = await db.select().from(pdfFiles).where(eq(pdfFiles.id, id)).limit(1);
+    return result[0] || null;
+  }
+
   async deletePdfFile(id: string): Promise<void> {
     await db.delete(pdfFiles).where(eq(pdfFiles.id, id));
   }

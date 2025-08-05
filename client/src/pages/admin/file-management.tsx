@@ -288,7 +288,8 @@ export default function FileManagement() {
                               fileSize={file.fileSize}
                               type={file.type}
                               onView={() => {
-                                setSelectedFile(file);
+                                // Use dedicated PDF viewer instead of modal
+                                window.open(`/pdf-viewer/${file.id}`, '_blank');
                               }}
                               onDelete={() => handleDeleteFile(file)}
                             />
@@ -378,11 +379,11 @@ export default function FileManagement() {
               {/* Action Buttons */}
               <div className="flex flex-wrap gap-3 pt-4 border-t">
                 <Button
-                  onClick={() => window.open(selectedFile.embedUrl || selectedFile.fileUrl, '_blank')}
+                  onClick={() => window.open(`/pdf-viewer/${selectedFile.id}`, '_blank')}
                   className="flex-1 sm:flex-none"
                 >
                   <Eye className="h-4 w-4 mr-2" />
-                  View File
+                  View in PDF Viewer
                 </Button>
                 <Button
                   variant="outline"

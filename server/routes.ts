@@ -1476,6 +1476,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get individual PDF file
+  app.get("/api/pdf/files/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const { id } = req.params;
+      const file = await storage.getPdfFile(id);
+      
+      if (!file) {
+        return res.status(404).json({ message: "PDF file not found" });
+      }
+      
+      res.json(file);
+    } catch (error) {
+      console.error("Error fetching PDF file:", error);
+      res.status(500).json({ message: "Failed to fetch PDF file" });
+    }
+  });
+
   app.delete("/api/pdf/files/:id", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
