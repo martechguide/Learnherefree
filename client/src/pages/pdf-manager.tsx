@@ -19,7 +19,7 @@ import {
   Folder
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import PDFUploadManager from '@/components/pdf-upload-manager';
+import SimplePdfUploader from '@/components/SimplePdfUploader';
 import DedicatedPdfViewer from '@/components/dedicated-pdf-viewer';
 
 interface PDFFile {
@@ -105,10 +105,15 @@ export default function PDFManagerPage() {
 
   if (activeView === 'upload') {
     return (
-      <PDFUploadManager
-        onClose={() => setActiveView('manager')}
-        onFileUploaded={handleFileUploaded}
-      />
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-6">
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-2xl font-bold">Upload PDF</h1>
+          <Button variant="outline" onClick={() => setActiveView('manager')}>
+            Back to Manager
+          </Button>
+        </div>
+        <SimplePdfUploader onFileUploaded={handleFileUploaded} />
+      </div>
     );
   }
 

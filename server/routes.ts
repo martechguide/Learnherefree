@@ -1791,6 +1791,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Simple PDF upload endpoint
+  app.post("/api/pdf/upload", isAuthenticated, async (req: any, res) => {
+    try {
+      const { title, description, batchId, courseId, subjectId } = req.body;
+      
+      if (!title) {
+        return res.status(400).json({ message: "Title is required" });
+      }
+
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const pdfData = {
+        title,
+        description: description || '',
+        fileUrl: '', // For now, we'll store as empty - file upload can be added later
+        embedUrl: null,
+        platform: 'upload',
+        batchId: batchId || null,
+        courseId: courseId || null,
+        subjectId: subjectId || null,
+      };
+
+      const pdf = await storage.createPdfFile(pdfData);
+      res.json(pdf);
+    } catch (error) {
+      console.error("Error uploading PDF:", error);
+      res.status(500).json({ message: "Failed to upload PDF" });
+    }
+  });
+
+  // Simple PDF embed endpoint
+  app.post("/api/pdf/embed", isAuthenticated, async (req: any, res) => {
+    try {
+      const { title, description, fileUrl, platform, batchId, courseId, subjectId } = req.body;
+      
+      if (!title || !fileUrl) {
+        return res.status(400).json({ message: "Title and URL are required" });
+      }
+
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const pdfData = {
+        title,
+        description: description || '',
+        fileUrl,
+        embedUrl: fileUrl,
+        platform: platform || 'direct_url',
+        batchId: batchId || null,
+        courseId: courseId || null,
+        subjectId: subjectId || null,
+      };
+
+      const pdf = await storage.createPdfFile(pdfData);
+      res.json(pdf);
+    } catch (error) {
+      console.error("Error embedding PDF:", error);
+      res.status(500).json({ message: "Failed to embed PDF" });
+    }
+  });
+
   // Proxy route for external PDF content to bypass CORS/iframe blocking
   app.get("/api/pdf/proxy", isAuthenticated, async (req, res) => {
     try {
