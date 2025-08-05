@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import FilePreview from "./file-preview";
 
 interface EnhancedFileFormProps {
   subjectId: string;
@@ -285,6 +286,21 @@ export function EnhancedFileForm({ subjectId, batchId, courseId, onClose, fileTy
             onChange={(e) => setEmbedUrl(e.target.value)}
             placeholder={getEmbedPlaceholder()}
             required={platform !== 'upload'}
+          />
+        </div>
+      )}
+      
+      {/* Preview Section */}
+      {((fileUrl && platform !== 'html_embed' && platform !== 'upload') || 
+        (embedUrl && platform !== 'html_embed' && platform !== 'upload') ||
+        (fileUpload && platform === 'upload')) && (
+        <div>
+          <Label>Preview</Label>
+          <FilePreview
+            url={platform === 'upload' ? (fileUpload ? URL.createObjectURL(fileUpload) : '') : (embedUrl || fileUrl)}
+            title={title || 'File Preview'}
+            platform={platform}
+            showControls={true}
           />
         </div>
       )}

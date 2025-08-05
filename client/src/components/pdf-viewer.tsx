@@ -188,61 +188,55 @@ export default function PDFViewer({ pdfUrl, title, pageCount = 0, onPageChange }
   }, []);
 
   return (
-    <div 
-      ref={viewerRef}
-      className={`relative w-full h-screen bg-gradient-to-br from-amber-50 to-amber-100 dark:from-gray-900 dark:to-gray-800 ${isFullscreen ? 'fixed inset-0 z-50' : ''}`}
-    >
+    <div className="flex h-screen bg-gray-100 dark:bg-gray-900">
       <style dangerouslySetInnerHTML={{ __html: bookStyles }} />
       
-      {/* Header Controls */}
-      <div className="absolute top-4 left-4 right-4 z-10 flex items-center justify-between bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm rounded-lg p-3 shadow-lg">
-        <div className="flex items-center space-x-3">
-          <BookOpen className="h-5 w-5 text-amber-600" />
-          <h3 className="font-semibold text-gray-800 dark:text-white">{title}</h3>
-        </div>
-        
-        <div className="flex items-center space-x-2">
-          {/* View Mode Toggle */}
-          <Button
-            variant={viewMode === 'book' ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setViewMode(viewMode === 'book' ? 'normal' : 'book')}
-          >
-            {viewMode === 'book' ? <BookOpen className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          </Button>
-          
-          {/* Rotation Controls */}
-          <Button variant="outline" size="sm" onClick={() => rotate('left')}>
-            <RotateCcw className="h-4 w-4" />
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => rotate('right')}>
-            <RotateCw className="h-4 w-4" />
-          </Button>
-          
-          {/* Fullscreen Toggle */}
-          <Button variant="outline" size="sm" onClick={toggleFullscreen}>
-            {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
-          </Button>
-          
-          {/* Download Button */}
-          <Button variant="outline" size="sm" asChild>
-            <a href={pdfUrl} download target="_blank" rel="noopener noreferrer">
-              <Download className="h-4 w-4" />
-            </a>
-          </Button>
-        </div>
-      </div>
-
-      {/* Main PDF Viewer Area */}
-      <div className="pt-20 pb-20 px-4 h-full">
-        <div className={`pdf-book-container h-full ${viewMode === 'book' ? 'book-view' : ''}`}>
-          <div className={`pdf-page h-full relative ${isFlipping ? 'flipping' : ''}`}>
-            {viewMode === 'book' && <div className="book-spine"></div>}
+      {/* PDF Viewer Area - A4 Vertical Format */}
+      <div className="flex-1 flex items-center justify-center p-4">
+        <div 
+          ref={viewerRef}
+          className={`bg-white dark:bg-gray-800 shadow-2xl border border-gray-200 dark:border-gray-700 ${isFullscreen ? 'fixed inset-4 z-50' : 'w-full max-w-4xl'}`}
+          style={{ 
+            aspectRatio: '210/297', // A4 ratio
+            height: isFullscreen ? 'calc(100vh - 2rem)' : '85vh'
+          }}
+        >
+          {/* Header Controls */}
+          <div className="flex items-center justify-between bg-gray-50 dark:bg-gray-700 p-3 border-b border-gray-200 dark:border-gray-600">
+            <div className="flex items-center space-x-3">
+              <BookOpen className="h-5 w-5 text-blue-600" />
+              <h3 className="font-semibold text-gray-800 dark:text-white truncate">{title}</h3>
+            </div>
             
+            <div className="flex items-center space-x-2">
+              {/* Rotation Controls */}
+              <Button variant="ghost" size="sm" onClick={() => rotate('left')}>
+                <RotateCcw className="h-4 w-4" />
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => rotate('right')}>
+                <RotateCw className="h-4 w-4" />
+              </Button>
+              
+              {/* Fullscreen Toggle */}
+              <Button variant="ghost" size="sm" onClick={toggleFullscreen}>
+                {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
+              </Button>
+              
+              {/* Download Button */}
+              <Button variant="ghost" size="sm" asChild>
+                <a href={pdfUrl} download target="_blank" rel="noopener noreferrer">
+                  <Download className="h-4 w-4" />
+                </a>
+              </Button>
+            </div>
+          </div>
+
+          {/* PDF Content Area */}
+          <div className="relative w-full h-full bg-white dark:bg-gray-800">
             <iframe
               ref={iframeRef}
               src={getEmbedUrl()}
-              className="w-full h-full border-0 rounded-lg"
+              className="w-full h-full border-0"
               style={{
                 transform: `rotate(${rotation}deg) scale(${zoom / 100})`,
                 transformOrigin: 'center center',
@@ -251,95 +245,110 @@ export default function PDFViewer({ pdfUrl, title, pageCount = 0, onPageChange }
               title={title}
               allow="autoplay"
             />
-            
-            {viewMode === 'book' && <div className="page-curl"></div>}
           </div>
         </div>
       </div>
 
-      {/* Bottom Controls Panel */}
-      <div className="absolute bottom-4 left-4 right-4 z-10">
-        <Card className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm shadow-xl">
-          <CardContent className="p-4">
+      {/* Controls Panel - Separate from Viewer */}
+      <div className="w-80 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 p-4 overflow-y-auto">
+        <Card className="shadow-lg">
+          <CardContent className="p-6">
+            <h4 className="font-semibold text-lg mb-4 text-gray-800 dark:text-white">PDF Controls</h4>
+            
             {/* Page Navigation */}
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center space-x-2">
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={prevPage}
-                  disabled={currentPage <= 1}
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </Button>
-                
-                <span className="text-sm font-medium px-3">
-                  {currentPage} / {pageCount}
-                </span>
-                
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={nextPage}
-                  disabled={currentPage >= pageCount}
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
+            <div className="space-y-4">
+              <div>
+                <label className="text-sm font-medium text-gray-600 dark:text-gray-300 mb-2 block">
+                  Page Navigation
+                </label>
+                <div className="flex items-center justify-between mb-3">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={prevPage}
+                    disabled={currentPage <= 1}
+                    className="flex-1 mr-2"
+                  >
+                    <ChevronLeft className="h-4 w-4 mr-1" />
+                    Previous
+                  </Button>
+                  
+                  <span className="text-sm font-medium px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded text-center min-w-[80px]">
+                    {currentPage} / {pageCount}
+                  </span>
+                  
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={nextPage}
+                    disabled={currentPage >= pageCount}
+                    className="flex-1 ml-2"
+                  >
+                    Next
+                    <ChevronRight className="h-4 w-4 ml-1" />
+                  </Button>
+                </div>
+
+                {/* Jump to Page */}
+                <div className="flex items-center space-x-2">
+                  <Input
+                    type="number"
+                    placeholder="Page number"
+                    value={jumpToPage}
+                    onChange={(e) => setJumpToPage(e.target.value)}
+                    className="flex-1"
+                    min={1}
+                    max={pageCount}
+                  />
+                  <Button size="sm" onClick={handleJumpToPage}>
+                    Go
+                  </Button>
+                </div>
               </div>
 
-              {/* Jump to Page */}
-              <div className="flex items-center space-x-2">
-                <Input
-                  type="number"
-                  placeholder="Page"
-                  value={jumpToPage}
-                  onChange={(e) => setJumpToPage(e.target.value)}
-                  className="w-20 h-8"
-                  min={1}
+              {/* Page Progress */}
+              <div>
+                <label className="text-sm font-medium text-gray-600 dark:text-gray-300 mb-2 block">
+                  Progress
+                </label>
+                <Slider
+                  value={[currentPage]}
                   max={pageCount}
+                  min={1}
+                  step={1}
+                  onValueChange={(value) => goToPage(value[0])}
+                  className="w-full mb-2"
                 />
-                <Button size="sm" onClick={handleJumpToPage}>
-                  Go
-                </Button>
-              </div>
-            </div>
-
-            {/* Page Progress Slider */}
-            <div className="mb-4">
-              <Slider
-                value={[currentPage]}
-                max={pageCount}
-                min={1}
-                step={1}
-                onValueChange={(value) => goToPage(value[0])}
-                className="w-full"
-              />
-            </div>
-
-            {/* Zoom Controls */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={() => setZoom(Math.max(25, zoom - 25))}
-                >
-                  <ZoomOut className="h-4 w-4" />
-                </Button>
-                <span className="text-sm font-medium min-w-[60px] text-center">
-                  {zoom}%
-                </span>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={() => setZoom(Math.min(200, zoom + 25))}
-                >
-                  <ZoomIn className="h-4 w-4" />
-                </Button>
+                <div className="text-xs text-gray-500 dark:text-gray-400 text-center">
+                  {Math.round((currentPage / pageCount) * 100)}% Complete
+                </div>
               </div>
 
-              {/* Zoom Slider */}
-              <div className="flex-1 mx-4">
+              {/* Zoom Controls */}
+              <div>
+                <label className="text-sm font-medium text-gray-600 dark:text-gray-300 mb-2 block">
+                  Zoom Level
+                </label>
+                <div className="flex items-center justify-between mb-3">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => setZoom(Math.max(25, zoom - 25))}
+                  >
+                    <ZoomOut className="h-4 w-4" />
+                  </Button>
+                  <span className="text-sm font-medium px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded text-center min-w-[70px]">
+                    {zoom}%
+                  </span>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => setZoom(Math.min(200, zoom + 25))}
+                  >
+                    <ZoomIn className="h-4 w-4" />
+                  </Button>
+                </div>
+
                 <Slider
                   value={[zoom]}
                   max={200}
@@ -350,9 +359,16 @@ export default function PDFViewer({ pdfUrl, title, pageCount = 0, onPageChange }
                 />
               </div>
 
-              {/* Page Info */}
-              <div className="text-sm text-gray-500 dark:text-gray-400">
-                {Math.round((currentPage / pageCount) * 100)}% Complete
+              {/* File Information */}
+              <div className="border-t border-gray-200 dark:border-gray-600 pt-4">
+                <label className="text-sm font-medium text-gray-600 dark:text-gray-300 mb-2 block">
+                  File Information
+                </label>
+                <div className="space-y-1 text-sm text-gray-500 dark:text-gray-400">
+                  <div>Title: {title}</div>
+                  <div>Pages: {pageCount}</div>
+                  <div>Current: Page {currentPage}</div>
+                </div>
               </div>
             </div>
           </CardContent>
