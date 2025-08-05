@@ -26,6 +26,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware - TEMPORARILY DISABLED FOR TESTING
   // await setupAuth(app);
 
+  // Mock authentication middleware for development
+  const mockAuthMiddleware = (req: any, res: any, next: any) => {
+    req.user = {
+      claims: {
+        sub: 'test-user-123'
+      }
+    };
+    req.isAuthenticated = () => true;
+    next();
+  };
+
   // Auth routes - Mock user for testing
   app.get('/api/auth/user', async (req: any, res) => {
     try {
@@ -45,7 +56,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PDF upload route
-  app.post("/api/pdf/upload", isAuthenticated, async (req: any, res) => {
+  app.post("/api/pdf/upload", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -78,7 +89,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PDF embed route
-  app.post("/api/pdf/embed", isAuthenticated, async (req: any, res) => {
+  app.post("/api/pdf/embed", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -114,7 +125,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get all PDF files for manager
-  app.get("/api/admin/pdf/all-files", isAuthenticated, async (req: any, res) => {
+  app.get("/api/admin/pdf/all-files", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -128,7 +139,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get PDF batches for organization
-  app.get("/api/pdf/batches", isAuthenticated, async (req: any, res) => {
+  app.get("/api/pdf/batches", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -142,7 +153,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get PDF courses by batch
-  app.get("/api/pdf/batches/:batchId/courses", isAuthenticated, async (req: any, res) => {
+  app.get("/api/pdf/batches/:batchId/courses", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -156,7 +167,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get PDF subjects by course  
-  app.get("/api/pdf/batches/:batchId/courses/:courseId/subjects", isAuthenticated, async (req: any, res) => {
+  app.get("/api/pdf/batches/:batchId/courses/:courseId/subjects", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -170,7 +181,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Batch routes
-  app.get("/api/batches/:batchId", isAuthenticated, async (req: any, res) => {
+  app.get("/api/batches/:batchId", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -194,7 +205,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/batches", isAuthenticated, async (req: any, res) => {
+  app.get("/api/batches", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -212,7 +223,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/batches", isAuthenticated, async (req: any, res) => {
+  app.post("/api/batches", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -234,7 +245,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/batches/:batchId", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/batches/:batchId", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -257,7 +268,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/batches/:batchId", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/batches/:batchId", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -277,7 +288,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Course routes  
-  app.get("/api/batches/:batchId/courses", isAuthenticated, async (req: any, res) => {
+  app.get("/api/batches/:batchId/courses", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -291,7 +302,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/batches/:batchId/courses", isAuthenticated, async (req: any, res) => {
+  app.post("/api/batches/:batchId/courses", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -312,7 +323,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/courses/:courseId", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/courses/:courseId", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -330,7 +341,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/courses/:courseId", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/courses/:courseId", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -344,7 +355,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/courses/:courseId/subjects", isAuthenticated, async (req: any, res) => {
+  app.get("/api/courses/:courseId/subjects", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -358,7 +369,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/courses/:courseId/subjects", isAuthenticated, async (req: any, res) => {
+  app.post("/api/courses/:courseId/subjects", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -387,7 +398,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Subject routes
-  app.get("/api/subjects/:subjectId", isAuthenticated, async (req: any, res) => {
+  app.get("/api/subjects/:subjectId", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -411,7 +422,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/batches/:batchId/subjects", isAuthenticated, async (req: any, res) => {
+  app.get("/api/batches/:batchId/subjects", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -430,7 +441,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/batches/:batchId/subjects", isAuthenticated, async (req: any, res) => {
+  app.post("/api/batches/:batchId/subjects", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -457,7 +468,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Subject update and delete routes
-  app.patch("/api/subjects/:subjectId", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/subjects/:subjectId", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -480,7 +491,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/subjects/:subjectId", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/subjects/:subjectId", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -500,7 +511,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Video routes
-  app.get("/api/videos/:videoId", isAuthenticated, async (req: any, res) => {
+  app.get("/api/videos/:videoId", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -524,7 +535,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/subjects/:subjectId/videos", isAuthenticated, async (req: any, res) => {
+  app.get("/api/subjects/:subjectId/videos", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -543,7 +554,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/subjects/:subjectId/videos", isAuthenticated, async (req: any, res) => {
+  app.post("/api/subjects/:subjectId/videos", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -570,7 +581,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Video update and delete routes
-  app.patch("/api/videos/:videoId", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/videos/:videoId", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -593,7 +604,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/videos/:videoId", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/videos/:videoId", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -613,7 +624,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Multi-platform video routes
-  app.get("/api/multi-platform-videos", isAuthenticated, async (req: any, res) => {
+  app.get("/api/multi-platform-videos", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -631,7 +642,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/multi-platform-videos", isAuthenticated, async (req: any, res) => {
+  app.post("/api/multi-platform-videos", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -653,7 +664,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/subjects/:subjectId/multi-platform-videos", isAuthenticated, async (req: any, res) => {
+  app.get("/api/subjects/:subjectId/multi-platform-videos", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -672,7 +683,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/multi-platform-videos/:videoId", isAuthenticated, async (req: any, res) => {
+  app.get("/api/multi-platform-videos/:videoId", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -697,7 +708,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin routes for email whitelist management
-  app.get("/api/admin/whitelist", isAuthenticated, async (req: any, res) => {
+  app.get("/api/admin/whitelist", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -715,7 +726,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/admin/whitelist", isAuthenticated, async (req: any, res) => {
+  app.post("/api/admin/whitelist", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -753,7 +764,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get all PPT files with folder information for admin
-  app.get("/api/admin/ppt/all-files", isAuthenticated, async (req: any, res) => {
+  app.get("/api/admin/ppt/all-files", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -767,7 +778,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Delete PDF file
-  app.delete("/api/pdf/files/:fileId", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/pdf/files/:fileId", mockAuthMiddleware, async (req: any, res) => {
     try {
       const { fileId } = req.params;
       await storage.deletePdfFile(fileId);
@@ -779,7 +790,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PDF Batches
-  app.get("/api/pdf/batches", isAuthenticated, async (req: any, res) => {
+  app.get("/api/pdf/batches", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -792,7 +803,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/pdf/batches/:batchId/courses", isAuthenticated, async (req: any, res) => {
+  app.get("/api/pdf/batches/:batchId/courses", mockAuthMiddleware, async (req: any, res) => {
     try {
       const { batchId } = req.params;
       const courses = await storage.getPdfCoursesByBatch(batchId);
@@ -803,7 +814,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/pdf/courses/:courseId/subjects", isAuthenticated, async (req: any, res) => {
+  app.get("/api/pdf/courses/:courseId/subjects", mockAuthMiddleware, async (req: any, res) => {
     try {
       const { courseId } = req.params;
       const subjects = await storage.getPdfSubjectsByCourse(courseId);
@@ -814,7 +825,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/pdf/subjects/:subjectId/files", isAuthenticated, async (req: any, res) => {
+  app.get("/api/pdf/subjects/:subjectId/files", mockAuthMiddleware, async (req: any, res) => {
     try {
       const { subjectId } = req.params;
       const files = await storage.getPdfFilesBySubject(subjectId);
@@ -825,7 +836,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/pdf/batches/:batchId/files", isAuthenticated, async (req: any, res) => {
+  app.get("/api/pdf/batches/:batchId/files", mockAuthMiddleware, async (req: any, res) => {
     try {
       const { batchId } = req.params;
       const files = await storage.getPdfFilesByBatch(batchId);
@@ -836,7 +847,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/pdf/courses/:courseId/files", isAuthenticated, async (req: any, res) => {
+  app.get("/api/pdf/courses/:courseId/files", mockAuthMiddleware, async (req: any, res) => {
     try {
       const { courseId } = req.params;
       const files = await storage.getPdfFilesByCourse(courseId);
@@ -848,7 +859,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PDF CREATE routes
-  app.post("/api/pdf/batches", isAuthenticated, async (req: any, res) => {
+  app.post("/api/pdf/batches", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -865,7 +876,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/pdf/courses", isAuthenticated, async (req: any, res) => {
+  app.post("/api/pdf/courses", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -882,7 +893,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/pdf/subjects", isAuthenticated, async (req: any, res) => {
+  app.post("/api/pdf/subjects", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -900,7 +911,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PDF File Upload with Automatic Metadata Extraction
-  app.post("/api/pdf/upload", isAuthenticated, async (req: any, res) => {
+  app.post("/api/pdf/upload", mockAuthMiddleware, async (req: any, res) => {
     const multer = require('multer');
     const upload = multer({ storage: multer.memoryStorage() });
     
@@ -962,7 +973,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  app.post("/api/pdf/files", isAuthenticated, async (req: any, res) => {
+  app.post("/api/pdf/files", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1103,7 +1114,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PPT File Upload with Automatic Metadata Extraction
-  app.post("/api/ppt/upload", isAuthenticated, async (req: any, res) => {
+  app.post("/api/ppt/upload", mockAuthMiddleware, async (req: any, res) => {
     const multer = require('multer');
     const upload = multer({ storage: multer.memoryStorage() });
     
@@ -1167,7 +1178,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // PPT Management Routes
   // Get all PPT files with folder information for admin
-  app.get("/api/admin/ppt/all-files", isAuthenticated, async (req: any, res) => {
+  app.get("/api/admin/ppt/all-files", mockAuthMiddleware, async (req: any, res) => {
     try {
       const files = await storage.getAllPptFilesWithFolders();
       res.json(files);
@@ -1178,7 +1189,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get PPT files by batch ID (category level)
-  app.get("/api/ppt/batches/:batchId/files", isAuthenticated, async (req: any, res) => {
+  app.get("/api/ppt/batches/:batchId/files", mockAuthMiddleware, async (req: any, res) => {
     try {
       const { batchId } = req.params;
       const files = await storage.getPptFilesByBatchId(batchId);
@@ -1190,7 +1201,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get PPT files by course ID (sub-category level)
-  app.get("/api/ppt/courses/:courseId/files", isAuthenticated, async (req: any, res) => {
+  app.get("/api/ppt/courses/:courseId/files", mockAuthMiddleware, async (req: any, res) => {
     try {
       const { courseId } = req.params;
       const files = await storage.getPptFilesByCourseId(courseId);
@@ -1202,7 +1213,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get PPT files by subject ID (sub-sub-category level)
-  app.get("/api/ppt/subjects/:subjectId/files", isAuthenticated, async (req: any, res) => {
+  app.get("/api/ppt/subjects/:subjectId/files", mockAuthMiddleware, async (req: any, res) => {
     try {
       const { subjectId } = req.params;
       const files = await storage.getPptFilesBySubjectId(subjectId);
@@ -1214,7 +1225,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create PPT file with flexible hierarchy support
-  app.post("/api/ppt/files", isAuthenticated, async (req: any, res) => {
+  app.post("/api/ppt/files", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1298,7 +1309,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Delete PPT file
-  app.delete("/api/ppt/files/:fileId", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/ppt/files/:fileId", mockAuthMiddleware, async (req: any, res) => {
     try {
       const { fileId } = req.params;
       await storage.deletePptFile(fileId);
@@ -1310,7 +1321,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PPT Batches
-  app.get("/api/ppt/batches", isAuthenticated, async (req: any, res) => {
+  app.get("/api/ppt/batches", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1323,7 +1334,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/ppt/batches/:batchId/courses", isAuthenticated, async (req: any, res) => {
+  app.get("/api/ppt/batches/:batchId/courses", mockAuthMiddleware, async (req: any, res) => {
     try {
       const { batchId } = req.params;
       const courses = await storage.getPptCoursesByBatch(batchId);
@@ -1334,7 +1345,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/ppt/courses/:courseId/subjects", isAuthenticated, async (req: any, res) => {
+  app.get("/api/ppt/courses/:courseId/subjects", mockAuthMiddleware, async (req: any, res) => {
     try {
       const { courseId } = req.params;
       const subjects = await storage.getPptSubjectsByCourse(courseId);
@@ -1345,7 +1356,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/ppt/subjects/:subjectId/files", isAuthenticated, async (req: any, res) => {
+  app.get("/api/ppt/subjects/:subjectId/files", mockAuthMiddleware, async (req: any, res) => {
     try {
       const { subjectId } = req.params;
       const files = await storage.getPptFilesBySubject(subjectId);
@@ -1357,7 +1368,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PPT CREATE routes
-  app.post("/api/ppt/batches", isAuthenticated, async (req: any, res) => {
+  app.post("/api/ppt/batches", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1374,7 +1385,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/ppt/courses", isAuthenticated, async (req: any, res) => {
+  app.post("/api/ppt/courses", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1391,7 +1402,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/ppt/subjects", isAuthenticated, async (req: any, res) => {
+  app.post("/api/ppt/subjects", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1408,7 +1419,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/ppt/files", isAuthenticated, async (req: any, res) => {
+  app.post("/api/ppt/files", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1481,7 +1492,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PDF PATCH/DELETE routes
-  app.patch("/api/pdf/batches/:id", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/pdf/batches/:id", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1499,7 +1510,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/pdf/batches/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/pdf/batches/:id", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1513,7 +1524,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/pdf/courses/:id", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/pdf/courses/:id", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1531,7 +1542,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/pdf/courses/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/pdf/courses/:id", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1545,7 +1556,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/pdf/subjects/:id", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/pdf/subjects/:id", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1563,7 +1574,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/pdf/subjects/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/pdf/subjects/:id", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1577,7 +1588,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/pdf/files/:id", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/pdf/files/:id", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1596,7 +1607,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get individual PDF file
-  app.get("/api/pdf/files/:id", isAuthenticated, async (req: any, res) => {
+  app.get("/api/pdf/files/:id", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1615,7 +1626,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/pdf/files/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/pdf/files/:id", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1630,7 +1641,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PPT PATCH/DELETE routes
-  app.patch("/api/ppt/batches/:id", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/ppt/batches/:id", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1648,7 +1659,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/ppt/batches/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/ppt/batches/:id", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1662,7 +1673,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/ppt/courses/:id", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/ppt/courses/:id", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1680,7 +1691,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/ppt/courses/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/ppt/courses/:id", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1694,7 +1705,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/ppt/subjects/:id", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/ppt/subjects/:id", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1712,7 +1723,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/ppt/subjects/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/ppt/subjects/:id", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1726,7 +1737,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/ppt/files/:id", isAuthenticated, async (req: any, res) => {
+  app.patch("/api/ppt/files/:id", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1744,7 +1755,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/ppt/files/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/ppt/files/:id", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1759,7 +1770,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // File Preview API endpoints - Get all files with folder structure
-  app.get("/api/admin/pdf/all-files", isAuthenticated, async (req: any, res) => {
+  app.get("/api/admin/pdf/all-files", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1772,7 +1783,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/admin/ppt/all-files", isAuthenticated, async (req: any, res) => {
+  app.get("/api/admin/ppt/all-files", mockAuthMiddleware, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -1819,7 +1830,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Simple PDF upload endpoint
-  app.post("/api/pdf/upload", isAuthenticated, async (req: any, res) => {
+  app.post("/api/pdf/upload", mockAuthMiddleware, async (req: any, res) => {
     try {
       const { title, description, batchId, courseId, subjectId } = req.body;
       
@@ -1850,7 +1861,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Simple PDF embed endpoint
-  app.post("/api/pdf/embed", isAuthenticated, async (req: any, res) => {
+  app.post("/api/pdf/embed", mockAuthMiddleware, async (req: any, res) => {
     try {
       const { title, description, fileUrl, platform, batchId, courseId, subjectId } = req.body;
       
@@ -1881,7 +1892,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // PDF delete endpoint
-  app.delete("/api/pdf/delete/:id", isAuthenticated, async (req: any, res) => {
+  app.delete("/api/pdf/delete/:id", mockAuthMiddleware, async (req: any, res) => {
     try {
       const { id } = req.params;
       const userId = req.user.claims.sub;
@@ -1895,7 +1906,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Proxy route for external PDF content to bypass CORS/iframe blocking
-  app.get("/api/pdf/proxy", isAuthenticated, async (req, res) => {
+  app.get("/api/pdf/proxy", mockAuthMiddleware, async (req, res) => {
     try {
       const { url } = req.query;
       if (!url || typeof url !== 'string') {
