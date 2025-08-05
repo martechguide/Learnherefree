@@ -31,11 +31,35 @@ export function EnhancedFileForm({ subjectId, batchId, courseId, onClose, fileTy
 
   const createMutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest(`/api/${fileType}/files`, "POST", data);
+      // If we have a file upload, use FormData to send the file
+      if (data.fileUpload) {
+        const formData = new FormData();
+        formData.append('file', data.fileUpload);
+        formData.append('title', data.title);
+        formData.append('description', data.description || '');
+        formData.append('platform', data.platform);
+        formData.append('subjectId', data.subjectId);
+        if (data.batchId) formData.append('batchId', data.batchId);
+        if (data.courseId) formData.append('courseId', data.courseId);
+        
+        const response = await fetch(`/api/${fileType}/upload`, {
+          method: 'POST',
+          body: formData
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Upload failed: ${response.statusText}`);
+        }
+        
+        return response.json();
+      } else {
+        return await apiRequest(`/api/${fileType}/files`, "POST", data);
+      }
     },
     onSuccess: () => {
       // Invalidate ALL related caches to ensure fresh data
       queryClient.invalidateQueries({ queryKey: [`/api/${fileType}/batches`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/admin/${fileType}/all-files`] });
       
       if (subjectId && subjectId !== "batch-direct" && subjectId !== "course-direct") {
         queryClient.invalidateQueries({ queryKey: [`/api/${fileType}/subjects`, subjectId, "files"] });
@@ -47,7 +71,7 @@ export function EnhancedFileForm({ subjectId, batchId, courseId, onClose, fileTy
         queryClient.invalidateQueries({ queryKey: [`/api/${fileType}/courses`, courseId, "subjects"] });
       }
       
-      toast({ title: "Success", description: `${fileType.toUpperCase()} File added successfully` });
+      toast({ title: "Success", description: `${fileType.toUpperCase()} file uploaded successfully with automatic metadata detection!` });
       onClose();
     },
     onError: (error: Error) => {
@@ -147,10 +171,16 @@ export function EnhancedFileForm({ subjectId, batchId, courseId, onClose, fileTy
       platform,
     };
 
-    if (fileType === 'pdf') {
-      fileData.pageCount = parseInt(pageCount) || 1;
+    // For file uploads, include the file
+    if (platform === 'upload' && fileUpload) {
+      fileData.fileUpload = fileUpload;
     } else {
-      fileData.slideCount = parseInt(slideCount) || 1;
+      // For URL-based uploads, include page count if manually specified
+      if (fileType === 'pdf') {
+        fileData.pageCount = parseInt(pageCount) || undefined; // Let server auto-detect if not specified
+      } else {
+        fileData.slideCount = parseInt(slideCount) || undefined; // Let server auto-detect if not specified
+      }
     }
     
     // Add appropriate ID based on context

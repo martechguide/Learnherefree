@@ -17,43 +17,83 @@ interface FileMetadata {
 }
 
 /**
- * Extract metadata from PDF/PPT URLs or files
+ * Extract metadata from PDF/PPT files
  */
-export async function extractFileMetadata(url: string, platform: string, fileType: 'pdf' | 'ppt'): Promise<FileMetadata> {
+export async function extractFileMetadata(file: Buffer | string, platform: string, fileType: 'pdf' | 'ppt'): Promise<FileMetadata> {
   try {
-    console.log(`Extracting metadata for ${fileType} from ${platform}: ${url}`);
+    console.log(`Extracting metadata for ${fileType} from ${platform}`);
     
-    // Handle different platforms
-    switch (platform) {
-      case 'google_drive':
-        return await extractGoogleDriveMetadata(url, fileType);
-      case 'onedrive':
-        return await extractOneDriveMetadata(url, fileType);
-      case 'dropbox':
-        return await extractDropboxMetadata(url, fileType);
-      case 'scribd':
-        return await extractScribdMetadata(url, fileType);
-      case 'canva':
-        return await extractCanvaMetadata(url, fileType);
-      case 'google_slides':
-        return await extractGoogleSlidesMetadata(url);
-      case 'powerpoint_online':
-        return await extractPowerPointOnlineMetadata(url);
-      case 'upload':
-        // For uploaded files, we would need the actual file content
-        // This would be handled differently in a real implementation
-        return await extractUploadedFileMetadata(url, fileType);
-      default:
-        // Try generic URL extraction
-        return await extractGenericUrlMetadata(url, fileType);
+    // Initialize pdf-parse if needed
+    if (!pdfParse && fileType === 'pdf') {
+      pdfParse = (await import('pdf-parse')).default;
     }
-  } catch (error) {
-    console.error(`Error extracting metadata for ${url}:`, error);
-    // Return default metadata with estimated values
+    
+    // If we have a Buffer (uploaded file), extract metadata directly
+    if (Buffer.isBuffer(file) && fileType === 'pdf') {
+      return await extractPdfFromBuffer(file);
+    }
+    
+    // Handle URL-based platforms
+    if (typeof file === 'string') {
+      switch (platform) {
+        case 'google_drive':
+          return await extractGoogleDriveMetadata(file, fileType);
+        case 'onedrive':
+          return await extractOneDriveMetadata(file, fileType);
+        case 'dropbox':
+          return await extractDropboxMetadata(file, fileType);
+        case 'scribd':
+          return await extractScribdMetadata(file, fileType);
+        case 'canva':
+          return await extractCanvaMetadata(file, fileType);
+        case 'google_slides':
+          return await extractGoogleSlidesMetadata(file);
+        case 'powerpoint_online':
+          return await extractPowerPointOnlineMetadata(file);
+        default:
+          // Try generic URL extraction
+          return await extractGenericUrlMetadata(file, fileType);
+      }
+    }
+    
+    // Default fallback
     return {
       pageCount: fileType === 'pdf' ? 1 : undefined,
       slideCount: fileType === 'ppt' ? 1 : undefined,
       fileSize: 0
+    };
+  } catch (error) {
+    console.error(`Error extracting metadata:`, error);
+    return {
+      pageCount: fileType === 'pdf' ? 1 : undefined,
+      slideCount: fileType === 'ppt' ? 1 : undefined,
+      fileSize: 0
+    };
+  }
+}
+
+/**
+ * Extract metadata directly from PDF buffer
+ */
+async function extractPdfFromBuffer(buffer: Buffer): Promise<FileMetadata> {
+  try {
+    if (!pdfParse) {
+      pdfParse = (await import('pdf-parse')).default;
+    }
+    
+    const data = await pdfParse(buffer);
+    
+    return {
+      pageCount: data.numpages,
+      fileSize: buffer.length,
+      title: data.info?.Title || undefined,
+      extractedText: data.text?.substring(0, 500) // First 500 chars for preview
+    };
+  } catch (error) {
+    console.error('Error parsing PDF buffer:', error);
+    return {
+      pageCount: 1,
+      fileSize: buffer.length
     };
   }
 }

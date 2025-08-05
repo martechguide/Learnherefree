@@ -780,6 +780,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // PDF File Upload with Automatic Metadata Extraction
+  app.post("/api/pdf/upload", isAuthenticated, async (req: any, res) => {
+    const multer = require('multer');
+    const upload = multer({ storage: multer.memoryStorage() });
+    
+    upload.single('file')(req, res, async (err: any) => {
+      if (err) {
+        console.error("Upload error:", err);
+        return res.status(400).json({ message: "File upload failed" });
+      }
+      
+      try {
+        const userId = req.user.claims.sub;
+        const user = await storage.getUser(userId);
+        
+        if (!req.file) {
+          return res.status(400).json({ message: "No file uploaded" });
+        }
+        
+        console.log("Processing PDF upload:", req.file.originalname);
+        
+        // Extract metadata from uploaded file
+        const { extractFileMetadata } = await import('./fileMetadata');
+        const metadata = await extractFileMetadata(req.file.buffer, 'upload', 'pdf');
+        
+        console.log("Extracted metadata:", metadata);
+        
+        // Create file data with extracted metadata
+        const fileData = {
+          title: req.body.title,
+          description: req.body.description || null,
+          fileUrl: `uploads/${req.file.originalname}`, // In real app, this would be a proper file storage URL
+          embedUrl: `uploads/${req.file.originalname}`,
+          platform: 'upload',
+          pageCount: metadata.pageCount || 1,
+          fileSize: metadata.fileSize || req.file.size,
+          thumbnailUrl: metadata.thumbnailUrl,
+          subjectId: req.body.subjectId,
+          batchId: req.body.batchId || null,
+          courseId: req.body.courseId || null
+        };
+        
+        // Handle hierarchy levels same as regular files
+        if (fileData.subjectId === "category-direct") {
+          fileData.subjectId = null;
+          fileData.courseId = null;
+        } else if (fileData.subjectId === "sub-category-direct") {
+          fileData.subjectId = null;
+        }
+        
+        const parsedFileData = insertPdfFileSchema.parse(fileData);
+        const file = await storage.createPdfFile(parsedFileData);
+        
+        console.log("Created PDF file with auto-detected metadata:", file);
+        res.json(file);
+        
+      } catch (error) {
+        console.error("Error processing PDF upload:", error);
+        res.status(500).json({ message: "Failed to process PDF upload" });
+      }
+    });
+  });
+
   app.post("/api/pdf/files", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
@@ -788,6 +851,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Creating PDF file with data:", JSON.stringify(req.body, null, 2));
       
       let fileData = req.body;
+      
+      // If URL is provided and no page count, try to extract metadata
+      if (fileData.fileUrl && !fileData.pageCount) {
+        try {
+          const { extractFileMetadata } = await import('./fileMetadata');
+          const metadata = await extractFileMetadata(fileData.fileUrl, fileData.platform, 'pdf');
+          if (metadata.pageCount) {
+            fileData.pageCount = metadata.pageCount;
+            console.log("Auto-detected page count:", metadata.pageCount);
+          }
+        } catch (error) {
+          console.log("Could not auto-detect metadata, using defaults");
+        }
+      }
       
       // Handle flexible upload levels with proper hierarchy support
       if (fileData.subjectId === "category-direct") {
@@ -904,6 +981,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error stack:", (error as Error).stack);
       res.status(500).json({ message: "Failed to create PDF file", error: (error as Error).message });
     }
+  });
+
+  // PPT File Upload with Automatic Metadata Extraction
+  app.post("/api/ppt/upload", isAuthenticated, async (req: any, res) => {
+    const multer = require('multer');
+    const upload = multer({ storage: multer.memoryStorage() });
+    
+    upload.single('file')(req, res, async (err: any) => {
+      if (err) {
+        console.error("Upload error:", err);
+        return res.status(400).json({ message: "File upload failed" });
+      }
+      
+      try {
+        const userId = req.user.claims.sub;
+        const user = await storage.getUser(userId);
+        
+        if (!req.file) {
+          return res.status(400).json({ message: "No file uploaded" });
+        }
+        
+        console.log("Processing PPT upload:", req.file.originalname);
+        
+        // Extract metadata from uploaded file (PPTs will get basic metadata)
+        const { extractFileMetadata } = await import('./fileMetadata');
+        const metadata = await extractFileMetadata(req.file.buffer, 'upload', 'ppt');
+        
+        console.log("Extracted PPT metadata:", metadata);
+        
+        // Create file data with extracted metadata
+        const fileData = {
+          title: req.body.title,
+          description: req.body.description || null,
+          fileUrl: `uploads/${req.file.originalname}`,
+          embedUrl: `uploads/${req.file.originalname}`,
+          platform: 'upload',
+          slideCount: metadata.slideCount || 1,
+          fileSize: metadata.fileSize || req.file.size,
+          thumbnailUrl: metadata.thumbnailUrl,
+          subjectId: req.body.subjectId,
+          batchId: req.body.batchId || null,
+          courseId: req.body.courseId || null
+        };
+        
+        // Handle hierarchy levels same as regular files
+        if (fileData.subjectId === "category-direct") {
+          fileData.subjectId = null;
+          fileData.courseId = null;
+        } else if (fileData.subjectId === "sub-category-direct") {
+          fileData.subjectId = null;
+        }
+        
+        const parsedFileData = insertPptFileSchema.parse(fileData);
+        const file = await storage.createPptFile(parsedFileData);
+        
+        console.log("Created PPT file with auto-detected metadata:", file);
+        res.json(file);
+        
+      } catch (error) {
+        console.error("Error processing PPT upload:", error);
+        res.status(500).json({ message: "Failed to process PPT upload" });
+      }
+    });
   });
 
   // PPT Management Routes
