@@ -165,12 +165,15 @@ export default function PDFViewer({ pdfUrl, title, pageCount = 0, onPageChange }
     } else if (pdfUrl.includes('onedrive.live.com') || pdfUrl.includes('1drv.ms')) {
       // OneDrive PDF  
       return pdfUrl.replace('/view', '/embed');
+    } else if (pdfUrl.includes('mozilla.github.io/pdf.js')) {
+      // Already a PDF.js viewer URL
+      return pdfUrl;
     } else if (pdfUrl.includes('docs.google.com/viewer')) {
       // Already a Google Docs viewer URL
       return pdfUrl;
     } else {
-      // For direct PDF URLs, use Google Docs viewer for better rendering
-      return `https://docs.google.com/viewer?url=${encodeURIComponent(pdfUrl)}&embedded=true`;
+      // For direct PDF URLs, use PDF.js viewer for better rendering
+      return `https://mozilla.github.io/pdf.js/web/viewer.html?file=${encodeURIComponent(pdfUrl)}`;
     }
   };
 
