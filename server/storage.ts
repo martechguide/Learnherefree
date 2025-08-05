@@ -625,6 +625,8 @@ export class DatabaseStorage implements IStorage {
         embedUrl: pdfFiles.embedUrl,
         fileUrl: pdfFiles.fileUrl,
         pageCount: pdfFiles.pageCount,
+        thumbnailUrl: pdfFiles.thumbnailUrl,
+        fileSize: pdfFiles.fileSize,
         createdAt: pdfFiles.createdAt,
         batchId: pdfFiles.batchId,
         courseId: pdfFiles.courseId,
@@ -657,6 +659,8 @@ export class DatabaseStorage implements IStorage {
         embedUrl: pptFiles.embedUrl,
         fileUrl: pptFiles.fileUrl,
         slideCount: pptFiles.slideCount, // Use slideCount for PPT files
+        thumbnailUrl: pptFiles.thumbnailUrl,
+        fileSize: pptFiles.fileSize,
         createdAt: pptFiles.createdAt,
         batchId: pptFiles.batchId,
         courseId: pptFiles.courseId,

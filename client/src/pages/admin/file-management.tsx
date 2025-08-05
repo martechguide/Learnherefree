@@ -15,21 +15,22 @@ import FilePreview from "@/components/file-preview";
 interface FileWithStructure {
   id: string;
   title: string;
-  description: string | null;
+  description?: string | null;
   platform: string;
-  embedUrl: string;
-  fileUrl: string;
+  embedUrl?: string;
+  fileUrl?: string;
   pageCount?: number;
   slideCount?: number;
   fileSize?: number;
   thumbnailUrl?: string;
   createdAt: string;
-  batchTitle: string | null;
-  courseTitle: string | null;
-  subjectTitle: string | null;
+  batchTitle?: string | null;
+  courseTitle?: string | null;
+  subjectTitle?: string | null;
   batchId?: string;
   courseId?: string;
   subjectId?: string;
+  type: "pdf" | "ppt";
 }
 
 export default function FileManagement() {
@@ -277,10 +278,10 @@ export default function FileManagement() {
                               key={file.id}
                               id={file.id}
                               title={file.title}
-                              description={file.description}
+                              description={file.description || undefined}
                               platform={file.platform}
-                              fileUrl={file.fileUrl}
-                              embedUrl={file.embedUrl}
+                              fileUrl={file.fileUrl || ""}
+                              embedUrl={file.embedUrl || undefined}
                               pageCount={file.pageCount}
                               slideCount={file.slideCount}
                               thumbnailUrl={file.thumbnailUrl}

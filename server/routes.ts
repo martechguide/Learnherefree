@@ -622,11 +622,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get all PDF files with folder information for admin
   app.get("/api/admin/pdf/all-files", isAuthenticated, async (req: any, res) => {
     try {
-      const files = await storage.getAllPdfFilesWithFolders();
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const files = await storage.getAllPdfFilesWithStructure();
       res.json(files);
     } catch (error) {
       console.error("Error fetching all PDF files:", error);
       res.status(500).json({ message: "Failed to fetch PDF files" });
+    }
+  });
+
+  // Get all PPT files with folder information for admin
+  app.get("/api/admin/ppt/all-files", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const files = await storage.getAllPptFilesWithStructure();
+      res.json(files);
+    } catch (error) {
+      console.error("Error fetching all PPT files:", error);
+      res.status(500).json({ message: "Failed to fetch PPT files" });
     }
   });
 
