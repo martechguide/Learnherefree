@@ -225,54 +225,7 @@ export const insertUserProgressSchema = createInsertSchema(userProgress).omit({
   id: true,
 });
 
-// PDF Management System - Hierarchical Structure
-export const pdfBatches = pgTable("pdf_batches", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  title: varchar("title", { length: 255 }).notNull(),
-  description: text("description"),
-  isActive: boolean("is_active").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
 
-export const pdfCourses = pgTable("pdf_courses", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  title: varchar("title", { length: 255 }).notNull(),
-  description: text("description"),
-  batchId: varchar("batch_id").references(() => pdfBatches.id, { onDelete: "cascade" }),
-  isActive: boolean("is_active").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-export const pdfSubjects = pgTable("pdf_subjects", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  title: varchar("title", { length: 255 }).notNull(),
-  description: text("description"),
-  courseId: varchar("course_id").references(() => pdfCourses.id, { onDelete: "cascade" }),
-  batchId: varchar("batch_id").references(() => pdfBatches.id, { onDelete: "cascade" }),
-  isActive: boolean("is_active").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-export const pdfFiles = pgTable("pdf_files", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  title: varchar("title", { length: 255 }).notNull(),
-  description: text("description"),
-  subjectId: varchar("subject_id").references(() => pdfSubjects.id, { onDelete: "cascade" }),
-  courseId: varchar("course_id").references(() => pdfCourses.id, { onDelete: "cascade" }),
-  batchId: varchar("batch_id").references(() => pdfBatches.id, { onDelete: "cascade" }),
-  fileUrl: varchar("file_url").notNull(),
-  embedUrl: varchar("embed_url"), // For Google Drive, OneDrive embeds
-  platform: varchar("platform").default("upload"), // upload, google_drive, onedrive
-  fileSize: integer("file_size"), // in bytes
-  pageCount: integer("page_count"),
-  thumbnailUrl: varchar("thumbnail_url"),
-  isActive: boolean("is_active").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
 
 // PPT Management System - Hierarchical Structure  
 export const pptBatches = pgTable("ppt_batches", {
@@ -323,48 +276,7 @@ export const pptFiles = pgTable("ppt_files", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Relations for PDF System
-export const pdfBatchesRelations = relations(pdfBatches, ({ many }) => ({
-  courses: many(pdfCourses),
-  subjects: many(pdfSubjects),
-  files: many(pdfFiles),
-}));
 
-export const pdfCoursesRelations = relations(pdfCourses, ({ one, many }) => ({
-  batch: one(pdfBatches, {
-    fields: [pdfCourses.batchId],
-    references: [pdfBatches.id],
-  }),
-  subjects: many(pdfSubjects),
-  files: many(pdfFiles),
-}));
-
-export const pdfSubjectsRelations = relations(pdfSubjects, ({ one, many }) => ({
-  batch: one(pdfBatches, {
-    fields: [pdfSubjects.batchId],
-    references: [pdfBatches.id],
-  }),
-  course: one(pdfCourses, {
-    fields: [pdfSubjects.courseId],
-    references: [pdfCourses.id],
-  }),
-  files: many(pdfFiles),
-}));
-
-export const pdfFilesRelations = relations(pdfFiles, ({ one }) => ({
-  batch: one(pdfBatches, {
-    fields: [pdfFiles.batchId],
-    references: [pdfBatches.id],
-  }),
-  course: one(pdfCourses, {
-    fields: [pdfFiles.courseId],
-    references: [pdfCourses.id],
-  }),
-  subject: one(pdfSubjects, {
-    fields: [pdfFiles.subjectId],
-    references: [pdfSubjects.id],
-  }),
-}));
 
 // Relations for PPT System
 export const pptBatchesRelations = relations(pptBatches, ({ many }) => ({
@@ -409,15 +321,7 @@ export const pptFilesRelations = relations(pptFiles, ({ one }) => ({
   }),
 }));
 
-// Type exports for PDF system
-export type PdfBatch = typeof pdfBatches.$inferSelect;
-export type PdfCourse = typeof pdfCourses.$inferSelect;
-export type PdfSubject = typeof pdfSubjects.$inferSelect;
-export type PdfFile = typeof pdfFiles.$inferSelect;
-export type InsertPdfBatch = z.infer<typeof insertPdfBatchSchema>;
-export type InsertPdfCourse = z.infer<typeof insertPdfCourseSchema>;
-export type InsertPdfSubject = z.infer<typeof insertPdfSubjectSchema>;
-export type InsertPdfFile = z.infer<typeof insertPdfFileSchema>;
+
 
 // Type exports for PPT system
 export type PptBatch = typeof pptBatches.$inferSelect;
@@ -429,30 +333,7 @@ export type InsertPptCourse = z.infer<typeof insertPptCourseSchema>;
 export type InsertPptSubject = z.infer<typeof insertPptSubjectSchema>;
 export type InsertPptFile = z.infer<typeof insertPptFileSchema>;
 
-// PDF Insert Schemas (moved after table definitions)
-export const insertPdfBatchSchema = createInsertSchema(pdfBatches).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
 
-export const insertPdfCourseSchema = createInsertSchema(pdfCourses).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export const insertPdfSubjectSchema = createInsertSchema(pdfSubjects).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export const insertPdfFileSchema = createInsertSchema(pdfFiles).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
 
 // PPT Insert Schemas (moved after table definitions)
 export const insertPptBatchSchema = createInsertSchema(pptBatches).omit({

@@ -25,7 +25,7 @@ import {
   ArrowLeft,
   Upload
 } from "lucide-react";
-import { EnhancedFileForm } from "@/components/enhanced-file-form";
+
 
 // Type definitions for PPT management
 interface PptCategory {
@@ -390,28 +390,17 @@ export default function PPTManagementNew() {
               currentView === "sub-categories" ? "this sub-category" : "this sub-sub-category"}
             </DialogDescription>
           </DialogHeader>
-          <EnhancedFileForm 
-            batchId={selectedCategory?.id}
-            courseId={selectedSubCategory?.id}
-            subjectId={subjectId}
-            fileType="ppt" 
-            onClose={() => {
-              setShowFileDialog(false);
-              // Invalidate all relevant queries
-              queryClient.invalidateQueries({ queryKey: ["/api/ppt/batches"] });
-              if (selectedCategory) {
-                queryClient.invalidateQueries({ queryKey: ["/api/ppt/batches", selectedCategory.id, "files"] });
-                queryClient.invalidateQueries({ queryKey: ["/api/ppt/batches", selectedCategory.id, "courses"] });
-              }
-              if (selectedSubCategory) {
-                queryClient.invalidateQueries({ queryKey: ["/api/ppt/courses", selectedSubCategory.id, "files"] });
-                queryClient.invalidateQueries({ queryKey: ["/api/ppt/courses", selectedSubCategory.id, "subjects"] });
-              }
-              if (selectedSubSubCategory) {
-                queryClient.invalidateQueries({ queryKey: ["/api/ppt/subjects", selectedSubSubCategory.id, "files"] });
-              }
-            }}
-          />
+          <div className="p-6 border border-gray-200 rounded-lg">
+            <p className="text-gray-600">File upload component temporarily unavailable</p>
+            <Button 
+              onClick={() => {
+                setShowFileDialog(false);
+              }}
+              className="mt-4"
+            >
+              Close
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     );

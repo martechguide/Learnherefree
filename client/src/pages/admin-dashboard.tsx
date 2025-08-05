@@ -26,10 +26,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft, FileText, Presentation, FolderTree } from "lucide-react";
 import type { Batch, Course, Subject, Video as VideoType, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
-import PDFManagementNew from "./admin/pdf-management-new";
+
 import PPTManagementNew from "./admin/ppt-management-new";
 
-import FileManagement from "./admin/file-management";
+
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -879,14 +879,7 @@ export default function AdminDashboard() {
                     <span className="hidden md:inline">Multi-Platform Videos</span>
                     <span className="md:hidden">Videos</span>
                   </TabsTrigger>
-                  <TabsTrigger 
-                    value="pdf-management" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-amber-600 rounded-none px-1 sm:px-2 lg:px-3 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap flex-shrink-0 min-w-0"
-                  >
-                    <FileText className="h-3 w-3 sm:h-4 sm:w-4 mr-1 flex-shrink-0" />
-                    <span className="hidden md:inline">PDF Management</span>
-                    <span className="md:hidden">PDF</span>
-                  </TabsTrigger>
+
                   <TabsTrigger 
                     value="ppt-management" 
                     className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 sm:px-2 lg:px-3 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap flex-shrink-0 min-w-0"
@@ -896,14 +889,7 @@ export default function AdminDashboard() {
                     <span className="md:hidden">PPT</span>
                   </TabsTrigger>
 
-                  <TabsTrigger 
-                    value="file-management" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-purple-600 rounded-none px-1 sm:px-2 lg:px-3 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap flex-shrink-0 min-w-0"
-                  >
-                    <FolderTree className="h-3 w-3 sm:h-4 sm:w-4 mr-1 flex-shrink-0" />
-                    <span className="hidden md:inline">File Management</span>
-                    <span className="md:hidden">Files</span>
-                  </TabsTrigger>
+
                 </div>
               </TabsList>
             </div>
@@ -2414,19 +2400,13 @@ export default function AdminDashboard() {
               </div>
             </TabsContent>
 
-            <TabsContent value="pdf-management" className="p-6 mt-0">
-              <PDFManagementNew />
-            </TabsContent>
+
 
             <TabsContent value="ppt-management" className="p-6 mt-0">
               <PPTManagementNew />
             </TabsContent>
 
-            <TabsContent value="file-management" className="p-2 sm:p-6 mt-0 w-full max-w-full overflow-hidden">
-              <div className="w-full max-w-full overflow-hidden">
-                <FileManagement />
-              </div>
-            </TabsContent>
+
           </Tabs>
         </Card>
 

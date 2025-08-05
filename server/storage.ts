@@ -23,26 +23,17 @@ import {
   type InsertMultiPlatformVideo,
   type InsertWhitelistedEmail,
   type InsertUserProgress,
-  pdfBatches,
-  pdfCourses,
-  pdfSubjects,
-  pdfFiles,
+
   pptBatches,
   pptCourses,
   pptSubjects,
   pptFiles,
-  type PdfBatch,
-  type PdfCourse,
-  type PdfSubject,
-  type PdfFile,
+
   type PptBatch,
   type PptCourse,
   type PptSubject,
   type PptFile,
-  type InsertPdfBatch,
-  type InsertPdfCourse,
-  type InsertPdfSubject,
-  type InsertPdfFile,
+
   type InsertPptBatch,
   type InsertPptCourse,
   type InsertPptSubject,
@@ -104,15 +95,7 @@ export interface IStorage {
   getUserProgress(userId: string, videoId: string): Promise<UserProgress | undefined>;
   updateUserProgress(progress: InsertUserProgress): Promise<UserProgress>;
   
-  // PDF Management operations
-  getPdfBatches(): Promise<PdfBatch[]>;
-  getPdfCoursesByBatch(batchId: string): Promise<PdfCourse[]>;
-  getPdfSubjectsByCourse(courseId: string): Promise<PdfSubject[]>;
-  getPdfFilesBySubject(subjectId: string): Promise<PdfFile[]>;
-  createPdfBatch(batch: InsertPdfBatch): Promise<PdfBatch>;
-  createPdfCourse(course: InsertPdfCourse): Promise<PdfCourse>;
-  createPdfSubject(subject: InsertPdfSubject): Promise<PdfSubject>;
-  createPdfFile(file: InsertPdfFile): Promise<PdfFile>;
+
   
   // PPT Management operations
   getPptBatches(): Promise<PptBatch[]>;
@@ -126,9 +109,7 @@ export interface IStorage {
   getUserProgressBySubject(userId: string, subjectId: string): Promise<UserProgress[]>;
   
   // File Management operations - Get all files with folder structure
-  getAllPdfFilesWithFolders(): Promise<any[]>;
   getAllPptFilesWithFolders(): Promise<any[]>;
-  deletePdfFile(fileId: string): Promise<void>;
   deletePptFile(fileId: string): Promise<void>;
 
   // PPT file operations by hierarchy level
@@ -439,44 +420,7 @@ export class DatabaseStorage implements IStorage {
     return result;
   }
 
-  // PDF Management operations
-  async getPdfBatches(): Promise<PdfBatch[]> {
-    return await db.select().from(pdfBatches).where(eq(pdfBatches.isActive, true)).orderBy(desc(pdfBatches.createdAt));
-  }
 
-  async getPdfCourse(courseId: string): Promise<PdfCourse | undefined> {
-    const [course] = await db.select().from(pdfCourses).where(eq(pdfCourses.id, courseId));
-    return course;
-  }
-
-  async getPdfCoursesByBatch(batchId: string): Promise<PdfCourse[]> {
-    return await db.select().from(pdfCourses).where(and(eq(pdfCourses.batchId, batchId), eq(pdfCourses.isActive, true))).orderBy(desc(pdfCourses.createdAt));
-  }
-
-  async getPdfSubjectsByCourse(courseId: string): Promise<PdfSubject[]> {
-    return await db.select().from(pdfSubjects).where(and(eq(pdfSubjects.courseId, courseId), eq(pdfSubjects.isActive, true))).orderBy(desc(pdfSubjects.createdAt));
-  }
-
-  async getPdfFilesBySubject(subjectId: string): Promise<PdfFile[]> {
-    return await db.select().from(pdfFiles).where(and(eq(pdfFiles.subjectId, subjectId), eq(pdfFiles.isActive, true))).orderBy(desc(pdfFiles.createdAt));
-  }
-
-  async getPdfFilesByBatch(batchId: string): Promise<PdfFile[]> {
-    return await db.select().from(pdfFiles).where(and(
-      eq(pdfFiles.batchId, batchId), 
-      eq(pdfFiles.isActive, true),
-      isNull(pdfFiles.courseId), // Only files directly at category level
-      isNull(pdfFiles.subjectId)
-    )).orderBy(desc(pdfFiles.createdAt));
-  }
-
-  async getPdfFilesByCourse(courseId: string): Promise<PdfFile[]> {
-    return await db.select().from(pdfFiles).where(and(
-      eq(pdfFiles.courseId, courseId), 
-      eq(pdfFiles.isActive, true),
-      isNull(pdfFiles.subjectId) // Only files directly at sub-category level
-    )).orderBy(desc(pdfFiles.createdAt));
-  }
 
   // PPT Management operations
   async getPptBatches(): Promise<PptBatch[]> {
@@ -495,26 +439,7 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(pptFiles).where(and(eq(pptFiles.subjectId, subjectId), eq(pptFiles.isActive, true))).orderBy(desc(pptFiles.createdAt));
   }
 
-  // PDF Create operations
-  async createPdfBatch(batchData: InsertPdfBatch): Promise<PdfBatch> {
-    const [batch] = await db.insert(pdfBatches).values(batchData).returning();
-    return batch;
-  }
 
-  async createPdfCourse(courseData: InsertPdfCourse): Promise<PdfCourse> {
-    const [course] = await db.insert(pdfCourses).values(courseData).returning();
-    return course;
-  }
-
-  async createPdfSubject(subjectData: InsertPdfSubject): Promise<PdfSubject> {
-    const [subject] = await db.insert(pdfSubjects).values(subjectData).returning();
-    return subject;
-  }
-
-  async createPdfFile(fileData: InsertPdfFile): Promise<PdfFile> {
-    const [file] = await db.insert(pdfFiles).values(fileData).returning();
-    return file;
-  }
 
   // PPT Create operations
   async createPptBatch(batchData: InsertPptBatch): Promise<PptBatch> {
@@ -537,48 +462,7 @@ export class DatabaseStorage implements IStorage {
     return file;
   }
 
-  // PDF Update operations
-  async updatePdfBatch(id: string, batchData: Partial<InsertPdfBatch>): Promise<PdfBatch> {
-    const [batch] = await db.update(pdfBatches).set(batchData).where(eq(pdfBatches.id, id)).returning();
-    return batch;
-  }
 
-  async updatePdfCourse(id: string, courseData: Partial<InsertPdfCourse>): Promise<PdfCourse> {
-    const [course] = await db.update(pdfCourses).set(courseData).where(eq(pdfCourses.id, id)).returning();
-    return course;
-  }
-
-  async updatePdfSubject(id: string, subjectData: Partial<InsertPdfSubject>): Promise<PdfSubject> {
-    const [subject] = await db.update(pdfSubjects).set(subjectData).where(eq(pdfSubjects.id, id)).returning();
-    return subject;
-  }
-
-  async updatePdfFile(id: string, fileData: Partial<InsertPdfFile>): Promise<PdfFile> {
-    const [file] = await db.update(pdfFiles).set(fileData).where(eq(pdfFiles.id, id)).returning();
-    return file;
-  }
-
-  // PDF Delete operations
-  async deletePdfBatch(id: string): Promise<void> {
-    await db.delete(pdfBatches).where(eq(pdfBatches.id, id));
-  }
-
-  async deletePdfCourse(id: string): Promise<void> {
-    await db.delete(pdfCourses).where(eq(pdfCourses.id, id));
-  }
-
-  async deletePdfSubject(id: string): Promise<void> {
-    await db.delete(pdfSubjects).where(eq(pdfSubjects.id, id));
-  }
-
-  async getPdfFile(id: string): Promise<typeof pdfFiles.$inferSelect | null> {
-    const result = await db.select().from(pdfFiles).where(eq(pdfFiles.id, id)).limit(1);
-    return result[0] || null;
-  }
-
-  async deletePdfFile(id: string): Promise<void> {
-    await db.delete(pdfFiles).where(eq(pdfFiles.id, id));
-  }
 
   // PPT Update operations
   async updatePptBatch(id: string, batchData: Partial<InsertPptBatch>): Promise<PptBatch> {
@@ -614,40 +498,7 @@ export class DatabaseStorage implements IStorage {
     await db.delete(pptSubjects).where(eq(pptSubjects.id, id));
   }
 
-  // File Preview operations - Get all files with folder structure
-  // Alias method for consistency with API expectations
-  async getAllPdfFilesWithFolders(): Promise<any[]> {
-    return this.getAllPdfFilesWithStructure();
-  }
 
-  async getAllPdfFilesWithStructure(): Promise<any[]> {
-    const files = await db
-      .select({
-        id: pdfFiles.id,
-        title: pdfFiles.title,
-        description: pdfFiles.description,
-        platform: pdfFiles.platform,
-        embedUrl: pdfFiles.embedUrl,
-        fileUrl: pdfFiles.fileUrl,
-        pageCount: pdfFiles.pageCount,
-        thumbnailUrl: pdfFiles.thumbnailUrl,
-        fileSize: pdfFiles.fileSize,
-        createdAt: pdfFiles.createdAt,
-        batchId: pdfFiles.batchId,
-        courseId: pdfFiles.courseId,
-        subjectId: pdfFiles.subjectId,
-        batchTitle: pdfBatches.title,
-        courseTitle: pdfCourses.title,
-        subjectTitle: pdfSubjects.title,
-      })
-      .from(pdfFiles)
-      .leftJoin(pdfBatches, eq(pdfFiles.batchId, pdfBatches.id))
-      .leftJoin(pdfCourses, eq(pdfFiles.courseId, pdfCourses.id))
-      .leftJoin(pdfSubjects, eq(pdfFiles.subjectId, pdfSubjects.id))
-      .orderBy(desc(pdfFiles.createdAt));
-
-    return files;
-  }
 
   // Alias method for consistency with API expectations
   async getAllPptFilesWithFolders(): Promise<any[]> {
