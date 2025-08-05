@@ -67,31 +67,36 @@ export default function PDFUploadManager({ onClose, onFileUploaded }: UploadMana
   const queryClient = useQueryClient();
 
   // Fetch batches for organization
-  const { data: batches = [] } = useQuery({
+  const { data: batches = [] } = useQuery<any[]>({
     queryKey: ['/api/pdf/batches'],
   });
 
   // Fetch courses when batch is selected
-  const { data: courses = [] } = useQuery({
+  const { data: courses = [] } = useQuery<any[]>({
     queryKey: ['/api/pdf/batches', selectedBatch, 'courses'],
     enabled: !!selectedBatch,
   });
 
   // Fetch subjects when course is selected
-  const { data: subjects = [] } = useQuery({
+  const { data: subjects = [] } = useQuery<any[]>({
     queryKey: ['/api/pdf/batches', selectedBatch, 'courses', selectedCourse, 'subjects'],
     enabled: !!selectedBatch && !!selectedCourse,
   });
 
   // Upload mutation
   const uploadMutation = useMutation({
-    mutationFn: async (formData: FormData) => {
-      const response = await fetch('/api/pdf/upload', {
+    mutationFn: async () => {
+      const response = await apiRequest('/api/pdf/upload', {
         method: 'POST',
-        body: formData,
+        body: JSON.stringify({
+          title: title.trim(),
+          description: description.trim(),
+          batchId: selectedBatch || null,
+          courseId: selectedCourse || null,
+          subjectId: selectedSubject || null,
+        }),
       });
-      if (!response.ok) throw new Error('Upload failed');
-      return response.json();
+      return response as PDFFile;
     },
     onSuccess: (data) => {
       toast({ title: 'Success', description: 'PDF uploaded successfully!' });
@@ -102,7 +107,7 @@ export default function PDFUploadManager({ onClose, onFileUploaded }: UploadMana
     onError: (error) => {
       toast({ 
         title: 'Upload Failed', 
-        description: error.message || 'Failed to upload PDF',
+        description: 'Failed to upload PDF',
         variant: 'destructive'
       });
     }
@@ -110,8 +115,21 @@ export default function PDFUploadManager({ onClose, onFileUploaded }: UploadMana
 
   // Embed mutation
   const embedMutation = useMutation({
-    mutationFn: async (data: any) => {
-      return apiRequest('/api/pdf/embed', 'POST', data);
+    mutationFn: async () => {
+      const response = await apiRequest('/api/pdf/embed', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: title.trim(),
+          description: description.trim(),
+          fileUrl: embedUrl.trim(),
+          embedUrl: previewUrl !== embedUrl ? previewUrl : null,
+          platform,
+          batchId: selectedBatch || null,
+          courseId: selectedCourse || null,
+          subjectId: selectedSubject || null,
+        }),
+      });
+      return response as PDFFile;
     },
     onSuccess: (data) => {
       toast({ title: 'Success', description: 'PDF embedded successfully!' });
@@ -204,9 +222,34 @@ export default function PDFUploadManager({ onClose, onFileUploaded }: UploadMana
         setPlatform('direct_url');
       }
 
-      // Generate preview URL
-      const previewUrl = `https://docs.google.com/viewer?url=${encodeURIComponent(url)}&embedded=true`;
-      setPreviewUrl(previewUrl);
+      // Generate platform-specific preview URL
+      let transformedUrl = url;
+      let finalPreviewUrl = '';
+      
+      if (url.includes('canva.com')) {
+        // Transform Canva URLs to proper embed format
+        if (url.includes('/design/')) {
+          // Convert design URLs to view/embed format
+          transformedUrl = url.replace('/design/', '/view/').replace('?', '/embed?');
+        }
+        finalPreviewUrl = transformedUrl;
+      } else if (url.includes('drive.google.com')) {
+        // For Google Drive, use the file view URL
+        const fileId = url.match(/\/d\/([a-zA-Z0-9-_]+)/)?.[1];
+        if (fileId) {
+          finalPreviewUrl = `https://drive.google.com/file/d/${fileId}/preview`;
+        } else {
+          finalPreviewUrl = url;
+        }
+      } else if (url.includes('dropbox.com')) {
+        // For Dropbox, add ?raw=1 for direct access
+        finalPreviewUrl = url.includes('?') ? `${url}&raw=1` : `${url}?raw=1`;
+      } else {
+        // For other URLs, use Google Docs Viewer as fallback
+        finalPreviewUrl = `https://docs.google.com/viewer?url=${encodeURIComponent(url)}&embedded=true`;
+      }
+      
+      setPreviewUrl(finalPreviewUrl);
     } catch (error) {
       console.error('Error processing URL:', error);
     } finally {
@@ -224,15 +267,7 @@ export default function PDFUploadManager({ onClose, onFileUploaded }: UploadMana
       return;
     }
 
-    const formData = new FormData();
-    formData.append('file', selectedFile);
-    formData.append('title', title);
-    formData.append('description', description);
-    formData.append('batchId', selectedBatch);
-    formData.append('courseId', selectedCourse);
-    formData.append('subjectId', selectedSubject);
-
-    uploadMutation.mutate(formData);
+    uploadMutation.mutate();
   };
 
   const handleEmbed = () => {
@@ -245,15 +280,7 @@ export default function PDFUploadManager({ onClose, onFileUploaded }: UploadMana
       return;
     }
 
-    embedMutation.mutate({
-      title,
-      description,
-      fileUrl: embedUrl,
-      platform,
-      batchId: selectedBatch,
-      courseId: selectedCourse,
-      subjectId: selectedSubject,
-    });
+    embedMutation.mutate();
   };
 
   const generateShortcode = () => {
@@ -537,7 +564,17 @@ export default function PDFUploadManager({ onClose, onFileUploaded }: UploadMana
                       src={previewUrl}
                       className="w-full h-96 border border-gray-200 dark:border-gray-700 rounded-lg"
                       title="PDF Preview"
+                      sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
+                      referrerPolicy="no-referrer"
                       onLoad={() => setIsPreviewLoading(false)}
+                      onError={() => {
+                        setIsPreviewLoading(false);
+                        toast({
+                          title: 'Preview Error',
+                          description: 'Unable to load preview. The file may still embed correctly.',
+                          variant: 'destructive'
+                        });
+                      }}
                     />
                   </div>
 

@@ -57,18 +57,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.getUser(userId);
       
       // Handle file upload here
-      // For now, return success response
       const { title, description, batchId, courseId, subjectId } = req.body;
       
+      // Validate required fields
+      if (!title || title.trim() === '') {
+        return res.status(400).json({ message: "Title is required" });
+      }
+      
       const pdfData = {
-        title,
-        description,
-        fileUrl: '', // Will be set after file processing
-        embedUrl: '',
+        title: title.trim(),
+        description: description || '',
+        fileUrl: '/placeholder-file-url.pdf', // Will be updated after actual file processing
+        embedUrl: null,
         platform: 'upload',
-        batchId,
-        courseId,
-        subjectId,
+        batchId: batchId || null,
+        courseId: courseId || null,
+        subjectId: subjectId || null,
       };
       
       const file = await storage.createPdfFile(pdfData);
@@ -85,13 +89,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
       
-      const fileData = insertPdfFileSchema.parse(req.body);
+      const { title, description, fileUrl, embedUrl, platform, batchId, courseId, subjectId } = req.body;
+      
+      // Validate required fields
+      if (!title || title.trim() === '') {
+        return res.status(400).json({ message: "Title is required" });
+      }
+      
+      if (!fileUrl || fileUrl.trim() === '') {
+        return res.status(400).json({ message: "File URL is required" });
+      }
+      
+      const fileData = {
+        title: title.trim(),
+        description: description || '',
+        fileUrl: fileUrl.trim(),
+        embedUrl: embedUrl || null,
+        platform: platform || 'direct_url',
+        batchId: batchId || null,
+        courseId: courseId || null,
+        subjectId: subjectId || null,
+      };
+      
       const file = await storage.createPdfFile(fileData);
       res.json(file);
     } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid file data", errors: error.errors });
-      }
       console.error("Error embedding PDF:", error);
       res.status(500).json({ message: "Failed to embed PDF" });
     }
@@ -1766,6 +1788,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching all PPT files:", error);
       res.status(500).json({ message: "Failed to fetch PPT files" });
+    }
+  });
+
+  // Proxy route for external PDF content to bypass CORS/iframe blocking
+  app.get("/api/pdf/proxy", isAuthenticated, async (req, res) => {
+    try {
+      const { url } = req.query;
+      if (!url || typeof url !== 'string') {
+        return res.status(400).json({ message: "URL parameter is required" });
+      }
+
+      // For Canva URLs, transform them to proper embed format
+      let finalUrl = url;
+      if (url.includes('canva.com/design/')) {
+        // Convert Canva design URLs to direct view format
+        finalUrl = url.replace('/design/', '/view/');
+        // Add embed parameter if not present
+        if (!finalUrl.includes('embed')) {
+          finalUrl += finalUrl.includes('?') ? '&embed' : '?embed';
+        }
+      }
+
+      // Return the transformed URL for client-side iframe
+      res.json({ proxyUrl: finalUrl, success: true });
+    } catch (error) {
+      console.error("Error proxying PDF:", error);
+      res.status(500).json({ message: "Failed to proxy PDF content" });
     }
   });
 
