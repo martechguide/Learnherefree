@@ -188,32 +188,32 @@ export default function PDFViewer({ pdfUrl, title, pageCount = 0, onPageChange }
   }, []);
 
   return (
-    <div className="flex h-screen bg-gray-100 dark:bg-gray-900">
+    <div className="flex flex-col lg:flex-row h-screen bg-gray-100 dark:bg-gray-900">
       <style dangerouslySetInnerHTML={{ __html: bookStyles }} />
       
       {/* PDF Viewer Area - A4 Vertical Format */}
-      <div className="flex-1 flex items-center justify-center p-4">
+      <div className="flex-1 flex items-center justify-center p-2 lg:p-4">
         <div 
           ref={viewerRef}
-          className={`bg-white dark:bg-gray-800 shadow-2xl border border-gray-200 dark:border-gray-700 ${isFullscreen ? 'fixed inset-4 z-50' : 'w-full max-w-4xl'}`}
+          className={`bg-white dark:bg-gray-800 shadow-2xl border border-gray-200 dark:border-gray-700 ${isFullscreen ? 'fixed inset-2 lg:inset-4 z-50' : 'w-full max-w-4xl'}`}
           style={{ 
             aspectRatio: '210/297', // A4 ratio
-            height: isFullscreen ? 'calc(100vh - 2rem)' : '85vh'
+            height: isFullscreen ? 'calc(100vh - 1rem)' : typeof window !== 'undefined' && window.innerWidth < 1024 ? '70vh' : '85vh'
           }}
         >
           {/* Header Controls */}
-          <div className="flex items-center justify-between bg-gray-50 dark:bg-gray-700 p-3 border-b border-gray-200 dark:border-gray-600">
-            <div className="flex items-center space-x-3">
-              <BookOpen className="h-5 w-5 text-blue-600" />
-              <h3 className="font-semibold text-gray-800 dark:text-white truncate">{title}</h3>
+          <div className="flex items-center justify-between bg-gray-50 dark:bg-gray-700 p-2 lg:p-3 border-b border-gray-200 dark:border-gray-600">
+            <div className="flex items-center space-x-2 lg:space-x-3 flex-1 min-w-0">
+              <BookOpen className="h-4 w-4 lg:h-5 lg:w-5 text-blue-600 flex-shrink-0" />
+              <h3 className="font-semibold text-sm lg:text-base text-gray-800 dark:text-white truncate">{title}</h3>
             </div>
             
-            <div className="flex items-center space-x-2">
-              {/* Rotation Controls */}
-              <Button variant="ghost" size="sm" onClick={() => rotate('left')}>
+            <div className="flex items-center space-x-1 lg:space-x-2 flex-shrink-0">
+              {/* Rotation Controls - Hidden on mobile */}
+              <Button variant="ghost" size="sm" onClick={() => rotate('left')} className="hidden sm:flex">
                 <RotateCcw className="h-4 w-4" />
               </Button>
-              <Button variant="ghost" size="sm" onClick={() => rotate('right')}>
+              <Button variant="ghost" size="sm" onClick={() => rotate('right')} className="hidden sm:flex">
                 <RotateCw className="h-4 w-4" />
               </Button>
               
@@ -249,31 +249,31 @@ export default function PDFViewer({ pdfUrl, title, pageCount = 0, onPageChange }
         </div>
       </div>
 
-      {/* Controls Panel - Separate from Viewer */}
-      <div className="w-80 bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 p-4 overflow-y-auto">
+      {/* Controls Panel - Mobile Bottom, Desktop Right */}
+      <div className="w-full lg:w-80 bg-white dark:bg-gray-800 border-t lg:border-t-0 lg:border-l border-gray-200 dark:border-gray-700 p-2 lg:p-4 overflow-y-auto max-h-60 lg:max-h-none">
         <Card className="shadow-lg">
-          <CardContent className="p-6">
-            <h4 className="font-semibold text-lg mb-4 text-gray-800 dark:text-white">PDF Controls</h4>
+          <CardContent className="p-3 lg:p-6">
+            <h4 className="font-semibold text-base lg:text-lg mb-3 lg:mb-4 text-gray-800 dark:text-white">PDF Controls</h4>
             
             {/* Page Navigation */}
-            <div className="space-y-4">
+            <div className="space-y-3 lg:space-y-4">
               <div>
-                <label className="text-sm font-medium text-gray-600 dark:text-gray-300 mb-2 block">
+                <label className="text-xs lg:text-sm font-medium text-gray-600 dark:text-gray-300 mb-2 block">
                   Page Navigation
                 </label>
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center justify-between mb-2 lg:mb-3">
                   <Button 
                     variant="outline" 
                     size="sm" 
                     onClick={prevPage}
                     disabled={currentPage <= 1}
-                    className="flex-1 mr-2"
+                    className="flex-1 mr-1 lg:mr-2 text-xs lg:text-sm"
                   >
-                    <ChevronLeft className="h-4 w-4 mr-1" />
-                    Previous
+                    <ChevronLeft className="h-3 w-3 lg:h-4 lg:w-4 lg:mr-1" />
+                    <span className="hidden sm:inline">Previous</span>
                   </Button>
                   
-                  <span className="text-sm font-medium px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded text-center min-w-[80px]">
+                  <span className="text-xs lg:text-sm font-medium px-2 lg:px-3 py-1 lg:py-2 bg-gray-100 dark:bg-gray-700 rounded text-center min-w-[60px] lg:min-w-[80px]">
                     {currentPage} / {pageCount}
                   </span>
                   
@@ -282,25 +282,25 @@ export default function PDFViewer({ pdfUrl, title, pageCount = 0, onPageChange }
                     size="sm" 
                     onClick={nextPage}
                     disabled={currentPage >= pageCount}
-                    className="flex-1 ml-2"
+                    className="flex-1 ml-1 lg:ml-2 text-xs lg:text-sm"
                   >
-                    Next
-                    <ChevronRight className="h-4 w-4 ml-1" />
+                    <span className="hidden sm:inline">Next</span>
+                    <ChevronRight className="h-3 w-3 lg:h-4 lg:w-4 lg:ml-1" />
                   </Button>
                 </div>
 
-                {/* Jump to Page */}
-                <div className="flex items-center space-x-2">
+                {/* Jump to Page - Compact on mobile */}
+                <div className="flex items-center space-x-1 lg:space-x-2">
                   <Input
                     type="number"
-                    placeholder="Page number"
+                    placeholder="Page"
                     value={jumpToPage}
                     onChange={(e) => setJumpToPage(e.target.value)}
-                    className="flex-1"
+                    className="flex-1 text-xs lg:text-sm h-8 lg:h-auto"
                     min={1}
                     max={pageCount}
                   />
-                  <Button size="sm" onClick={handleJumpToPage}>
+                  <Button size="sm" onClick={handleJumpToPage} className="text-xs lg:text-sm">
                     Go
                   </Button>
                 </div>

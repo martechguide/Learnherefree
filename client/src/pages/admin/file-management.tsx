@@ -290,6 +290,7 @@ export default function FileManagement() {
                               onView={() => {
                                 setSelectedFile(file);
                               }}
+                              onDelete={() => handleDeleteFile(file)}
                             />
                           ))}
                         </div>
