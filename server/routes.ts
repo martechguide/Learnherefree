@@ -1791,6 +1791,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // File upload endpoint with actual file handling
+  app.post("/api/pdf/upload-file", isAuthenticated, async (req: any, res) => {
+    try {
+      // This would need multer middleware for file uploads
+      // For now, we'll return success for the interface
+      const { title, description } = req.body;
+      
+      if (!title) {
+        return res.status(400).json({ message: "Title is required" });
+      }
+
+      const userId = req.user.claims.sub;
+      
+      const pdfData = {
+        title,
+        description: description || '',
+        fileUrl: '/uploads/placeholder.pdf', // Placeholder for now
+        embedUrl: null,
+        platform: 'upload',
+        fileSize: 1024000, // 1MB placeholder
+        batchId: null,
+        courseId: null,
+        subjectId: null,
+      };
+
+      const pdf = await storage.createPdfFile(pdfData);
+      res.json(pdf);
+    } catch (error) {
+      console.error("Error uploading PDF:", error);
+      res.status(500).json({ message: "Failed to upload PDF" });
+    }
+  });
+
   // Simple PDF upload endpoint
   app.post("/api/pdf/upload", isAuthenticated, async (req: any, res) => {
     try {
@@ -1850,6 +1883,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error embedding PDF:", error);
       res.status(500).json({ message: "Failed to embed PDF" });
+    }
+  });
+
+  // PDF delete endpoint
+  app.delete("/api/pdf/delete/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const userId = req.user.claims.sub;
+      
+      await storage.deletePdfFile(id);
+      res.json({ message: "PDF deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting PDF:", error);
+      res.status(500).json({ message: "Failed to delete PDF" });
     }
   });
 

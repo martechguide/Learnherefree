@@ -687,6 +687,10 @@ export class DatabaseStorage implements IStorage {
     await db.delete(pptFiles).where(eq(pptFiles.id, fileId));
   }
 
+  async deletePdfFile(fileId: string): Promise<void> {
+    await db.delete(pdfFiles).where(eq(pdfFiles.id, fileId));
+  }
+
   // PPT file operations by hierarchy level
   async getPptFilesByBatchId(batchId: string): Promise<PptFile[]> {
     return await db
