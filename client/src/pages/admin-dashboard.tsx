@@ -27,7 +27,6 @@ import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Tr
 import type { Batch, Course, Subject, Video as VideoType, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 
-import PPTManagementNew from "./admin/ppt-management-new";
 
 
 
@@ -880,14 +879,6 @@ export default function AdminDashboard() {
                     <span className="md:hidden">Videos</span>
                   </TabsTrigger>
 
-                  <TabsTrigger 
-                    value="ppt-management" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 sm:px-2 lg:px-3 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap flex-shrink-0 min-w-0"
-                  >
-                    <Presentation className="h-3 w-3 sm:h-4 sm:w-4 mr-1 flex-shrink-0" />
-                    <span className="hidden md:inline">PPT Management</span>
-                    <span className="md:hidden">PPT</span>
-                  </TabsTrigger>
 
 
                 </div>
@@ -2402,9 +2393,6 @@ export default function AdminDashboard() {
 
 
 
-            <TabsContent value="ppt-management" className="p-6 mt-0">
-              <PPTManagementNew />
-            </TabsContent>
 
 
           </Tabs>

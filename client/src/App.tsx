@@ -12,7 +12,6 @@ import SubjectVideos from "@/pages/subject-videos";
 import VideoPlayer from "@/pages/video-player";
 import MultiVideoViewer from "@/pages/multi-video-viewer";
 import AdminDashboard from "@/pages/admin-dashboard";
-import PPTContent from "@/pages/ppt-content";
 
 
 function Router() {
@@ -34,7 +33,6 @@ function Router() {
           <Route path="/admin" component={AdminDashboard} />
           <Route path="/admin-dashboard" component={AdminDashboard} />
 
-          <Route path="/ppt-content" component={PPTContent} />
         </>
       )}
       <Route component={NotFound} />

@@ -24,20 +24,6 @@ import {
   type InsertWhitelistedEmail,
   type InsertUserProgress,
 
-  pptBatches,
-  pptCourses,
-  pptSubjects,
-  pptFiles,
-
-  type PptBatch,
-  type PptCourse,
-  type PptSubject,
-  type PptFile,
-
-  type InsertPptBatch,
-  type InsertPptCourse,
-  type InsertPptSubject,
-  type InsertPptFile,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, isNull, sql } from "drizzle-orm";
@@ -97,26 +83,6 @@ export interface IStorage {
   
 
   
-  // PPT Management operations
-  getPptBatches(): Promise<PptBatch[]>;
-  getPptCoursesByBatch(batchId: string): Promise<PptCourse[]>;
-  getPptSubjectsByCourse(courseId: string): Promise<PptSubject[]>;
-  getPptFilesBySubject(subjectId: string): Promise<PptFile[]>;
-  createPptBatch(batch: InsertPptBatch): Promise<PptBatch>;
-  createPptCourse(course: InsertPptCourse): Promise<PptCourse>;
-  createPptSubject(subject: InsertPptSubject): Promise<PptSubject>;
-  createPptFile(file: InsertPptFile): Promise<PptFile>;
-  getUserProgressBySubject(userId: string, subjectId: string): Promise<UserProgress[]>;
-  
-  // File Management operations - Get all files with folder structure
-  getAllPptFilesWithFolders(): Promise<any[]>;
-  deletePptFile(fileId: string): Promise<void>;
-
-  // PPT file operations by hierarchy level
-  getPptFilesByBatchId(batchId: string): Promise<PptFile[]>;
-  getPptFilesByCourseId(courseId: string): Promise<PptFile[]>;
-  getPptFilesBySubjectId(subjectId: string): Promise<PptFile[]>;
-  getPptCourse(id: string): Promise<PptCourse | undefined>;
 
 }
 
@@ -422,151 +388,15 @@ export class DatabaseStorage implements IStorage {
 
 
 
-  // PPT Management operations
-  async getPptBatches(): Promise<PptBatch[]> {
-    return await db.select().from(pptBatches).where(eq(pptBatches.isActive, true)).orderBy(desc(pptBatches.createdAt));
-  }
-
-  async getPptCoursesByBatch(batchId: string): Promise<PptCourse[]> {
-    return await db.select().from(pptCourses).where(and(eq(pptCourses.batchId, batchId), eq(pptCourses.isActive, true))).orderBy(desc(pptCourses.createdAt));
-  }
-
-  async getPptSubjectsByCourse(courseId: string): Promise<PptSubject[]> {
-    return await db.select().from(pptSubjects).where(and(eq(pptSubjects.courseId, courseId), eq(pptSubjects.isActive, true))).orderBy(desc(pptSubjects.createdAt));
-  }
-
-  async getPptFilesBySubject(subjectId: string): Promise<PptFile[]> {
-    return await db.select().from(pptFiles).where(and(eq(pptFiles.subjectId, subjectId), eq(pptFiles.isActive, true))).orderBy(desc(pptFiles.createdAt));
-  }
 
 
 
-  // PPT Create operations
-  async createPptBatch(batchData: InsertPptBatch): Promise<PptBatch> {
-    const [batch] = await db.insert(pptBatches).values(batchData).returning();
-    return batch;
-  }
-
-  async createPptCourse(courseData: InsertPptCourse): Promise<PptCourse> {
-    const [course] = await db.insert(pptCourses).values(courseData).returning();
-    return course;
-  }
-
-  async createPptSubject(subjectData: InsertPptSubject): Promise<PptSubject> {
-    const [subject] = await db.insert(pptSubjects).values(subjectData).returning();
-    return subject;
-  }
-
-  async createPptFile(fileData: InsertPptFile): Promise<PptFile> {
-    const [file] = await db.insert(pptFiles).values(fileData).returning();
-    return file;
-  }
 
 
 
-  // PPT Update operations
-  async updatePptBatch(id: string, batchData: Partial<InsertPptBatch>): Promise<PptBatch> {
-    const [batch] = await db.update(pptBatches).set(batchData).where(eq(pptBatches.id, id)).returning();
-    return batch;
-  }
-
-  async updatePptCourse(id: string, courseData: Partial<InsertPptCourse>): Promise<PptCourse> {
-    const [course] = await db.update(pptCourses).set(courseData).where(eq(pptCourses.id, id)).returning();
-    return course;
-  }
-
-  async updatePptSubject(id: string, subjectData: Partial<InsertPptSubject>): Promise<PptSubject> {
-    const [subject] = await db.update(pptSubjects).set(subjectData).where(eq(pptSubjects.id, id)).returning();
-    return subject;
-  }
-
-  async updatePptFile(id: string, fileData: Partial<InsertPptFile>): Promise<PptFile> {
-    const [file] = await db.update(pptFiles).set(fileData).where(eq(pptFiles.id, id)).returning();
-    return file;
-  }
-
-  // PPT Delete operations
-  async deletePptBatch(id: string): Promise<void> {
-    await db.delete(pptBatches).where(eq(pptBatches.id, id));
-  }
-
-  async deletePptCourse(id: string): Promise<void> {
-    await db.delete(pptCourses).where(eq(pptCourses.id, id));
-  }
-
-  async deletePptSubject(id: string): Promise<void> {
-    await db.delete(pptSubjects).where(eq(pptSubjects.id, id));
-  }
 
 
 
-  // Alias method for consistency with API expectations
-  async getAllPptFilesWithFolders(): Promise<any[]> {
-    return this.getAllPptFilesWithStructure();
-  }
-
-  async getAllPptFilesWithStructure(): Promise<any[]> {
-    const files = await db
-      .select({
-        id: pptFiles.id,
-        title: pptFiles.title,
-        description: pptFiles.description,
-        platform: pptFiles.platform,
-        embedUrl: pptFiles.embedUrl,
-        fileUrl: pptFiles.fileUrl,
-        slideCount: pptFiles.slideCount, // Use slideCount for PPT files
-        thumbnailUrl: pptFiles.thumbnailUrl,
-        fileSize: pptFiles.fileSize,
-        createdAt: pptFiles.createdAt,
-        batchId: pptFiles.batchId,
-        courseId: pptFiles.courseId,
-        subjectId: pptFiles.subjectId,
-        batchTitle: pptBatches.title,
-        courseTitle: pptCourses.title,
-        subjectTitle: pptSubjects.title,
-      })
-      .from(pptFiles)
-      .leftJoin(pptBatches, eq(pptFiles.batchId, pptBatches.id))
-      .leftJoin(pptCourses, eq(pptFiles.courseId, pptCourses.id))
-      .leftJoin(pptSubjects, eq(pptFiles.subjectId, pptSubjects.id))
-      .orderBy(desc(pptFiles.createdAt));
-
-    return files;
-  }
-
-  async deletePptFile(fileId: string): Promise<void> {
-    await db.delete(pptFiles).where(eq(pptFiles.id, fileId));
-  }
-
-  // PPT file operations by hierarchy level
-  async getPptFilesByBatchId(batchId: string): Promise<PptFile[]> {
-    return await db
-      .select()
-      .from(pptFiles)
-      .where(and(eq(pptFiles.batchId, batchId), isNull(pptFiles.courseId), isNull(pptFiles.subjectId)))
-      .orderBy(desc(pptFiles.createdAt));
-  }
-
-  async getPptFilesByCourseId(courseId: string): Promise<PptFile[]> {
-    return await db
-      .select()
-      .from(pptFiles)
-      .where(and(eq(pptFiles.courseId, courseId), isNull(pptFiles.subjectId)))
-      .orderBy(desc(pptFiles.createdAt));
-  }
-
-  async getPptFilesBySubjectId(subjectId: string): Promise<PptFile[]> {
-    return await db
-      .select()
-      .from(pptFiles)
-      .where(eq(pptFiles.subjectId, subjectId))
-      .orderBy(desc(pptFiles.createdAt));
-  }
-
-  async getPptCourse(id: string): Promise<PptCourse | undefined> {
-    const [course] = await db.select().from(pptCourses).where(eq(pptCourses.id, id));
-    return course;
-  }
 
 }
 

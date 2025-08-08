@@ -11,7 +11,7 @@ import BatchCard from "@/components/batch-card";
 import GridViewToggle, { getGridClassName } from "@/components/grid-view-toggle";
 
 import { useViewMode } from "@/hooks/use-view-mode";
-import { GraduationCap, LogOut, Settings, FileText, Presentation } from "lucide-react";
+import { GraduationCap, LogOut, Settings, FileText } from "lucide-react";
 import type { Batch } from "@shared/schema";
 
 export default function Home() {
@@ -137,30 +137,6 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Content Type Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          <Link href="/ppt-content">
-            <Card className="cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-blue-50 to-indigo-100 border-blue-200">
-              <CardContent className="p-6 text-center">
-                <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
-                  <Presentation className="h-8 w-8 text-blue-600" />
-                </div>
-                <h3 className="text-xl font-semibold text-gray-800 mb-2">PPT Presentations</h3>
-                <p className="text-gray-600 text-sm">Interactive presentations with smooth slide transitions and animations</p>
-              </CardContent>
-            </Card>
-          </Link>
-
-          <Card className="bg-gradient-to-br from-green-50 to-emerald-100 border-green-200">
-            <CardContent className="p-6 text-center">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
-                <GraduationCap className="h-8 w-8 text-green-600" />
-              </div>
-              <h3 className="text-xl font-semibold text-gray-800 mb-2">Video Batches</h3>
-              <p className="text-gray-600 text-sm">Structured video learning with progress tracking below</p>
-            </CardContent>
-          </Card>
-        </div>
 
         {/* Video Batches Section */}
         <div className="mb-4">

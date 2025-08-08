@@ -227,138 +227,15 @@ export const insertUserProgressSchema = createInsertSchema(userProgress).omit({
 
 
 
-// PPT Management System - Hierarchical Structure  
-export const pptBatches = pgTable("ppt_batches", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  title: varchar("title", { length: 255 }).notNull(),
-  description: text("description"),
-  isActive: boolean("is_active").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-export const pptCourses = pgTable("ppt_courses", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  title: varchar("title", { length: 255 }).notNull(),
-  description: text("description"),
-  batchId: varchar("batch_id").references(() => pptBatches.id, { onDelete: "cascade" }),
-  isActive: boolean("is_active").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-export const pptSubjects = pgTable("ppt_subjects", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  title: varchar("title", { length: 255 }).notNull(),
-  description: text("description"),
-  courseId: varchar("course_id").references(() => pptCourses.id, { onDelete: "cascade" }),
-  batchId: varchar("batch_id").references(() => pptBatches.id, { onDelete: "cascade" }),
-  isActive: boolean("is_active").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
-
-export const pptFiles = pgTable("ppt_files", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  title: varchar("title", { length: 255 }).notNull(),
-  description: text("description"),
-  subjectId: varchar("subject_id").references(() => pptSubjects.id, { onDelete: "cascade" }),
-  courseId: varchar("course_id").references(() => pptCourses.id, { onDelete: "cascade" }),
-  batchId: varchar("batch_id").references(() => pptBatches.id, { onDelete: "cascade" }),
-  fileUrl: varchar("file_url").notNull(),
-  embedUrl: varchar("embed_url"), // For Google Drive, OneDrive embeds
-  platform: varchar("platform").default("upload"), // upload, google_drive, onedrive
-  fileSize: integer("file_size"), // in bytes
-  slideCount: integer("slide_count"),
-  thumbnailUrl: varchar("thumbnail_url"),
-  isActive: boolean("is_active").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-  updatedAt: timestamp("updated_at").defaultNow(),
-});
 
 
 
-// Relations for PPT System
-export const pptBatchesRelations = relations(pptBatches, ({ many }) => ({
-  courses: many(pptCourses),
-  subjects: many(pptSubjects),
-  files: many(pptFiles),
-}));
-
-export const pptCoursesRelations = relations(pptCourses, ({ one, many }) => ({
-  batch: one(pptBatches, {
-    fields: [pptCourses.batchId],
-    references: [pptBatches.id],
-  }),
-  subjects: many(pptSubjects),
-  files: many(pptFiles),
-}));
-
-export const pptSubjectsRelations = relations(pptSubjects, ({ one, many }) => ({
-  batch: one(pptBatches, {
-    fields: [pptSubjects.batchId],
-    references: [pptBatches.id],
-  }),
-  course: one(pptCourses, {
-    fields: [pptSubjects.courseId],
-    references: [pptCourses.id],
-  }),
-  files: many(pptFiles),
-}));
-
-export const pptFilesRelations = relations(pptFiles, ({ one }) => ({
-  batch: one(pptBatches, {
-    fields: [pptFiles.batchId],
-    references: [pptBatches.id],
-  }),
-  course: one(pptCourses, {
-    fields: [pptFiles.courseId],
-    references: [pptCourses.id],
-  }),
-  subject: one(pptSubjects, {
-    fields: [pptFiles.subjectId],
-    references: [pptSubjects.id],
-  }),
-}));
 
 
 
-// Type exports for PPT system
-export type PptBatch = typeof pptBatches.$inferSelect;
-export type PptCourse = typeof pptCourses.$inferSelect;
-export type PptSubject = typeof pptSubjects.$inferSelect;
-export type PptFile = typeof pptFiles.$inferSelect;
-export type InsertPptBatch = z.infer<typeof insertPptBatchSchema>;
-export type InsertPptCourse = z.infer<typeof insertPptCourseSchema>;
-export type InsertPptSubject = z.infer<typeof insertPptSubjectSchema>;
-export type InsertPptFile = z.infer<typeof insertPptFileSchema>;
 
 
 
-// PPT Insert Schemas (moved after table definitions)
-export const insertPptBatchSchema = createInsertSchema(pptBatches).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export const insertPptCourseSchema = createInsertSchema(pptCourses).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export const insertPptSubjectSchema = createInsertSchema(pptSubjects).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
-
-export const insertPptFileSchema = createInsertSchema(pptFiles).omit({
-  id: true,
-  createdAt: true,
-  updatedAt: true,
-});
 
 // Types
 export type UpsertUser = typeof users.$inferInsert;

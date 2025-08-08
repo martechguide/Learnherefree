@@ -12,10 +12,6 @@ import {
   insertWhitelistedEmailSchema,
   insertUserProgressSchema,
   insertMultiPlatformVideoSchema,
-  insertPptBatchSchema,
-  insertPptCourseSchema,
-  insertPptSubjectSchema,
-  insertPptFileSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -621,19 +617,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
 
-  // Get all PPT files with folder information for admin
-  app.get("/api/admin/ppt/all-files", mockAuthMiddleware, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      
-      const files = await storage.getAllPptFilesWithStructure();
-      res.json(files);
-    } catch (error) {
-      console.error("Error fetching all PPT files:", error);
-      res.status(500).json({ message: "Failed to fetch PPT files" });
-    }
-  });
 
   const httpServer = createServer(app);
   return httpServer;
