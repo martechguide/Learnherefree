@@ -28,6 +28,7 @@ import type { Batch, Course, Subject, Video as VideoType, InsertBatch, InsertCou
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 import MonetizationSetup from "@/pages/monetization-setup";
 import AdLocationManager from "@/components/ads/ad-location-manager";
+import AdsterraIntegration from "@/components/ads/adsterra-integration";
 
 
 
@@ -895,6 +896,14 @@ export default function AdminDashboard() {
                     <DollarSign className="h-3 w-3 sm:h-4 sm:w-4 mr-1 flex-shrink-0" />
                     <span className="hidden md:inline">Ad Management</span>
                     <span className="md:hidden">Ads</span>
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="adsterra" 
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 sm:px-2 lg:px-3 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap flex-shrink-0 min-w-0"
+                  >
+                    <TrendingUp className="h-3 w-3 sm:h-4 sm:w-4 mr-1 flex-shrink-0" />
+                    <span className="hidden md:inline">Adsterra Network</span>
+                    <span className="md:hidden">Adsterra</span>
                   </TabsTrigger>
 
 
@@ -2441,6 +2450,24 @@ export default function AdminDashboard() {
                 </div>
 
                 <AdLocationManager />
+              </div>
+            </TabsContent>
+
+            {/* Adsterra Network Tab */}
+            <TabsContent value="adsterra" className="p-6 mt-0">
+              <div className="space-y-6">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-900">Adsterra Network Integration</h3>
+                    <p className="text-sm text-gray-600">Configure high-CPM Adsterra ads with $2-8 rates and NET-15 payments</p>
+                  </div>
+                  <Badge variant="secondary" className="bg-green-100 text-green-800">
+                    <TrendingUp className="h-3 w-3 mr-1" />
+                    High CPM Network
+                  </Badge>
+                </div>
+
+                <AdsterraIntegration />
               </div>
             </TabsContent>
 

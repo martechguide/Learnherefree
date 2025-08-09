@@ -1,6 +1,6 @@
 # Overview
 
-This is a full-stack educational video learning platform built with React, Express, and PostgreSQL. The application provides structured learning through batches and subjects, with video content delivery and progress tracking. It features Replit OAuth authentication with email whitelist access control, ensuring only authorized users can access the learning materials.
+This is a full-stack educational video learning platform built with React, Express, and PostgreSQL. The application provides structured learning through batches and subjects, with video content delivery and progress tracking. It features Replit OAuth authentication with email whitelist access control, ensuring only authorized users can access the learning materials. The platform includes comprehensive ad monetization with Adsterra network integration for high-CPM revenue generation.
 
 # User Preferences
 
@@ -57,7 +57,7 @@ Preferred communication style: Simple, everyday language.
 - **Timeline Scrubbing**: Interactive seek bar for precise video navigation
 
 ## Video Monetization System
-- **Multi-Platform Integration**: Adsterra ($15-25 CPM), Google AdSense ($8-15 CPM), PropellerAds ($5-12 CPM), Meta Audience Network ($7-12 CPM)
+- **Multi-Platform Integration**: Adsterra ($2-8 CPM), Google AdSense ($8-15 CPM), PropellerAds ($5-12 CPM), Meta Audience Network ($7-12 CPM)
 - **Revenue Potential**: $25-50 per 1,000 views with optimized multi-platform setup
 - **Ad Types**: Pre-roll video ads (highest CPM), mid-roll ads, banner overlays, post-roll display ads
 - **MonetizedVideoPlayer**: Advanced video component with integrated ad management and real-time earnings tracking
@@ -68,6 +68,18 @@ Preferred communication style: Simple, everyday language.
 - **Content Protection**: Video protection system maintained while enabling monetization
 - **Setup Guide**: Complete `/monetization` page with platform comparisons, implementation steps, and live demo
 - **Implementation Ready**: Production-ready components with placeholder configuration for immediate deployment
+
+## Adsterra Network Integration
+- **High CPM Rates**: $2-8 per 1,000 impressions with eCPM optimization model
+- **Fast Approval**: No traffic minimums, quick publisher registration process
+- **Payment Terms**: NET-15 payments via PayPal, wire transfer, Paxum, cryptocurrency
+- **Real API Integration**: Publisher API endpoints for stats, placements, and domain management
+- **Ad Formats**: Banner (728x90, 320x50, 300x250), Native content ads, Popunders, Social bars
+- **Responsive Components**: `AdsterraBanner` and `ResponsiveAdsterraBanner` with device-specific sizing
+- **Admin Dashboard**: Dedicated Adsterra tab with configuration, performance metrics, and code generation
+- **Non-Intrusive Strategy**: Bottom banner placement only to maintain user experience
+- **Location Controls**: Activate/deactivate ads per page location with revenue tracking
+- **Code Generation**: Automatic ad code generation with proper Adsterra script integration
 
 
 

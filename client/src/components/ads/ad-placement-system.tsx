@@ -3,9 +3,10 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { X, ExternalLink, Star, TrendingUp, Users, Play } from 'lucide-react';
+import { ResponsiveAdsterraBanner } from './adsterra-banner';
 
 export type AdType = 'banner' | 'native' | 'social' | 'video-overlay' | 'sidebar' | 'footer';
-export type AdNetwork = 'propellerads' | 'ezoic' | 'connatix' | 'mediavine' | 'custom';
+export type AdNetwork = 'propellerads' | 'ezoic' | 'connatix' | 'mediavine' | 'adsterra' | 'custom';
 export type AdPosition = 'top' | 'bottom' | 'left' | 'right' | 'center' | 'floating';
 
 export interface AdConfig {
@@ -118,6 +119,45 @@ const sampleAds: AdConfig[] = [
     clickUrl: '#',
     isActive: true,
     cpm: 19.80
+  },
+  // Adsterra - High CPM Network
+  {
+    id: 'adsterra-banner-1',
+    type: 'banner',
+    network: 'adsterra',
+    position: 'bottom',
+    title: 'Premium Educational Tools',
+    content: 'Boost your learning with professional-grade tools. Special discount for students!',
+    imageUrl: 'https://via.placeholder.com/728x90/16A34A/white?text=Adsterra+Banner+728x90',
+    clickUrl: '#',
+    isActive: true,
+    showCloseButton: true,
+    cpm: 6.50
+  },
+  {
+    id: 'adsterra-mobile-1',
+    type: 'banner',
+    network: 'adsterra',
+    position: 'bottom',
+    title: 'Learning Apps',
+    content: 'Download the most popular learning apps of 2025.',
+    imageUrl: 'https://via.placeholder.com/320x50/16A34A/white?text=Adsterra+Mobile+320x50',
+    clickUrl: '#',
+    isActive: true,
+    showCloseButton: true,
+    cpm: 4.25
+  },
+  {
+    id: 'adsterra-native-1',
+    type: 'native',
+    network: 'adsterra',
+    position: 'center',
+    title: 'Recommended Learning Resources',
+    content: 'Enhance your skills with these expert-recommended courses and tools.',
+    imageUrl: 'https://via.placeholder.com/300x250/16A34A/white?text=Adsterra+Native',
+    clickUrl: '#',
+    isActive: false,
+    cpm: 12.80
   }
 ];
 
@@ -182,6 +222,7 @@ export default function AdPlacementSystem({
       case 'ezoic': return 'bg-red-100 text-red-800';
       case 'connatix': return 'bg-purple-100 text-purple-800';
       case 'mediavine': return 'bg-yellow-100 text-yellow-800';
+      case 'adsterra': return 'bg-green-100 text-green-800';
       default: return 'bg-gray-100 text-gray-800';
     }
   };
