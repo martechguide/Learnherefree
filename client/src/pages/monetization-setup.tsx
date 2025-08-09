@@ -131,19 +131,7 @@ export default function MonetizationSetup() {
         </div>
       </Card>
 
-      {/* Market Update Alert */}
-      <Card className="mb-6 p-4 bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800">
-        <div className="flex items-start gap-3">
-          <AlertTriangle className="h-5 w-5 text-orange-600 mt-0.5" />
-          <div>
-            <h3 className="font-semibold text-orange-800 dark:text-orange-200">Important Update</h3>
-            <p className="text-sm text-orange-700 dark:text-orange-300 mt-1">
-              Adsterra stopped providing VAST video ads in 2024. Google AdSense has strict approval requirements. 
-              The "Updated Networks" tab shows the best current alternatives with easier approval processes.
-            </p>
-          </div>
-        </div>
-      </Card>
+
 
       <Tabs defaultValue="updated" className="space-y-6">
         <TabsList className="grid w-full grid-cols-4 lg:grid-cols-7">
@@ -265,37 +253,6 @@ export default function MonetizationSetup() {
           </p>
           
           <AdvancedVideoPlayer />
-
-          {/* Network Status Alert */}
-          <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 p-4 rounded mb-6">
-            <div className="flex items-start gap-3">
-              <AlertTriangle className="h-5 w-5 text-orange-600 mt-0.5" />
-              <div>
-                <h3 className="font-semibold text-orange-800 dark:text-orange-200 mb-2">
-                  2024+ Network Updates - Important Changes
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <h4 className="font-medium text-orange-700 dark:text-orange-300 mb-1">No Longer Available:</h4>
-                    <ul className="text-orange-600 dark:text-orange-400 space-y-1">
-                      <li>• <s>Adsterra VAST Video Ads</s> (Discontinued 2024)</li>
-                      <li>• <s>Google AdSense</s> (Strict approval requirements)</li>
-                      <li>• <s>VDO.ai</s> (Limited availability)</li>
-                    </ul>
-                  </div>
-                  <div>
-                    <h4 className="font-medium text-orange-700 dark:text-orange-300 mb-1">Working Alternatives:</h4>
-                    <ul className="text-orange-600 dark:text-orange-400 space-y-1">
-                      <li>• <strong>PropellerAds</strong> - Instant approval, no video ads</li>
-                      <li>• <strong>Ezoic</strong> - High CPM, traffic requirements</li>
-                      <li>• <strong>Connatix</strong> - Video specialists</li>
-                      <li>• <strong>Mediavine</strong> - Premium network</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
             <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded">
