@@ -18,6 +18,7 @@ import {
   Copy
 } from 'lucide-react';
 import VideoImplementationGuide from './video-implementation-guide';
+import AdsterraManagementGuide from './adsterra-management-guide';
 
 interface NetworkConfiguration {
   id: string;
@@ -901,10 +902,11 @@ export default function AdNetworkManagement() {
       </Card>
 
       <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="overview">Network Overview</TabsTrigger>
           <TabsTrigger value="configuration">Configuration</TabsTrigger>
           <TabsTrigger value="implementation">Implementation Guide</TabsTrigger>
+          <TabsTrigger value="adsterra">Adsterra Management</TabsTrigger>
         </TabsList>
 
         {/* Overview Tab */}
@@ -1111,6 +1113,11 @@ export default function AdNetworkManagement() {
         {/* Implementation Guide Tab */}
         <TabsContent value="implementation" className="space-y-6">
           <VideoImplementationGuide />
+        </TabsContent>
+
+        {/* Adsterra Management Tab */}
+        <TabsContent value="adsterra" className="space-y-6">
+          <AdsterraManagementGuide />
         </TabsContent>
       </Tabs>
     </div>
