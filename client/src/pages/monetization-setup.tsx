@@ -266,29 +266,60 @@ export default function MonetizationSetup() {
           
           <AdvancedVideoPlayer />
 
+          {/* Network Status Alert */}
+          <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 p-4 rounded mb-6">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="h-5 w-5 text-orange-600 mt-0.5" />
+              <div>
+                <h3 className="font-semibold text-orange-800 dark:text-orange-200 mb-2">
+                  2024+ Network Updates - Important Changes
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <h4 className="font-medium text-orange-700 dark:text-orange-300 mb-1">No Longer Available:</h4>
+                    <ul className="text-orange-600 dark:text-orange-400 space-y-1">
+                      <li>• <s>Adsterra VAST Video Ads</s> (Discontinued 2024)</li>
+                      <li>• <s>Google AdSense</s> (Strict approval requirements)</li>
+                      <li>• <s>VDO.ai</s> (Limited availability)</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-orange-700 dark:text-orange-300 mb-1">Working Alternatives:</h4>
+                    <ul className="text-orange-600 dark:text-orange-400 space-y-1">
+                      <li>• <strong>PropellerAds</strong> - Instant approval, no video ads</li>
+                      <li>• <strong>Ezoic</strong> - High CPM, traffic requirements</li>
+                      <li>• <strong>Connatix</strong> - Video specialists</li>
+                      <li>• <strong>Mediavine</strong> - Premium network</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
             <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded">
-              <h3 className="font-semibold text-green-800 dark:text-green-200 mb-2">Available Ad Types:</h3>
+              <h3 className="font-semibold text-green-800 dark:text-green-200 mb-2">Available Ad Types (Updated 2024):</h3>
               <ul className="text-sm text-green-700 dark:text-green-300 space-y-1">
-                <li>• Pre-Roll Ads (5-15s with skip options)</li>
-                <li>• Mid-Roll Ads (10-20s during playback)</li>
-                <li>• Post-Roll Ads (5-10s after video)</li>
-                <li>• Banner Overlays (dismissible)</li>
-                <li>• Social Bar Ads (sticky notifications)</li>
-                <li>• Popunder Ads (background windows)</li>
-                <li>• Native Ads (content-matching)</li>
+                <li>• Pre-Roll Video Ads (Ezoic, Connatix only)</li>
+                <li>• Mid-Roll Video Ads (Ezoic, Connatix only)</li>
+                <li>• Post-Roll Video Ads (Ezoic, Connatix only)</li>
+                <li>• Banner Overlays (All networks)</li>
+                <li>• Social Bar Ads (PropellerAds)</li>
+                <li>• Popunder Ads (PropellerAds)</li>
+                <li>• Native Content Ads (PropellerAds, Ezoic)</li>
               </ul>
             </div>
             <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded">
-              <h3 className="font-semibold text-blue-800 dark:text-blue-200 mb-2">Testing Features:</h3>
+              <h3 className="font-semibold text-blue-800 dark:text-blue-200 mb-2">Approval Requirements:</h3>
               <ul className="text-sm text-blue-700 dark:text-blue-300 space-y-1">
-                <li>• Live revenue tracking per impression</li>
-                <li>• Individual ad network on/off toggles</li>
-                <li>• Frequency and duration controls</li>
-                <li>• Skip timer customization</li>
-                <li>• Sample ads for all networks</li>
-                <li>• Real-time CPM calculations</li>
-                <li>• Network performance comparison</li>
+                <li>• <strong>PropellerAds</strong>: Instant approval</li>
+                <li>• <strong>Ezoic</strong>: 10K+ monthly page views</li>
+                <li>• <strong>Connatix</strong>: Video content focus</li>
+                <li>• <strong>Mediavine</strong>: 50K+ monthly sessions</li>
+                <li>• Enhanced skip controls and revenue tracking</li>
+                <li>• Real-time CPM: $4.20-$18.75</li>
+                <li>• Network comparison and optimization</li>
               </ul>
             </div>
           </div>

@@ -74,145 +74,145 @@ export default function AdvancedVideoPlayer() {
   
   const [showAdSettings, setShowAdSettings] = useState(false);
 
-  // Network configurations
+  // Updated Network configurations - Working alternatives 2024+
   const [networkConfigs, setNetworkConfigs] = useState<Record<string, NetworkConfig>>({
-    'adsterra': {
+    'propellerads': {
       enabled: true,
       publisherId: '',
       preRoll: { 
-        enabled: true, frequency: 1, duration: 15, skipAfter: 5, allowSkip: true, 
-        forceWatch: 3, skipButtonText: "Skip Ad", skipReward: 2.0 
+        enabled: false, frequency: 0, duration: 0, skipAfter: 0, allowSkip: false, 
+        forceWatch: 0, skipButtonText: "Skip", skipReward: 0 
       },
       midRoll: { 
-        enabled: true, frequency: 2, duration: 20, skipAfter: 5, allowSkip: true, 
-        forceWatch: 4, skipButtonText: "Skip Ad", skipReward: 3.0 
+        enabled: false, frequency: 0, duration: 0, skipAfter: 0, allowSkip: false, 
+        forceWatch: 0, skipButtonText: "Skip", skipReward: 0 
       },
       postRoll: { 
-        enabled: true, frequency: 1, duration: 10, skipAfter: 3, allowSkip: true, 
-        forceWatch: 2, skipButtonText: "Skip Ad", skipReward: 1.5 
+        enabled: false, frequency: 0, duration: 0, skipAfter: 0, allowSkip: false, 
+        forceWatch: 0, skipButtonText: "Skip", skipReward: 0 
       },
       bannerOverlay: { 
-        enabled: true, frequency: 3, duration: 30, skipAfter: 0, allowSkip: true, 
-        forceWatch: 0, skipButtonText: "✕", skipReward: 0.5 
+        enabled: true, frequency: 2, duration: 30, skipAfter: 0, allowSkip: true, 
+        forceWatch: 0, skipButtonText: "✕", skipReward: 0.8 
       },
       socialBar: { 
         enabled: true, frequency: 1, duration: 0, skipAfter: 0, allowSkip: true, 
-        forceWatch: 0, skipButtonText: "✕", skipReward: 0.3 
+        forceWatch: 0, skipButtonText: "✕", skipReward: 0.4 
       },
       popunder: { 
         enabled: true, frequency: 1, duration: 0, skipAfter: 0, allowSkip: false, 
-        forceWatch: 0, skipButtonText: "Close", skipReward: 0.8 
+        forceWatch: 0, skipButtonText: "Close", skipReward: 1.2 
       },
       native: { 
-        enabled: true, frequency: 2, duration: 0, skipAfter: 0, allowSkip: true, 
-        forceWatch: 0, skipButtonText: "✕", skipReward: 0.7 
+        enabled: true, frequency: 3, duration: 0, skipAfter: 0, allowSkip: true, 
+        forceWatch: 0, skipButtonText: "✕", skipReward: 0.9 
       }
     },
-    'vdo-ai': {
+    'ezoic': {
       enabled: true,
       publisherId: '',
       preRoll: { 
         enabled: true, frequency: 1, duration: 15, skipAfter: 5, allowSkip: true, 
-        forceWatch: 4, skipButtonText: "Skip >>", skipReward: 2.2 
+        forceWatch: 5, skipButtonText: "Skip Ad", skipReward: 2.5 
       },
       midRoll: { 
-        enabled: true, frequency: 2, duration: 20, skipAfter: 5, allowSkip: true, 
-        forceWatch: 5, skipButtonText: "Skip >>", skipReward: 3.5 
+        enabled: true, frequency: 1, duration: 20, skipAfter: 5, allowSkip: true, 
+        forceWatch: 6, skipButtonText: "Skip Ad", skipReward: 3.8 
       },
       postRoll: { 
-        enabled: true, frequency: 1, duration: 10, skipAfter: 3, allowSkip: true, 
-        forceWatch: 3, skipButtonText: "Skip >>", skipReward: 1.8 
+        enabled: true, frequency: 1, duration: 12, skipAfter: 3, allowSkip: true, 
+        forceWatch: 3, skipButtonText: "Skip Ad", skipReward: 2.0 
       },
       bannerOverlay: { 
         enabled: true, frequency: 2, duration: 25, skipAfter: 0, allowSkip: true, 
+        forceWatch: 0, skipButtonText: "Close", skipReward: 0.7 
+      }
+    },
+    'connatix': {
+      enabled: true,
+      publisherId: '',
+      preRoll: { 
+        enabled: true, frequency: 1, duration: 12, skipAfter: 5, allowSkip: true, 
+        forceWatch: 4, skipButtonText: "Skip >>", skipReward: 2.8 
+      },
+      midRoll: { 
+        enabled: true, frequency: 2, duration: 18, skipAfter: 5, allowSkip: true, 
+        forceWatch: 5, skipButtonText: "Skip >>", skipReward: 4.2 
+      },
+      postRoll: { 
+        enabled: true, frequency: 1, duration: 10, skipAfter: 3, allowSkip: true, 
+        forceWatch: 2, skipButtonText: "Skip >>", skipReward: 1.9 
+      },
+      bannerOverlay: { 
+        enabled: true, frequency: 3, duration: 20, skipAfter: 0, allowSkip: true, 
         forceWatch: 0, skipButtonText: "Close", skipReward: 0.6 
       }
     },
-    'exoclick': {
+    'mediavine': {
       enabled: false,
       publisherId: '',
       preRoll: { 
-        enabled: true, frequency: 1, duration: 10, skipAfter: 3, allowSkip: true, 
-        forceWatch: 2, skipButtonText: "Skip", skipReward: 1.5 
+        enabled: true, frequency: 1, duration: 15, skipAfter: 5, allowSkip: true, 
+        forceWatch: 5, skipButtonText: "Skip", skipReward: 3.2 
       },
       midRoll: { 
-        enabled: true, frequency: 3, duration: 15, skipAfter: 3, allowSkip: true, 
-        forceWatch: 2, skipButtonText: "Skip", skipReward: 2.5 
+        enabled: true, frequency: 1, duration: 20, skipAfter: 5, allowSkip: true, 
+        forceWatch: 6, skipButtonText: "Skip", skipReward: 4.5 
       },
       postRoll: { 
-        enabled: true, frequency: 1, duration: 8, skipAfter: 2, allowSkip: true, 
-        forceWatch: 1, skipButtonText: "Skip", skipReward: 1.2 
+        enabled: true, frequency: 1, duration: 12, skipAfter: 3, allowSkip: true, 
+        forceWatch: 3, skipButtonText: "Skip", skipReward: 2.3 
       },
       bannerOverlay: { 
-        enabled: true, frequency: 4, duration: 20, skipAfter: 0, allowSkip: true, 
-        forceWatch: 0, skipButtonText: "X", skipReward: 0.4 
-      }
-    },
-    'clickadilla': {
-      enabled: false,
-      publisherId: '',
-      preRoll: { 
-        enabled: true, frequency: 1, duration: 12, skipAfter: 4, allowSkip: true, 
-        forceWatch: 3, skipButtonText: "Skip Ad", skipReward: 1.8 
-      },
-      midRoll: { 
-        enabled: true, frequency: 2, duration: 18, skipAfter: 4, allowSkip: true, 
-        forceWatch: 4, skipButtonText: "Skip Ad", skipReward: 2.8 
-      },
-      postRoll: { 
-        enabled: true, frequency: 1, duration: 10, skipAfter: 3, allowSkip: true, 
-        forceWatch: 2, skipButtonText: "Skip Ad", skipReward: 1.4 
-      },
-      bannerOverlay: { 
-        enabled: true, frequency: 3, duration: 30, skipAfter: 0, allowSkip: true, 
-        forceWatch: 0, skipButtonText: "Close", skipReward: 0.5 
+        enabled: true, frequency: 2, duration: 30, skipAfter: 0, allowSkip: true, 
+        forceWatch: 0, skipButtonText: "✕", skipReward: 0.8 
       }
     }
   });
 
-  // Sample test ads
+  // Updated Sample test ads for working networks 2024+
   const sampleAds = {
     'pre-roll': {
-      title: 'Sample Pre-Roll Ad',
-      content: 'Premium Product Advertisement',
+      title: 'Video Pre-Roll Ad (Ezoic/Connatix)',
+      content: 'High-quality brand advertisement with VAST compliance',
       duration: 15,
-      cpm: 8.50
+      cpm: 12.50
     },
     'mid-roll': {
-      title: 'Sample Mid-Roll Ad', 
-      content: 'Service Advertisement',
+      title: 'Video Mid-Roll Ad (Ezoic/Connatix)', 
+      content: 'Premium service advertisement during content',
       duration: 20,
-      cpm: 12.25
+      cpm: 18.75
     },
     'post-roll': {
-      title: 'Sample Post-Roll Ad',
-      content: 'Brand Advertisement',
-      duration: 10,
-      cpm: 6.75
+      title: 'Video Post-Roll Ad (Ezoic/Connatix)',
+      content: 'Engaging brand promotion after video completion',
+      duration: 12,
+      cpm: 9.25
     },
     'banner': {
-      title: 'Banner Overlay',
-      content: 'Visit our website for exclusive deals',
+      title: 'Banner Overlay (All Networks)',
+      content: 'Visit our website for exclusive deals - Easy approval',
       duration: 30,
-      cpm: 4.20
+      cpm: 6.80
     },
     'social': {
-      title: 'Social Bar Ad',
-      content: 'Join thousands of satisfied customers',
+      title: 'Social Bar Ad (PropellerAds)',
+      content: 'Join thousands of satisfied customers - No approval needed',
       duration: 0,
-      cpm: 3.50
+      cpm: 4.20
     },
     'popunder': {
-      title: 'Popunder Ad',
-      content: 'Discover amazing offers',
+      title: 'Popunder Ad (PropellerAds)',
+      content: 'Discover amazing offers - Instant approval available',
       duration: 0,
-      cpm: 5.80
+      cpm: 8.50
     },
     'native': {
-      title: 'Native Ad',
-      content: 'Recommended for you',
+      title: 'Native Content Ad (PropellerAds/Ezoic)',
+      content: 'Recommended content matching your audience',
       duration: 0,
-      cpm: 7.30
+      cpm: 11.30
     }
   };
 
@@ -244,7 +244,7 @@ export default function AdvancedVideoPlayer() {
       } else {
         // Check for pre-roll ad first
         if (currentTime === 0 && shouldShowAd('pre-roll')) {
-          showAd('pre-roll', 'adsterra');
+          showAd('pre-roll', 'ezoic');
           return;
         }
         videoRef.current.play();
@@ -353,12 +353,12 @@ export default function AdvancedVideoPlayer() {
       if (Math.floor(time) === 30 && shouldShowAd('mid-roll')) {
         videoRef.current.pause();
         setIsPlaying(false);
-        showAd('mid-roll', 'adsterra');
+        showAd('mid-roll', 'connatix');
       }
       
       // Show banner overlay randomly
       if (Math.floor(time) % 45 === 0 && shouldShowAd('bannerOverlay')) {
-        showAd('banner', 'vdo-ai');
+        showAd('banner', 'propellerads');
       }
     }
   };
@@ -366,7 +366,7 @@ export default function AdvancedVideoPlayer() {
   const handleVideoEnd = () => {
     setIsPlaying(false);
     if (shouldShowAd('post-roll')) {
-      showAd('post-roll', 'adsterra');
+      showAd('post-roll', 'ezoic');
     }
   };
 
@@ -374,7 +374,15 @@ export default function AdvancedVideoPlayer() {
     // Simulate popunder (would normally open new window)
     console.log(`Popunder ad triggered from ${network}`);
     setTimeout(() => {
-      setCurrentAd({ type: null, network: '', timeLeft: 0, skippable: false });
+      setCurrentAd({ 
+        type: null, 
+        network: '', 
+        timeLeft: 0, 
+        watchedTime: 0,
+        skippable: false, 
+        canSkipNow: false,
+        wasSkipped: false
+      });
     }, 2000);
   };
 
@@ -382,7 +390,15 @@ export default function AdvancedVideoPlayer() {
     // Show social bar for longer duration
     setTimeout(() => {
       if (currentAd.type === 'social') {
-        setCurrentAd({ type: null, network: '', timeLeft: 0, skippable: false });
+        setCurrentAd({ 
+          type: null, 
+          network: '', 
+          timeLeft: 0, 
+          watchedTime: 0,
+          skippable: false, 
+          canSkipNow: false,
+          wasSkipped: false
+        });
       }
     }, 5000);
   };
@@ -706,28 +722,28 @@ export default function AdvancedVideoPlayer() {
           )}
         </div>
 
-        {/* Test Ad Buttons */}
+        {/* Test Ad Buttons - Updated Networks 2024+ */}
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button onClick={() => showAd('pre-roll', 'adsterra')} size="sm" variant="outline">
-            Test Pre-Roll
+          <Button onClick={() => showAd('pre-roll', 'ezoic')} size="sm" variant="outline">
+            Test Pre-Roll (Ezoic)
           </Button>
-          <Button onClick={() => showAd('mid-roll', 'vdo-ai')} size="sm" variant="outline">
-            Test Mid-Roll
+          <Button onClick={() => showAd('mid-roll', 'connatix')} size="sm" variant="outline">
+            Test Mid-Roll (Connatix)
           </Button>
-          <Button onClick={() => showAd('post-roll', 'adsterra')} size="sm" variant="outline">
-            Test Post-Roll
+          <Button onClick={() => showAd('post-roll', 'ezoic')} size="sm" variant="outline">
+            Test Post-Roll (Ezoic)
           </Button>
-          <Button onClick={() => showAd('banner', 'clickadilla')} size="sm" variant="outline">
-            Test Banner
+          <Button onClick={() => showAd('banner', 'propellerads')} size="sm" variant="outline">
+            Test Banner (PropellerAds)
           </Button>
-          <Button onClick={() => showAd('social', 'adsterra')} size="sm" variant="outline">
-            Test Social Bar
+          <Button onClick={() => showAd('social', 'propellerads')} size="sm" variant="outline">
+            Test Social Bar (PropellerAds)
           </Button>
-          <Button onClick={() => showAd('popunder', 'adsterra')} size="sm" variant="outline">
-            Test Popunder
+          <Button onClick={() => showAd('popunder', 'propellerads')} size="sm" variant="outline">
+            Test Popunder (PropellerAds)
           </Button>
-          <Button onClick={() => showAd('native', 'exoclick')} size="sm" variant="outline">
-            Test Native
+          <Button onClick={() => showAd('native', 'propellerads')} size="sm" variant="outline">
+            Test Native (PropellerAds)
           </Button>
           <Button 
             onClick={() => setAdRevenue({
