@@ -358,11 +358,120 @@ export default function AdsterraManagementGuide() {
 
         {/* Configuration Tab */}
         <TabsContent value="config" className="space-y-6">
+          {/* Clear Explanation Card */}
+          <Card className="border-2 border-blue-200 bg-blue-50 dark:bg-blue-950">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-blue-800 dark:text-blue-200">
+                <AlertCircle className="h-6 w-6" />
+                आपका सवाल: IDs paste करना है या Ads Code?
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="bg-green-100 dark:bg-green-900 p-4 rounded-lg border border-green-300">
+                  <h3 className="font-bold text-green-800 dark:text-green-200 mb-2 flex items-center gap-2">
+                    <CheckCircle className="h-5 w-5" />
+                    Option 1: सिर्फ IDs paste करें (RECOMMENDED)
+                  </h3>
+                  <ul className="text-sm text-green-700 dark:text-green-300 space-y-1">
+                    <li>• Adsterra से सिर्फ Publisher ID लें</li>
+                    <li>• Zone ID भी copy करें</li>
+                    <li>• यहाँ नीचे paste करें</li>
+                    <li>• हमारा system ads code बना देगा</li>
+                    <li>• बहुत आसान तरीका है!</li>
+                  </ul>
+                </div>
+                
+                <div className="bg-yellow-100 dark:bg-yellow-900 p-4 rounded-lg border border-yellow-300">
+                  <h3 className="font-bold text-yellow-800 dark:text-yellow-200 mb-2 flex items-center gap-2">
+                    <AlertCircle className="h-5 w-5" />
+                    Option 2: Manual Ads Code paste करें
+                  </h3>
+                  <ul className="text-sm text-yellow-700 dark:text-yellow-300 space-y-1">
+                    <li>• Adsterra में ads unit create करें</li>
+                    <li>• HTML/JavaScript code मिलेगा</li>
+                    <li>• उस code को manually paste करें</li>
+                    <li>• थोड़ा complex है</li>
+                    <li>• Advanced users के लिए है</li>
+                  </ul>
+                </div>
+              </div>
+              
+              <div className="bg-blue-100 dark:bg-blue-900 p-4 rounded-lg">
+                <h4 className="font-bold text-blue-800 dark:text-blue-200 mb-2">
+                  हमारी सलाह: Option 1 use करें!
+                </h4>
+                <p className="text-blue-700 dark:text-blue-300 text-sm">
+                  बस Publisher ID और Zone ID paste करिए, बाकी काम हमारा system कर देगा। 
+                  यह ज्यादा आसान और safe है।
+                </p>
+              </div>
+              
+              {/* Visual Flow Diagram */}
+              <div className="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900 dark:to-pink-900 p-6 rounded-lg border">
+                <h4 className="font-bold text-purple-800 dark:text-purple-200 mb-4 text-center">
+                  🔄 Exact Process Flow (बिल्कुल यही करना है)
+                </h4>
+                
+                <div className="grid md:grid-cols-4 gap-4">
+                  <div className="text-center">
+                    <div className="bg-blue-500 text-white rounded-full w-12 h-12 mx-auto flex items-center justify-center font-bold text-lg mb-2">1</div>
+                    <div className="bg-white dark:bg-gray-800 p-3 rounded-lg shadow">
+                      <h5 className="font-semibold text-sm mb-1">Adsterra Account</h5>
+                      <p className="text-xs text-gray-600 dark:text-gray-400">
+                        Adsterra.com पर publisher account बनाएं
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="text-center">
+                    <div className="bg-green-500 text-white rounded-full w-12 h-12 mx-auto flex items-center justify-center font-bold text-lg mb-2">2</div>
+                    <div className="bg-white dark:bg-gray-800 p-3 rounded-lg shadow">
+                      <h5 className="font-semibold text-sm mb-1">Copy IDs</h5>
+                      <p className="text-xs text-gray-600 dark:text-gray-400">
+                        Dashboard से Publisher ID और Zone ID copy करें
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="text-center">
+                    <div className="bg-purple-500 text-white rounded-full w-12 h-12 mx-auto flex items-center justify-center font-bold text-lg mb-2">3</div>
+                    <div className="bg-white dark:bg-gray-800 p-3 rounded-lg shadow">
+                      <h5 className="font-semibold text-sm mb-1">Paste Here</h5>
+                      <p className="text-xs text-gray-600 dark:text-gray-400">
+                        नीचे के form में IDs paste करें
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="text-center">
+                    <div className="bg-orange-500 text-white rounded-full w-12 h-12 mx-auto flex items-center justify-center font-bold text-lg mb-2">4</div>
+                    <div className="bg-white dark:bg-gray-800 p-3 rounded-lg shadow">
+                      <h5 className="font-semibold text-sm mb-1">Auto Code</h5>
+                      <p className="text-xs text-gray-600 dark:text-gray-400">
+                        हमारा system ads code बना देगा
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="mt-4 text-center">
+                  <div className="inline-flex items-center bg-green-100 dark:bg-green-900 px-4 py-2 rounded-full">
+                    <CheckCircle className="h-4 w-4 text-green-600 mr-2" />
+                    <span className="text-green-800 dark:text-green-200 text-sm font-medium">
+                      कोई ads unit create नहीं करना! सिर्फ IDs चाहिए।
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Settings className="h-5 w-5" />
-                Adsterra Configuration (Step 3 का detail)
+                Adsterra Configuration (आसान तरीका)
               </CardTitle>
               <p className="text-gray-600 dark:text-gray-400">
                 यहाँ अपनी Adsterra Publisher ID और Zone ID enter करें
