@@ -7,6 +7,7 @@ import { MonetizedVideoPlayer } from '@/components/monetization/monetized-video-
 import UpdatedVideoMonetization from '@/components/monetization/updated-video-monetization';
 import AdsterraAdTypes from '@/components/monetization/adsterra-ad-types';
 import AdditionalNetworks from '@/components/monetization/additional-networks';
+import AdvancedVideoPlayer from '@/components/monetization/advanced-video-player';
 import { DollarSign, TrendingUp, Users, PlayCircle, Settings, ExternalLink, AlertTriangle } from 'lucide-react';
 
 export default function MonetizationSetup() {
@@ -256,21 +257,41 @@ export default function MonetizationSetup() {
           </div>
         </TabsContent>
 
-        {/* Live Demo Tab */}
+        {/* Advanced Demo Tab */}
         <TabsContent value="demo" className="space-y-6">
-          <h2 className="text-2xl font-semibold">Live Monetization Demo</h2>
+          <h2 className="text-2xl font-semibold">Advanced Video Ad Testing Platform</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-6">
-            See how the monetized video player works with real-time earnings tracking
+            Complete video monetization system with all ad types, time controls, and network management
           </p>
+          
+          <AdvancedVideoPlayer />
 
-          {/* Demo Video Player */}
-          <MonetizedVideoPlayer
-            youtubeVideoId="dQw4w9WgXcQ" // Sample video ID
-            title="Sample Educational Video - Monetization Demo"
-            onProgress={(progress) => console.log('Video progress:', progress)}
-            onComplete={() => console.log('Video completed')}
-            className="max-w-4xl mx-auto"
-          />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+            <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded">
+              <h3 className="font-semibold text-green-800 dark:text-green-200 mb-2">Available Ad Types:</h3>
+              <ul className="text-sm text-green-700 dark:text-green-300 space-y-1">
+                <li>• Pre-Roll Ads (5-15s with skip options)</li>
+                <li>• Mid-Roll Ads (10-20s during playback)</li>
+                <li>• Post-Roll Ads (5-10s after video)</li>
+                <li>• Banner Overlays (dismissible)</li>
+                <li>• Social Bar Ads (sticky notifications)</li>
+                <li>• Popunder Ads (background windows)</li>
+                <li>• Native Ads (content-matching)</li>
+              </ul>
+            </div>
+            <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded">
+              <h3 className="font-semibold text-blue-800 dark:text-blue-200 mb-2">Testing Features:</h3>
+              <ul className="text-sm text-blue-700 dark:text-blue-300 space-y-1">
+                <li>• Live revenue tracking per impression</li>
+                <li>• Individual ad network on/off toggles</li>
+                <li>• Frequency and duration controls</li>
+                <li>• Skip timer customization</li>
+                <li>• Sample ads for all networks</li>
+                <li>• Real-time CPM calculations</li>
+                <li>• Network performance comparison</li>
+              </ul>
+            </div>
+          </div>
 
           {/* Demo Stats */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
