@@ -32,10 +32,10 @@ export default function VideoImplementationGuide() {
   const implementationExamples = {
     youtube: {
       name: 'YouTube/Vimeo Embed',
-      description: 'Add ads to YouTube or Vimeo embedded videos',
-      code: `<!-- Your Video Player Container -->
+      description: 'यहाँ आपको सिर्फ specific comments वाली जगह पर ad code paste करना है',
+      code: `<!-- आपका मौजूदा YouTube/Vimeo video player -->
 <div id="video-container" style="position: relative; width: 100%; max-width: 800px;">
-  <!-- YouTube/Vimeo Embed -->
+  <!-- यह आपका मौजूदा video embed है - इसे change नहीं करना है -->
   <iframe id="main-video" 
     width="100%" 
     height="450" 
@@ -44,69 +44,57 @@ export default function VideoImplementationGuide() {
     allowfullscreen>
   </iframe>
   
-  <!-- PRE-ROLL AD CODE - Paste from "Video Ad Setup" tab -->
-  <div id="preroll-ad" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 10; display: flex; align-items: center; justify-content: center;">
-    <div style="background: white; padding: 20px; border-radius: 8px; text-align: center;">
-      <!-- PASTE YOUR PRE-ROLL AD CODE HERE -->
-      <div id="adsterra-preroll"></div>
-      <button onclick="skipPrerollAd()" style="margin-top: 15px; padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px;">Skip Ad</button>
-    </div>
-  </div>
+  <!-- ❌ इस comment को DELETE करें और यहाँ PRE-ROLL AD CODE paste करें ❌ -->
+  <!-- यहाँ "Video Ad Setup" से copy किया गया Pre-Roll code paste करें -->
   
-  <!-- BANNER OVERLAY AD CODE - Paste from "Video Ad Setup" tab -->
-  <!-- PASTE YOUR BANNER OVERLAY CODE HERE -->
+  <!-- ❌ इस comment को DELETE करें और यहाँ BANNER OVERLAY AD CODE paste करें ❌ -->
+  <!-- यहाँ "Video Ad Setup" से copy किया गया Banner code paste करें -->
 </div>
 
-<script>
-function skipPrerollAd() {
-  document.getElementById('preroll-ad').style.display = 'none';
-  document.getElementById('main-video').src += '&autoplay=1';
-}
-</script>`
+<!-- ❌ इस comment को DELETE करें और यहाँ MID-ROLL/POST-ROLL SCRIPTS paste करें ❌ -->
+<!-- यहाँ "Video Ad Setup" से copy किए गए Mid-Roll और Post-Roll scripts paste करें -->`
     },
     html5: {
       name: 'HTML5 Video Player',
-      description: 'Add ads to HTML5 video players',
-      code: `<!-- Your HTML5 Video Player -->
+      description: 'यहाँ आपको comments की जगह ad codes paste करने हैं',
+      code: `<!-- आपका मौजूदा HTML5 video player -->
 <div id="video-container" style="position: relative; width: 100%; max-width: 800px;">
+  <!-- यह आपका मौजूदा video element है - इसे change नहीं करना है -->
   <video id="main-video" controls width="100%" height="450">
     <source src="your-video.mp4" type="video/mp4">
   </video>
   
-  <!-- PRE-ROLL AD CODE - Paste from "Video Ad Setup" tab -->
-  <!-- PASTE YOUR PRE-ROLL AD CODE HERE -->
+  <!-- ❌ DELETE करें: PRE-ROLL AD CODE यहाँ paste करें ❌ -->
   
-  <!-- BANNER OVERLAY AD CODE - Paste from "Video Ad Setup" tab -->
-  <!-- PASTE YOUR BANNER OVERLAY CODE HERE -->
-  
-  <!-- MID-ROLL AD CODE - Paste from "Video Ad Setup" tab -->
-  <!-- PASTE YOUR MID-ROLL AD CODE HERE -->
-  
-  <!-- POST-ROLL AD CODE - Paste from "Video Ad Setup" tab -->
-  <!-- PASTE YOUR POST-ROLL AD CODE HERE -->
+  <!-- ❌ DELETE करें: BANNER OVERLAY AD CODE यहाँ paste करें ❌ -->
 </div>
 
+<!-- ❌ DELETE करें: MID-ROLL AD SCRIPT यहाँ paste करें ❌ -->
+
+<!-- ❌ DELETE करें: POST-ROLL AD SCRIPT यहाँ paste करें ❌ -->
+
 <script>
-// Your HTML5 video is ready for ads!
-// The pasted ad codes will handle everything automatically
+// आपके ad codes यहाँ automatically काम करेंगे
 console.log('Video player with ads ready!');
 </script>`
     },
     react: {
       name: 'React Video Component',
-      description: 'Add ads to React video components',
+      description: 'React में comments की जगह ad codes paste करें',
       code: `import React, { useRef, useEffect } from 'react';
 
 function VideoPlayerWithAds({ videoSrc }) {
   const videoRef = useRef(null);
 
   useEffect(() => {
-    // PASTE YOUR MID-ROLL AD CODE HERE (inside useEffect)
-    // PASTE YOUR POST-ROLL AD CODE HERE (inside useEffect)
+    // ❌ DELETE करें: MID-ROLL AD SCRIPT यहाँ paste करें (useEffect के अंदर) ❌
+    
+    // ❌ DELETE करें: POST-ROLL AD SCRIPT यहाँ paste करें (useEffect के अंदर) ❌
   }, []);
 
   return (
     <div id="video-container" style={{ position: 'relative', width: '100%', maxWidth: '800px' }}>
+      {/* यह आपका मौजूदा video element है - इसे change नहीं करना है */}
       <video 
         ref={videoRef}
         id="main-video"
@@ -116,8 +104,9 @@ function VideoPlayerWithAds({ videoSrc }) {
         src={videoSrc}
       />
       
-      {/* PRE-ROLL AD - Paste JSX version here */}
-      {/* BANNER OVERLAY AD - Paste JSX version here */}
+      {/* ❌ DELETE करें: PRE-ROLL AD JSX यहाँ paste करें ❌ */}
+      
+      {/* ❌ DELETE करें: BANNER OVERLAY AD JSX यहाँ paste करें ❌ */}
     </div>
   );
 }
@@ -126,26 +115,25 @@ export default VideoPlayerWithAds;`
     },
     wordpress: {
       name: 'WordPress Video',
-      description: 'Add ads to WordPress video posts',
-      code: `<!-- In your WordPress post/page editor (HTML mode) -->
+      description: 'WordPress में आपको दो जगह ad codes paste करने हैं',
+      code: `<!-- WordPress post/page editor में (HTML mode में) -->
 <div id="video-container" style="position: relative; width: 100%; max-width: 800px;">
-  <!-- WordPress Video Embed or HTML5 video -->
+  <!-- यह आपका मौजूदा WordPress video है - इसे change नहीं करना है -->
   [video src="your-video.mp4" width="800" height="450"]
   
-  <!-- OR for YouTube -->
+  <!-- OR YouTube के लिए - यह भी change नहीं करना है -->
   [embed]https://www.youtube.com/watch?v=VIDEO_ID[/embed]
   
-  <!-- PRE-ROLL AD CODE - Paste below video -->
-  <!-- PASTE YOUR PRE-ROLL AD CODE HERE -->
+  <!-- ❌ DELETE करें: PRE-ROLL AD CODE यहाँ paste करें ❌ -->
   
-  <!-- BANNER OVERLAY AD CODE -->
-  <!-- PASTE YOUR BANNER OVERLAY CODE HERE -->
+  <!-- ❌ DELETE करें: BANNER OVERLAY AD CODE यहाँ paste करें ❌ -->
 </div>
 
-<!-- Add to your theme's functions.php or use a code snippet plugin -->
+<!-- आपके theme के functions.php में या Code Snippet plugin में add करें -->
 <script>
-// PASTE YOUR MID-ROLL AD CODE HERE
-// PASTE YOUR POST-ROLL AD CODE HERE
+// ❌ DELETE करें: MID-ROLL AD SCRIPT यहाँ paste करें ❌
+
+// ❌ DELETE करें: POST-ROLL AD SCRIPT यहाँ paste करें ❌
 </script>`
     }
   };
@@ -255,14 +243,17 @@ export default VideoPlayerWithAds;`
                   
                   <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
                     <h5 className="font-medium text-blue-800 dark:text-blue-200 mb-2">
-                      How to use this code:
+                      कैसे इस्तेमाल करें:
                     </h5>
-                    <ol className="text-sm text-blue-700 dark:text-blue-300 space-y-1">
-                      <li>1. Copy the code above</li>
-                      <li>2. Replace "PASTE YOUR AD CODE HERE" with codes from Video Ad Setup</li>
-                      <li>3. Replace video URLs/sources with your actual videos</li>
-                      <li>4. Test the implementation using Live Demo</li>
+                    <ol className="text-sm text-blue-700 dark:text-blue-300 space-y-2">
+                      <li><strong>1. ऊपर का code copy करें</strong></li>
+                      <li><strong>2. ❌ DELETE comments को हटाएं</strong> और उनकी जगह "Video Ad Setup" से copy किए गए ad codes paste करें</li>
+                      <li><strong>3. Video URLs को अपने actual videos से replace करें</strong></li>
+                      <li><strong>4. "Live Demo" में test करें</strong></li>
                     </ol>
+                    <div className="mt-3 p-2 bg-yellow-100 rounded text-xs">
+                      <strong>Important:</strong> आपको पूरा code replace नहीं करना है, सिर्फ comments वाली जगह पर ad codes paste करने हैं
+                    </div>
                   </div>
                 </div>
               </CardContent>
@@ -302,13 +293,15 @@ export default VideoPlayerWithAds;`
           </div>
           
           <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg">
-            <h5 className="font-medium text-yellow-800 dark:text-yellow-200 mb-2">Revenue Optimization Tips</h5>
-            <ul className="text-sm text-yellow-700 dark:text-yellow-300 space-y-1">
-              <li>• Pre-Roll ads have highest CPM rates</li>
-              <li>• Use 2-3 Mid-Roll breaks for longer videos (10+ minutes)</li>
-              <li>• Banner overlays work best in bottom-right position</li>
-              <li>• Post-Roll ads capture completion bonus revenue</li>
-            </ul>
+            <h5 className="font-medium text-yellow-800 dark:text-yellow-200 mb-2">Step-by-Step Process (हिंदी में)</h5>
+            <ol className="text-sm text-yellow-700 dark:text-yellow-300 space-y-2">
+              <li><strong>1. Ad Networks में apply करें</strong> (ExoClick = instant approval)</li>
+              <li><strong>2. Approval के बाद Publisher ID और Zone ID collect करें</strong></li>
+              <li><strong>3. "Network Management" → "Configuration" में IDs enter करें</strong></li>
+              <li><strong>4. "Video Ad Setup" से ad codes generate करें</strong></li>
+              <li><strong>5. Comments को delete करके ad codes paste करें</strong></li>
+              <li><strong>6. "Live Demo" में test करें</strong></li>
+            </ol>
           </div>
         </CardContent>
       </Card>
