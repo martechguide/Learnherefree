@@ -1,0 +1,627 @@
+import React, { useState } from 'react';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { 
+  Settings, 
+  ExternalLink, 
+  CheckCircle, 
+  AlertCircle, 
+  DollarSign,
+  TrendingUp,
+  Users,
+  Globe
+} from 'lucide-react';
+
+interface NetworkConfiguration {
+  id: string;
+  name: string;
+  cpmRange: string;
+  fillRate: string;
+  payment: string;
+  minPayout: string;
+  difficulty: 'Easy' | 'Medium' | 'Hard';
+  signupUrl: string;
+  isConfigured: boolean;
+  publisherId: string;
+  zoneId: string;
+  adCode: string;
+  apiKey: string;
+  benefits: string[];
+  requirements: string[];
+}
+
+export default function AdNetworkManagement() {
+  const [networks, setNetworks] = useState<NetworkConfiguration[]>([
+    {
+      id: 'adsterra',
+      name: 'Adsterra',
+      cpmRange: '$15-25',
+      fillRate: '99%',
+      payment: 'NET-15',
+      minPayout: '$25',
+      difficulty: 'Easy',
+      signupUrl: 'https://publishers.adsterra.com/signup',
+      isConfigured: false,
+      publisherId: '',
+      zoneId: '',
+      adCode: '',
+      apiKey: '',
+      benefits: [
+        'Highest CPM rates in industry',
+        'Premium demand partners',
+        'Real-time analytics',
+        'Multiple ad formats',
+        'No traffic minimums'
+      ],
+      requirements: [
+        'Quality content required',
+        'No adult/violent content',
+        'Valid website/app'
+      ]
+    },
+    {
+      id: 'adsense',
+      name: 'Google AdSense',
+      cpmRange: '$8-15',
+      fillRate: '95%',
+      payment: 'Monthly',
+      minPayout: '$100',
+      difficulty: 'Medium',
+      signupUrl: 'https://www.google.com/adsense/',
+      isConfigured: false,
+      publisherId: '',
+      zoneId: '',
+      adCode: '',
+      apiKey: '',
+      benefits: [
+        'Most reliable platform',
+        'Global advertiser base',
+        'Advanced targeting',
+        'Mobile optimization',
+        'Brand safety'
+      ],
+      requirements: [
+        'High-quality content',
+        'Significant traffic',
+        'Policy compliance',
+        'Original content only'
+      ]
+    },
+    {
+      id: 'propellerads',
+      name: 'PropellerAds',
+      cpmRange: '$5-12',
+      fillRate: '90%',
+      payment: 'NET-30',
+      minPayout: '$25',
+      difficulty: 'Easy',
+      signupUrl: 'https://www.propellerads.com/main/join_publisher/',
+      isConfigured: false,
+      publisherId: '',
+      zoneId: '',
+      adCode: '',
+      apiKey: '',
+      benefits: [
+        'Quick approval process',
+        'Multiple formats',
+        'Good for all traffic types',
+        'Self-serve platform',
+        'Crypto payments available'
+      ],
+      requirements: [
+        'Any traffic volume',
+        'Basic website/app',
+        'No specific restrictions'
+      ]
+    },
+    {
+      id: 'meta',
+      name: 'Meta Audience Network',
+      cpmRange: '$7-12',
+      fillRate: '85%',
+      payment: 'NET-30',
+      minPayout: '$25',
+      difficulty: 'Medium',
+      signupUrl: 'https://www.facebook.com/audiencenetwork/',
+      isConfigured: false,
+      publisherId: '',
+      zoneId: '',
+      adCode: '',
+      apiKey: '',
+      benefits: [
+        'Facebook/Instagram ads',
+        'Advanced targeting',
+        'Mobile-first approach',
+        'High-quality advertisers',
+        'Good for social content'
+      ],
+      requirements: [
+        'Facebook Business Manager',
+        'Mobile app or mobile site',
+        'Quality content',
+        'Policy compliance'
+      ]
+    },
+    {
+      id: 'connatix',
+      name: 'Connatix',
+      cpmRange: '$12-25',
+      fillRate: '100%',
+      payment: 'NET-30',
+      minPayout: '$25',
+      difficulty: 'Medium',
+      signupUrl: 'https://publishers.connatix.com/',
+      isConfigured: false,
+      publisherId: '',
+      zoneId: '',
+      adCode: '',
+      apiKey: '',
+      benefits: [
+        'Premium video platform',
+        'AI-powered targeting',
+        'Custom video players',
+        'Real-time analytics',
+        'High fill rates'
+      ],
+      requirements: [
+        '18+ users monthly',
+        'Video content focus',
+        'Quality content review'
+      ]
+    },
+    {
+      id: 'ezoic',
+      name: 'Ezoic',
+      cpmRange: '$8-18',
+      fillRate: '95%',
+      payment: 'NET-30',
+      minPayout: '$20',
+      difficulty: 'Easy',
+      signupUrl: 'https://www.ezoic.com/apply/',
+      isConfigured: false,
+      publisherId: '',
+      zoneId: '',
+      adCode: '',
+      apiKey: '',
+      benefits: [
+        'AI optimization',
+        'Site speed tools',
+        'No traffic requirements',
+        'Easy approval',
+        'Multiple ad networks'
+      ],
+      requirements: [
+        'Any traffic level',
+        'Original content',
+        'Basic website setup'
+      ]
+    }
+  ]);
+
+  const updateNetworkConfig = (networkId: string, field: keyof NetworkConfiguration, value: string | boolean) => {
+    setNetworks(prev => prev.map(network => 
+      network.id === networkId 
+        ? { ...network, [field]: value }
+        : network
+    ));
+  };
+
+  const generateNetworkCode = (network: NetworkConfiguration) => {
+    if (!network.publisherId || !network.zoneId) {
+      return '<!-- Please configure Publisher ID and Zone ID first -->';
+    }
+
+    switch (network.id) {
+      case 'adsterra':
+        return `<!-- Adsterra Ad Code -->
+<script type="text/javascript">
+  atOptions = {
+    'key': '${network.zoneId}',
+    'format': 'iframe',
+    'height': 250,
+    'width': 300,
+    'params': {}
+  };
+  document.write('<scr' + 'ipt type="text/javascript" src="http' + (location.protocol === 'https:' ? 's' : '') + '://www.profitablecpmrate.com/${network.publisherId}/invoke.js"></scr' + 'ipt>');
+</script>`;
+
+      case 'adsense':
+        return `<!-- Google AdSense Code -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-${network.publisherId}" crossorigin="anonymous"></script>
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-${network.publisherId}"
+     data-ad-slot="${network.zoneId}"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+</script>`;
+
+      case 'propellerads':
+        return `<!-- PropellerAds Code -->
+<script>
+(function(d,z,s){s.src='https://'+d+'/400/'+z;try{(document.body||document.documentElement).appendChild(s)}catch(e){}})('${network.publisherId}.propellerclick.com','${network.zoneId}',document.createElement('script'))
+</script>`;
+
+      case 'meta':
+        return `<!-- Meta Audience Network Code -->
+<script>
+  window.fbAsyncInit = function() {
+    FB.init({
+      appId: '${network.publisherId}',
+      xfbml: true,
+      version: 'v18.0'
+    });
+  };
+</script>
+<div class="fb-ad" data-placementid="${network.zoneId}" data-format="320x50" data-testmode="false"></div>
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>`;
+
+      case 'connatix':
+        return `<!-- Connatix Video Player -->
+<div id="connatix_${network.zoneId}"></div>
+<script type="text/javascript">
+  (function() {
+    var c = document.createElement('script');
+    c.type = 'text/javascript';
+    c.async = true;
+    c.src = 'https://cdn.connatix.com/min/connatix.playspace.js';
+    c.onload = function() {
+      cnx({
+        playerId: "${network.zoneId}",
+        mediaId: "${network.publisherId}"
+      }).render();
+    };
+    var s = document.getElementsByTagName('script')[0];
+    s.parentNode.insertBefore(c, s);
+  })();
+</script>`;
+
+      case 'ezoic':
+        return `<!-- Ezoic Ad Code -->
+<div id="ezoic-pub-ad-placeholder-${network.zoneId}"></div>
+<script>
+  if (typeof ezstandalone !== 'undefined') {
+    ezstandalone.cmd.push(function() {
+      ezstandalone.define(${network.zoneId});
+      ezstandalone.enable();
+      ezstandalone.display();
+    });
+  }
+</script>`;
+
+      default:
+        return '<!-- Ad code will be generated when network is properly configured -->';
+    }
+  };
+
+  const getDifficultyColor = (difficulty: string) => {
+    switch (difficulty) {
+      case 'Easy': return 'bg-green-100 text-green-800';
+      case 'Medium': return 'bg-yellow-100 text-yellow-800';
+      case 'Hard': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold flex items-center gap-2">
+            <Settings className="h-6 w-6 text-blue-600" />
+            Ad Network Management
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400 mt-1">
+            Configure and manage multiple advertising networks for maximum revenue
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Badge className="bg-blue-100 text-blue-800">
+            <Globe className="h-3 w-3 mr-1" />
+            {networks.length} Networks
+          </Badge>
+          <Badge className="bg-green-100 text-green-800">
+            <CheckCircle className="h-3 w-3 mr-1" />
+            {networks.filter(n => n.isConfigured).length} Configured
+          </Badge>
+        </div>
+      </div>
+
+      {/* Quick Comparison */}
+      <Card className="p-6">
+        <h3 className="text-lg font-semibold mb-4">Network Comparison Overview</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="text-center p-4 bg-green-50 rounded-lg">
+            <h4 className="font-medium text-green-800">Highest CPM</h4>
+            <p className="text-2xl font-bold text-green-600">Connatix</p>
+            <p className="text-sm text-gray-600">Up to $25</p>
+          </div>
+          <div className="text-center p-4 bg-blue-50 rounded-lg">
+            <h4 className="font-medium text-blue-800">Easiest Approval</h4>
+            <p className="text-2xl font-bold text-blue-600">Ezoic</p>
+            <p className="text-sm text-gray-600">No minimum traffic</p>
+          </div>
+          <div className="text-center p-4 bg-purple-50 rounded-lg">
+            <h4 className="font-medium text-purple-800">Best Fill Rate</h4>
+            <p className="text-2xl font-bold text-purple-600">Connatix</p>
+            <p className="text-sm text-gray-600">100% guaranteed</p>
+          </div>
+        </div>
+      </Card>
+
+      <Tabs defaultValue="overview" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="overview">Network Overview</TabsTrigger>
+          <TabsTrigger value="configuration">Configuration</TabsTrigger>
+          <TabsTrigger value="implementation">Implementation Guide</TabsTrigger>
+        </TabsList>
+
+        {/* Overview Tab */}
+        <TabsContent value="overview" className="space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {networks.map((network) => (
+              <Card key={network.id} className="p-6 hover:shadow-lg transition-shadow">
+                <div className="flex justify-between items-start mb-4">
+                  <div>
+                    <h3 className="text-lg font-semibold flex items-center gap-2">
+                      {network.name}
+                      {network.isConfigured ? (
+                        <CheckCircle className="h-4 w-4 text-green-500" />
+                      ) : (
+                        <AlertCircle className="h-4 w-4 text-orange-500" />
+                      )}
+                    </h3>
+                    <div className="flex items-center gap-2 mt-1">
+                      <Badge className={getDifficultyColor(network.difficulty)}>
+                        {network.difficulty}
+                      </Badge>
+                      <Badge className="bg-blue-100 text-blue-800">
+                        {network.fillRate} Fill
+                      </Badge>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xl font-bold text-green-600">{network.cpmRange}</p>
+                    <p className="text-sm text-gray-500">CPM Range</p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 mb-4">
+                  <div>
+                    <p className="text-sm text-gray-600">Payment Terms</p>
+                    <p className="font-medium">{network.payment}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-600">Min Payout</p>
+                    <p className="font-medium">{network.minPayout}</p>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <div>
+                    <h4 className="font-medium text-sm text-green-700 mb-1">Key Benefits:</h4>
+                    <ul className="text-xs text-gray-600 space-y-1">
+                      {network.benefits.slice(0, 3).map((benefit, index) => (
+                        <li key={index} className="flex items-center gap-1">
+                          <CheckCircle className="h-3 w-3 text-green-500" />
+                          {benefit}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div>
+                    <h4 className="font-medium text-sm text-orange-700 mb-1">Requirements:</h4>
+                    <ul className="text-xs text-gray-600 space-y-1">
+                      {network.requirements.slice(0, 2).map((req, index) => (
+                        <li key={index} className="flex items-center gap-1">
+                          <AlertCircle className="h-3 w-3 text-orange-500" />
+                          {req}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 mt-4 pt-4 border-t">
+                  <Button 
+                    size="sm" 
+                    variant="outline"
+                    onClick={() => window.open(network.signupUrl, '_blank')}
+                  >
+                    <ExternalLink className="h-4 w-4 mr-2" />
+                    Apply Now
+                  </Button>
+                  <Button 
+                    size="sm" 
+                    variant={network.isConfigured ? "default" : "secondary"}
+                  >
+                    <Settings className="h-4 w-4 mr-2" />
+                    {network.isConfigured ? 'Configured' : 'Configure'}
+                  </Button>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
+
+        {/* Configuration Tab */}
+        <TabsContent value="configuration" className="space-y-6">
+          {networks.map((network) => (
+            <Card key={network.id} className="p-6">
+              <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+                {network.name} Configuration
+                {network.isConfigured ? (
+                  <Badge className="bg-green-100 text-green-800">Configured</Badge>
+                ) : (
+                  <Badge className="bg-orange-100 text-orange-800">Needs Setup</Badge>
+                )}
+              </h3>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-4">
+                  <div>
+                    <Label className="text-sm font-medium">Publisher ID</Label>
+                    <Input
+                      value={network.publisherId}
+                      onChange={(e) => updateNetworkConfig(network.id, 'publisherId', e.target.value)}
+                      placeholder={`Enter your ${network.name} Publisher ID`}
+                    />
+                  </div>
+
+                  <div>
+                    <Label className="text-sm font-medium">Zone/Slot ID</Label>
+                    <Input
+                      value={network.zoneId}
+                      onChange={(e) => updateNetworkConfig(network.id, 'zoneId', e.target.value)}
+                      placeholder={`Enter your ${network.name} Zone/Slot ID`}
+                    />
+                  </div>
+
+                  {network.id === 'adsterra' && (
+                    <div>
+                      <Label className="text-sm font-medium">API Key (Optional)</Label>
+                      <Input
+                        value={network.apiKey}
+                        onChange={(e) => updateNetworkConfig(network.id, 'apiKey', e.target.value)}
+                        placeholder="Enter API key for analytics"
+                        type="password"
+                      />
+                    </div>
+                  )}
+
+                  <Button
+                    onClick={() => updateNetworkConfig(network.id, 'isConfigured', 
+                      !!(network.publisherId && network.zoneId))}
+                    disabled={!network.publisherId || !network.zoneId}
+                    className="w-full"
+                  >
+                    Save Configuration
+                  </Button>
+                </div>
+
+                <div>
+                  <Label className="text-sm font-medium mb-2 block">Generated Ad Code</Label>
+                  <Textarea
+                    value={generateNetworkCode(network)}
+                    className="font-mono text-sm h-48"
+                    readOnly
+                  />
+                  <Button 
+                    size="sm" 
+                    className="mt-2"
+                    onClick={() => navigator.clipboard.writeText(generateNetworkCode(network))}
+                    disabled={!network.publisherId || !network.zoneId}
+                  >
+                    Copy Code
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </TabsContent>
+
+        {/* Implementation Guide Tab */}
+        <TabsContent value="implementation" className="space-y-6">
+          <Card className="p-6">
+            <h3 className="text-lg font-semibold mb-4">Implementation Steps</h3>
+            
+            <div className="space-y-6">
+              <div className="flex items-start gap-4">
+                <div className="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold">1</div>
+                <div>
+                  <h4 className="font-semibold">Apply to Ad Networks</h4>
+                  <p className="text-gray-600 text-sm mt-1">
+                    Start with recommended order: Ezoic (easiest) → Adsterra (highest CPM) → others
+                  </p>
+                  <div className="mt-2">
+                    <div className="text-sm space-y-1">
+                      <div>• <strong>Ezoic:</strong> No traffic requirements, instant approval</div>
+                      <div>• <strong>Adsterra:</strong> High CPM, quick approval (24-48 hours)</div>
+                      <div>• <strong>Google AdSense:</strong> Most reliable, requires quality content</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-4">
+                <div className="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold">2</div>
+                <div>
+                  <h4 className="font-semibold">Collect Your IDs</h4>
+                  <p className="text-gray-600 text-sm mt-1">
+                    After approval, collect these from each platform:
+                  </p>
+                  <div className="bg-gray-50 p-3 rounded mt-2 text-sm font-mono">
+                    <div>Adsterra: Publisher ID + Zone ID</div>
+                    <div>Google AdSense: ca-pub-XXXXXXXXX + ad-slot-XXXXXXXXX</div>
+                    <div>PropellerAds: Zone ID + Website ID</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-4">
+                <div className="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold">3</div>
+                <div>
+                  <h4 className="font-semibold">Configure Networks</h4>
+                  <p className="text-gray-600 text-sm mt-1">
+                    Use the Configuration tab above to enter your IDs and generate ad codes
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-4">
+                <div className="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold">4</div>
+                <div>
+                  <h4 className="font-semibold">Implement Video Ad Placement</h4>
+                  <p className="text-gray-600 text-sm mt-1">
+                    Use the Video Ad Placement System to set up Pre-Roll, Mid-Roll, Banner, and Post-Roll ads
+                  </p>
+                </div>
+              </div>
+            </div>
+          </Card>
+
+          <Card className="p-6">
+            <h3 className="text-lg font-semibold mb-4">Expected Monthly Earnings</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <h4 className="font-medium mb-2">Conservative Estimate</h4>
+                <div className="text-sm space-y-2">
+                  <div className="flex justify-between">
+                    <span>10,000 views/month × $0.50 RPM:</span>
+                    <span className="font-medium">$250-500/month</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>50,000 views/month × $1.25 RPM:</span>
+                    <span className="font-medium">$750-1,500/month</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h4 className="font-medium mb-2">Optimistic Estimate</h4>
+                <div className="text-sm space-y-2">
+                  <div className="flex justify-between">
+                    <span>30,000 views/month × $1.25-2.50:</span>
+                    <span className="font-medium text-green-600">$750-2,500/month</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>100,000+ views/month:</span>
+                    <span className="font-medium text-green-600">$5,000+ /month</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
