@@ -30,11 +30,91 @@ export default function StandaloneAdsterraManagement() {
   const [bannerZoneId, setBannerZoneId] = useState('');
   const [nativeZoneId, setNativeZoneId] = useState('');
   const [videoZoneId, setVideoZoneId] = useState('');
+  const [socialBarZoneId, setSocialBarZoneId] = useState('');
   const [selectedMethod, setSelectedMethod] = useState('');
   const [manualCode, setManualCode] = useState('');
+  
+  // Placement configuration
+  const [bannerPlacement, setBannerPlacement] = useState('header');
+  const [nativePlacement, setNativePlacement] = useState('content');
+  const [socialBarPlacement, setSocialBarPlacement] = useState('bottom');
 
   const handleMethodSelection = (method: string) => {
     setSelectedMethod(method);
+  };
+
+  const getBannerCode = (zoneId: string, websiteId: string, placement: string) => {
+    const placementClasses = {
+      header: 'adsterra-banner-header',
+      sidebar: 'adsterra-banner-sidebar', 
+      content: 'adsterra-banner-content',
+      footer: 'adsterra-banner-footer'
+    };
+
+    return `<!-- Adsterra Banner (${placement}) -->
+<div class="${placementClasses[placement as keyof typeof placementClasses]}" style="text-align: center; margin: 20px 0;">
+  <script>
+    atOptions = {
+      'key': '${zoneId}',
+      'format': 'iframe',
+      'height': 250,
+      'width': 300
+    };
+  </script>
+  <script src="//www.displaycontentnetwork.com/${websiteId}/invoke.js"></script>
+</div>`;
+  };
+
+  const getNativeCode = (zoneId: string, websiteId: string, placement: string) => {
+    const placementClasses = {
+      content: 'adsterra-native-content',
+      sidebar: 'adsterra-native-sidebar',
+      'after-post': 'adsterra-native-after-post',
+      'before-post': 'adsterra-native-before-post'
+    };
+
+    return `<!-- Adsterra Native (${placement}) -->
+<div class="${placementClasses[placement as keyof typeof placementClasses]}" style="margin: 20px 0;">
+  <script>
+    atOptions = {
+      'key': '${zoneId}',
+      'format': 'native',
+      'height': 300,
+      'width': 350
+    };
+  </script>
+  <script src="//www.nativecontentnetwork.com/${websiteId}/invoke.js"></script>
+</div>`;
+  };
+
+  const getSocialBarCode = (zoneId: string, websiteId: string, placement: string) => {
+    const positionStyles = {
+      bottom: 'position: fixed; bottom: 0; left: 0; right: 0; z-index: 9999;',
+      top: 'position: fixed; top: 0; left: 0; right: 0; z-index: 9999;',
+      left: 'position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 9999;',
+      right: 'position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 9999;'
+    };
+
+    return `<!-- Adsterra Social Bar (${placement}) -->
+<div id="adsterra-social-bar" style="${positionStyles[placement as keyof typeof positionStyles]}">
+  <script>
+    atOptions = {
+      'key': '${zoneId}',
+      'format': 'socialbar',
+      'height': 50,
+      'width': '100%'
+    };
+  </script>
+  <script src="//www.socialcontentnetwork.com/${websiteId}/invoke.js"></script>
+</div>
+
+<!-- Optional: Add this CSS for better styling -->
+<style>
+#adsterra-social-bar {
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(10px);
+}
+</style>`;
   };
 
   const copyCode = (code: string) => {
@@ -114,6 +194,7 @@ export default function StandaloneAdsterraManagement() {
                           <li>• Banner Zone ID</li>
                           <li>• Native Zone ID</li>
                           <li>• Video Zone ID</li>
+                          <li>• Social Bar Zone ID</li>
                         </ul>
                       </li>
                       <li className="flex items-start gap-2">
@@ -223,6 +304,7 @@ export default function StandaloneAdsterraManagement() {
                     <p className="text-sm font-mono">Banner Zone ID: XXXXXXX</p>
                     <p className="text-sm font-mono">Native Zone ID: XXXXXXX</p>
                     <p className="text-sm font-mono">Video Zone ID: XXXXXXX</p>
+                    <p className="text-sm font-mono">Social Bar Zone ID: XXXXXXX</p>
                   </div>
                 </div>
                 
@@ -471,7 +553,7 @@ export default function StandaloneAdsterraManagement() {
                     />
                   </div>
                   
-                  <div className="grid md:grid-cols-3 gap-4">
+                  <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div>
                       <Label htmlFor="banner-zone-id">Banner Zone ID</Label>
                       <Input
@@ -502,73 +584,135 @@ export default function StandaloneAdsterraManagement() {
                         className="mt-1"
                       />
                     </div>
+                    <div>
+                      <Label htmlFor="social-bar-zone-id">Social Bar Zone ID</Label>
+                      <Input
+                        id="social-bar-zone-id"
+                        placeholder="Social Bar Zone ID"
+                        value={socialBarZoneId}
+                        onChange={(e) => setSocialBarZoneId(e.target.value)}
+                        className="mt-1"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Ad Placement Configuration */}
+                <div className="space-y-4 bg-blue-50 dark:bg-blue-900 p-4 rounded-lg border">
+                  <h4 className="font-bold text-blue-800 dark:text-blue-200">
+                    📍 Ad Placement Settings (कहाँ show करना है)
+                  </h4>
+                  <div className="grid md:grid-cols-3 gap-4">
+                    {bannerZoneId && (
+                      <div>
+                        <Label>Banner Ad Placement</Label>
+                        <select 
+                          value={bannerPlacement} 
+                          onChange={(e) => setBannerPlacement(e.target.value)}
+                          className="w-full mt-1 p-2 border rounded"
+                        >
+                          <option value="header">Header (Top)</option>
+                          <option value="sidebar">Sidebar</option>
+                          <option value="content">Content Area</option>
+                          <option value="footer">Footer</option>
+                        </select>
+                      </div>
+                    )}
+                    {nativeZoneId && (
+                      <div>
+                        <Label>Native Ad Placement</Label>
+                        <select 
+                          value={nativePlacement} 
+                          onChange={(e) => setNativePlacement(e.target.value)}
+                          className="w-full mt-1 p-2 border rounded"
+                        >
+                          <option value="content">Between Content</option>
+                          <option value="sidebar">Sidebar</option>
+                          <option value="after-post">After Post</option>
+                          <option value="before-post">Before Post</option>
+                        </select>
+                      </div>
+                    )}
+                    {socialBarZoneId && (
+                      <div>
+                        <Label>Social Bar Placement</Label>
+                        <select 
+                          value={socialBarPlacement} 
+                          onChange={(e) => setSocialBarPlacement(e.target.value)}
+                          className="w-full mt-1 p-2 border rounded"
+                        >
+                          <option value="bottom">Bottom Fixed</option>
+                          <option value="top">Top Fixed</option>
+                          <option value="left">Left Side</option>
+                          <option value="right">Right Side</option>
+                        </select>
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 <Button 
-                  disabled={!websiteId || (!bannerZoneId && !nativeZoneId && !videoZoneId)}
+                  disabled={!websiteId || (!bannerZoneId && !nativeZoneId && !videoZoneId && !socialBarZoneId)}
                   className="w-full bg-green-600 hover:bg-green-700"
                 >
-                  Generate Ad Codes (based on provided Zone IDs)
+                  Generate Ad Codes with Placement (based on provided Zone IDs)
                 </Button>
 
-                {websiteId && (bannerZoneId || nativeZoneId || videoZoneId) && (
+                {websiteId && (bannerZoneId || nativeZoneId || videoZoneId || socialBarZoneId) && (
                   <div className="space-y-4">
                     <h3 className="font-semibold">Generated Ad Codes:</h3>
                     
                     {bannerZoneId && (
                       <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded">
                         <div className="flex justify-between items-center mb-2">
-                          <h4 className="font-medium">Banner Ad Code</h4>
+                          <h4 className="font-medium">Banner Ad Code (Position: {bannerPlacement})</h4>
                           <Button 
                             size="sm" 
                             variant="outline"
-                            onClick={() => copyCode(`<!-- Adsterra Banner -->\n<script>\n  atOptions = {\n    'key': '${bannerZoneId}',\n    'format': 'iframe',\n    'height': 250,\n    'width': 300\n  };\n</script>\n<script src="//www.displaycontentnetwork.com/${websiteId}/invoke.js"></script>`)}
+                            onClick={() => copyCode(getBannerCode(bannerZoneId, websiteId, bannerPlacement))}
                           >
                             <Copy className="h-4 w-4 mr-1" />
                             Copy
                           </Button>
                         </div>
                         <pre className="text-xs bg-white dark:bg-gray-900 p-3 rounded border overflow-x-auto">
-{`<!-- Adsterra Banner -->
-<script>
-  atOptions = {
-    'key': '${bannerZoneId}',
-    'format': 'iframe',
-    'height': 250,
-    'width': 300
-  };
-</script>
-<script src="//www.displaycontentnetwork.com/${websiteId}/invoke.js"></script>`}
+{getBannerCode(bannerZoneId, websiteId, bannerPlacement)}
                         </pre>
+                        <div className="mt-2 p-2 bg-green-100 dark:bg-green-900 rounded text-sm">
+                          <p className="text-green-800 dark:text-green-200">
+                            <strong>Placement:</strong> {bannerPlacement === 'header' ? 'Website के header में show होगा' : 
+                                                         bannerPlacement === 'sidebar' ? 'Sidebar में show होगा' :
+                                                         bannerPlacement === 'content' ? 'Content area में show होगा' :
+                                                         'Footer में show होगा'}
+                          </p>
+                        </div>
                       </div>
                     )}
 
                     {nativeZoneId && (
                       <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded">
                         <div className="flex justify-between items-center mb-2">
-                          <h4 className="font-medium">Native Ad Code</h4>
+                          <h4 className="font-medium">Native Ad Code (Position: {nativePlacement})</h4>
                           <Button 
                             size="sm" 
                             variant="outline"
-                            onClick={() => copyCode(`<!-- Adsterra Native -->\n<script>\n  atOptions = {\n    'key': '${nativeZoneId}',\n    'format': 'native',\n    'height': 300,\n    'width': 350\n  };\n</script>\n<script src="//www.nativecontentnetwork.com/${websiteId}/invoke.js"></script>`)}
+                            onClick={() => copyCode(getNativeCode(nativeZoneId, websiteId, nativePlacement))}
                           >
                             <Copy className="h-4 w-4 mr-1" />
                             Copy
                           </Button>
                         </div>
                         <pre className="text-xs bg-white dark:bg-gray-900 p-3 rounded border overflow-x-auto">
-{`<!-- Adsterra Native -->
-<script>
-  atOptions = {
-    'key': '${nativeZoneId}',
-    'format': 'native',
-    'height': 300,
-    'width': 350
-  };
-</script>
-<script src="//www.nativecontentnetwork.com/${websiteId}/invoke.js"></script>`}
+{getNativeCode(nativeZoneId, websiteId, nativePlacement)}
                         </pre>
+                        <div className="mt-2 p-2 bg-orange-100 dark:bg-orange-900 rounded text-sm">
+                          <p className="text-orange-800 dark:text-orange-200">
+                            <strong>Placement:</strong> {nativePlacement === 'content' ? 'Content के बीच में show होगा' : 
+                                                         nativePlacement === 'sidebar' ? 'Sidebar में show होगा' :
+                                                         nativePlacement === 'after-post' ? 'Post के बाद show होगा' :
+                                                         'Post से पहले show होगा'}
+                          </p>
+                        </div>
                       </div>
                     )}
 
@@ -597,6 +741,33 @@ export default function StandaloneAdsterraManagement() {
 </script>
 <script src="//www.videocontentnetwork.com/${websiteId}/invoke.js"></script>`}
                         </pre>
+                      </div>
+                    )}
+
+                    {socialBarZoneId && (
+                      <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded">
+                        <div className="flex justify-between items-center mb-2">
+                          <h4 className="font-medium">Social Bar Ad Code (Position: {socialBarPlacement})</h4>
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            onClick={() => copyCode(getSocialBarCode(socialBarZoneId, websiteId, socialBarPlacement))}
+                          >
+                            <Copy className="h-4 w-4 mr-1" />
+                            Copy
+                          </Button>
+                        </div>
+                        <pre className="text-xs bg-white dark:bg-gray-900 p-3 rounded border overflow-x-auto">
+{getSocialBarCode(socialBarZoneId, websiteId, socialBarPlacement)}
+                        </pre>
+                        <div className="mt-2 p-2 bg-blue-100 dark:bg-blue-900 rounded text-sm">
+                          <p className="text-blue-800 dark:text-blue-200">
+                            <strong>Placement:</strong> {socialBarPlacement === 'bottom' ? 'Screen के bottom में fixed रहेगा' : 
+                                                         socialBarPlacement === 'top' ? 'Screen के top में fixed रहेगा' :
+                                                         socialBarPlacement === 'left' ? 'Screen के left side में fixed रहेगा' :
+                                                         'Screen के right side में fixed रहेगा'}
+                          </p>
+                        </div>
                       </div>
                     )}
                   </div>
