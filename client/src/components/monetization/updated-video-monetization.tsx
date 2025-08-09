@@ -148,23 +148,11 @@ export default function UpdatedVideoMonetization() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold mb-2">Updated Video Monetization Networks 2025</h1>
         <p className="text-gray-600 dark:text-gray-400">
-          Adult-free, high-earning alternatives since Adsterra stopped VAST ads and Google AdSense approval issues
+          High-earning video monetization solutions with excellent approval rates and reliable payments
         </p>
       </div>
 
-      {/* Alert about changes */}
-      <Card className="mb-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800">
-        <div className="flex items-start gap-3">
-          <Clock className="h-5 w-5 text-yellow-600 mt-0.5" />
-          <div>
-            <h3 className="font-semibold text-yellow-800 dark:text-yellow-200">Market Update</h3>
-            <p className="text-sm text-yellow-700 dark:text-yellow-300 mt-1">
-              Since Adsterra stopped providing VAST video ads in 2024 and Google AdSense has strict approval processes, 
-              these are the best current alternatives for video monetization with good approval rates.
-            </p>
-          </div>
-        </div>
-      </Card>
+
 
       {/* Platform Comparison */}
       <Card className="mb-8 p-6">
