@@ -26,7 +26,7 @@ import {
 
 export default function CompleteAdsterraProcess() {
   const [currentStep, setCurrentStep] = useState(1);
-  const [completedSteps, setCompletedSteps] = useState([]);
+  const [completedSteps, setCompletedSteps] = useState<number[]>([]);
   const [formData, setFormData] = useState({
     email: '',
     website: '',
@@ -34,14 +34,14 @@ export default function CompleteAdsterraProcess() {
     zoneId: ''
   });
 
-  const markStepComplete = (stepNumber) => {
+  const markStepComplete = (stepNumber: number) => {
     if (!completedSteps.includes(stepNumber)) {
       setCompletedSteps([...completedSteps, stepNumber]);
     }
     setCurrentStep(stepNumber + 1);
   };
 
-  const copyCode = (code, type) => {
+  const copyCode = (code: string, type: string) => {
     navigator.clipboard.writeText(code);
     const toast = document.createElement('div');
     toast.textContent = `${type} code copied to clipboard!`;
