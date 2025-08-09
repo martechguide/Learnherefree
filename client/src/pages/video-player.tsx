@@ -150,9 +150,6 @@ export default function VideoPlayer() {
 
   return (
     <>
-      {/* Header Banner Ad */}
-      <AdPlacementSystem placement="header" maxAds={1} />
-
       <div className="min-h-screen bg-black">
       <div className="bg-gray-900 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
