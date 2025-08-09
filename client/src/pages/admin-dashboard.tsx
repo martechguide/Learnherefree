@@ -28,6 +28,7 @@ import type { Batch, Course, Subject, Video as VideoType, InsertBatch, InsertCou
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 import MonetizationSetup from "@/pages/monetization-setup";
 import AdsterraManagementPanel from "@/components/ads/adsterra-management-panel";
+import Logo from "@/components/logo";
 
 
 
@@ -842,7 +843,7 @@ export default function AdminDashboard() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
             <div className="flex items-center">
-              <Crown className="h-8 w-8 text-blue-600 mr-3" />
+              <Logo size="sm" className="mr-3" />
               <div>
                 <h1 className="text-xl font-semibold text-gray-900">Admin Dashboard</h1>
                 <p className="text-sm text-gray-600">Manage content and settings</p>

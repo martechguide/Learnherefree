@@ -12,8 +12,9 @@ import GridViewToggle, { getGridClassName } from "@/components/grid-view-toggle"
 
 import { useViewMode } from "@/hooks/use-view-mode";
 import AdPlacementSystem from "@/components/ads/ad-placement-system";
-import { GraduationCap, LogOut, Settings, FileText, DollarSign } from "lucide-react";
+import { LogOut, Settings, FileText, DollarSign } from "lucide-react";
 import type { Batch } from "@shared/schema";
+import Logo from "@/components/logo";
 
 export default function Home() {
   const { user } = useAuth();
@@ -49,9 +50,7 @@ export default function Home() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center h-16">
               <div className="flex items-center">
-                <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center mr-3">
-                  <GraduationCap className="text-white text-sm" size={16} />
-                </div>
+                <Logo size="sm" className="mr-3" />
                 <h1 className="text-xl font-semibold text-gray-900">Learn Here Free</h1>
               </div>
               <Skeleton className="h-8 w-8 rounded-full" />
@@ -91,9 +90,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
-              <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center mr-3">
-                <GraduationCap className="text-white text-sm" size={16} />
-              </div>
+              <Logo size="sm" className="mr-3" />
               <h1 className="text-xl font-semibold text-gray-900">Learn Here Free</h1>
             </div>
             
@@ -157,7 +154,7 @@ export default function Home() {
         ) : (
           <Card className="text-center py-12">
             <CardContent>
-              <GraduationCap className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+              <Logo size="lg" className="mx-auto mb-4 grayscale opacity-60" />
               <h3 className="text-lg font-medium text-gray-900 mb-2">No batches available</h3>
               <p className="text-gray-600">Contact your administrator to get access to learning content.</p>
             </CardContent>
