@@ -20,6 +20,7 @@ import {
   UserCheck,
   Zap
 } from 'lucide-react';
+import AdsterraDashboardGuide from './adsterra-dashboard-guide';
 
 export default function AdsterraManagementGuide() {
   const [publisherId, setPublisherId] = useState('');
@@ -228,11 +229,12 @@ export default function AdsterraManagementGuide() {
       </Card>
 
       <Tabs defaultValue="steps" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="steps">Step-by-Step</TabsTrigger>
           <TabsTrigger value="config">Configuration</TabsTrigger>
           <TabsTrigger value="formats">Ad Formats</TabsTrigger>
           <TabsTrigger value="earnings">Earnings Guide</TabsTrigger>
+          <TabsTrigger value="dashboard">Dashboard Guide</TabsTrigger>
         </TabsList>
 
         {/* Step-by-Step Guide */}
@@ -566,6 +568,11 @@ export default function AdsterraManagementGuide() {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        {/* Dashboard Guide Tab */}
+        <TabsContent value="dashboard" className="space-y-6">
+          <AdsterraDashboardGuide />
         </TabsContent>
       </Tabs>
     </div>
