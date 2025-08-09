@@ -26,6 +26,10 @@ interface AdsterraAdConfig {
   code: string;
   description?: string;
   targetDevices: ('desktop' | 'mobile' | 'tablet')[];
+  // Timer settings for time-based ads
+  displayDuration?: number; // in seconds
+  autoHide?: boolean;
+  showCloseButton?: boolean;
 }
 
 const adsterraAdSizes = {
@@ -68,7 +72,10 @@ const defaultAds: AdsterraAdConfig[] = [
     revenue: 165.30,
     targetDevices: ['desktop', 'tablet'],
     description: 'High-performing leaderboard banner for desktop users',
-    code: ''
+    code: '',
+    displayDuration: undefined,
+    autoHide: false,
+    showCloseButton: true
   },
   {
     id: 'adsterra-mobile-banner',
@@ -84,7 +91,10 @@ const defaultAds: AdsterraAdConfig[] = [
     revenue: 80.41,
     targetDevices: ['mobile'],
     description: 'Optimized mobile banner for smartphone users',
-    code: ''
+    code: '',
+    displayDuration: undefined,
+    autoHide: false,
+    showCloseButton: true
   },
   {
     id: 'adsterra-native-content',
@@ -100,7 +110,29 @@ const defaultAds: AdsterraAdConfig[] = [
     revenue: 0,
     targetDevices: ['desktop', 'mobile', 'tablet'],
     description: 'Content-matched native advertising for all devices',
-    code: ''
+    code: '',
+    displayDuration: 30,
+    autoHide: true,
+    showCloseButton: true
+  },
+  {
+    id: 'adsterra-social-bar',
+    name: 'Social Bar Notification',
+    type: 'social-bar',
+    size: 'responsive',
+    placement: 'floating',
+    publisherId: 'your-publisher-id',
+    zoneId: 'zone-456789',
+    isActive: false,
+    cpm: 8.75,
+    impressions: 0,
+    revenue: 0,
+    targetDevices: ['desktop', 'mobile', 'tablet'],
+    description: 'Social bar notification that appears for set duration',
+    code: '',
+    displayDuration: 15,
+    autoHide: true,
+    showCloseButton: true
   }
 ];
 
@@ -121,7 +153,10 @@ export default function AdsterraManagementPanel() {
     impressions: 0,
     revenue: 0,
     targetDevices: ['desktop'],
-    publisherId: globalPublisherId
+    publisherId: globalPublisherId,
+    displayDuration: undefined,
+    autoHide: false,
+    showCloseButton: true
   });
 
   const handleCreateAd = () => {
@@ -154,7 +189,10 @@ export default function AdsterraManagementPanel() {
       impressions: 0,
       revenue: 0,
       targetDevices: ['desktop'],
-      publisherId: globalPublisherId
+      publisherId: globalPublisherId,
+      displayDuration: undefined,
+      autoHide: false,
+      showCloseButton: true
     });
     setIsCreateDialogOpen(false);
   };
@@ -186,7 +224,10 @@ export default function AdsterraManagementPanel() {
       impressions: 0,
       revenue: 0,
       targetDevices: ['desktop'],
-      publisherId: globalPublisherId
+      publisherId: globalPublisherId,
+      displayDuration: undefined,
+      autoHide: false,
+      showCloseButton: true
     });
   };
 
@@ -201,7 +242,7 @@ export default function AdsterraManagementPanel() {
   };
 
   const generateAdCode = (ad: AdsterraAdConfig) => {
-    const { type, size, publisherId, zoneId } = ad;
+    const { type, size, publisherId, zoneId, displayDuration, autoHide, showCloseButton } = ad;
     
     if (type === 'banner') {
       const [width, height] = size.split('x');
@@ -217,7 +258,33 @@ export default function AdsterraManagementPanel() {
     document.write('<scr' + 'ipt type="text/javascript" src="//www.topcreativeformat.com/' + atOptions.key + '/invoke.js"></scr' + 'ipt>');
 </script>`;
     } else if (type === 'native') {
-      return `<!-- Adsterra ${ad.name} Native -->
+      const timerScript = autoHide && displayDuration ? `
+    // Timer functionality for native ad
+    setTimeout(function() {
+        const nativeAd = document.querySelector('[data-adsterra-native="${zoneId}"]');
+        if (nativeAd) {
+            nativeAd.style.transition = 'opacity 0.5s';
+            nativeAd.style.opacity = '0';
+            setTimeout(() => nativeAd.remove(), 500);
+        }
+    }, ${displayDuration * 1000});` : '';
+
+      const closeButtonScript = showCloseButton ? `
+    // Add close button
+    setTimeout(function() {
+        const nativeAd = document.querySelector('[data-adsterra-native="${zoneId}"]');
+        if (nativeAd) {
+            const closeBtn = document.createElement('button');
+            closeBtn.innerHTML = '×';
+            closeBtn.style.cssText = 'position:absolute;top:5px;right:5px;background:#000;color:#fff;border:none;width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:14px;z-index:1000;';
+            closeBtn.onclick = () => nativeAd.remove();
+            nativeAd.style.position = 'relative';
+            nativeAd.appendChild(closeBtn);
+        }
+    }, 1000);` : '';
+
+      return `<!-- Adsterra ${ad.name} Native with Timer -->
+<div data-adsterra-native="${zoneId}">
 <script type="text/javascript">
     atOptions = {
         'key' : '${zoneId}',
@@ -226,8 +293,47 @@ export default function AdsterraManagementPanel() {
         'width' : 300,
         'params' : {}
     };
-    document.write('<scr' + 'ipt type="text/javascript" src="//www.topcreativeformat.com/' + atOptions.key + '/invoke.js"></scr' + 'ipt>');
-</script>`;
+    document.write('<scr' + 'ipt type="text/javascript" src="//www.topcreativeformat.com/' + atOptions.key + '/invoke.js"></scr' + 'ipt>');${timerScript}${closeButtonScript}
+</script>
+</div>`;
+    } else if (type === 'social-bar') {
+      const timerScript = autoHide && displayDuration ? `
+    // Timer functionality for social bar
+    setTimeout(function() {
+        const socialBar = document.querySelector('[data-adsterra-social="${zoneId}"]');
+        if (socialBar) {
+            socialBar.style.transition = 'transform 0.5s';
+            socialBar.style.transform = 'translateY(100%)';
+            setTimeout(() => socialBar.remove(), 500);
+        }
+    }, ${displayDuration * 1000});` : '';
+
+      const closeButtonScript = showCloseButton ? `
+    // Add close button to social bar
+    setTimeout(function() {
+        const socialBar = document.querySelector('[data-adsterra-social="${zoneId}"]');
+        if (socialBar) {
+            const closeBtn = document.createElement('button');
+            closeBtn.innerHTML = '×';
+            closeBtn.style.cssText = 'position:absolute;top:5px;right:10px;background:rgba(0,0,0,0.7);color:#fff;border:none;width:25px;height:25px;border-radius:50%;cursor:pointer;font-size:16px;z-index:1001;';
+            closeBtn.onclick = () => socialBar.remove();
+            socialBar.appendChild(closeBtn);
+        }
+    }, 1000);` : '';
+
+      return `<!-- Adsterra ${ad.name} Social Bar with Timer -->
+<div data-adsterra-social="${zoneId}" style="position:fixed;bottom:0;left:0;right:0;z-index:1000;">
+<script type="text/javascript">
+    atOptions = {
+        'key' : '${zoneId}',
+        'format' : 'iframe',
+        'height' : 60,
+        'width' : '100%',
+        'params' : {}
+    };
+    document.write('<scr' + 'ipt type="text/javascript" src="//www.topcreativeformat.com/' + atOptions.key + '/invoke.js"></scr' + 'ipt>');${timerScript}${closeButtonScript}
+</script>
+</div>`;
     } else if (type === 'popunder') {
       return `<!-- Adsterra ${ad.name} Popunder -->
 <script type="text/javascript">
@@ -398,6 +504,16 @@ export default function AdsterraManagementPanel() {
                           <span className="ml-1 font-medium">{ad.zoneId}</span>
                         </div>
                       </div>
+                      
+                      {/* Timer Information */}
+                      {(ad.type === 'social-bar' || ad.type === 'native') && ad.autoHide && ad.displayDuration && (
+                        <div className="mt-2 p-2 bg-blue-50 rounded-lg border border-blue-200">
+                          <div className="flex items-center gap-2 text-xs text-blue-700">
+                            <span>⏱️ Auto-hide after {ad.displayDuration}s</span>
+                            {ad.showCloseButton && <span>• ✕ Close button enabled</span>}
+                          </div>
+                        </div>
+                      )}
                     </div>
                     <div className="flex items-center gap-2">
                       <Button variant="ghost" size="sm" onClick={() => handleEditAd(ad)}>
@@ -563,6 +679,50 @@ export default function AdsterraManagementPanel() {
                       <Label htmlFor="active">Active</Label>
                     </div>
                   </div>
+
+                  {/* Timer Settings for Social Bar and Native Ads */}
+                  {(newAd.type === 'social-bar' || newAd.type === 'native') && (
+                    <div className="border-t pt-4 mt-4">
+                      <h4 className="text-sm font-semibold mb-3 text-blue-600">⏱️ Timer Settings</h4>
+                      <div className="space-y-4">
+                        <div className="flex items-center space-x-2">
+                          <Switch
+                            id="auto-hide"
+                            checked={newAd.autoHide ?? false}
+                            onCheckedChange={(checked) => setNewAd({ ...newAd, autoHide: checked })}
+                          />
+                          <Label htmlFor="auto-hide">Auto-hide after timer</Label>
+                        </div>
+                        
+                        {newAd.autoHide && (
+                          <div>
+                            <Label htmlFor="display-duration">Display Duration (seconds)</Label>
+                            <Input
+                              id="display-duration"
+                              type="number"
+                              min="5"
+                              max="300"
+                              value={newAd.displayDuration || ''}
+                              onChange={(e) => setNewAd({ ...newAd, displayDuration: parseInt(e.target.value) || undefined })}
+                              placeholder="e.g., 15 for social bar, 30 for native"
+                            />
+                            <p className="text-xs text-gray-500 mt-1">
+                              Recommended: 10-20 seconds for social bar, 20-60 seconds for native ads
+                            </p>
+                          </div>
+                        )}
+
+                        <div className="flex items-center space-x-2">
+                          <Switch
+                            id="show-close"
+                            checked={newAd.showCloseButton ?? true}
+                            onCheckedChange={(checked) => setNewAd({ ...newAd, showCloseButton: checked })}
+                          />
+                          <Label htmlFor="show-close">Show close button</Label>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <DialogFooter>
                   <Button variant="outline" onClick={() => {
