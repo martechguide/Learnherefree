@@ -109,6 +109,62 @@ export default function VideoAdPlacementSystem() {
       adCode: '',
       publisherId: '',
       zoneId: ''
+    },
+    {
+      id: 'connatix',
+      name: 'Connatix',
+      adCode: '',
+      publisherId: '',
+      zoneId: ''
+    },
+    {
+      id: 'ezoic',
+      name: 'Ezoic',
+      adCode: '',
+      publisherId: '',
+      zoneId: ''
+    },
+    {
+      id: 'mediavine',
+      name: 'Mediavine',
+      adCode: '',
+      publisherId: '',
+      zoneId: ''
+    },
+    {
+      id: 'vdo',
+      name: 'VDO.ai',
+      adCode: '',
+      publisherId: '',
+      zoneId: ''
+    },
+    {
+      id: 'exoclick',
+      name: 'ExoClick',
+      adCode: '',
+      publisherId: '',
+      zoneId: ''
+    },
+    {
+      id: 'monumetric',
+      name: 'Monumetric',
+      adCode: '',
+      publisherId: '',
+      zoneId: ''
+    },
+    {
+      id: 'adthrive',
+      name: 'AdThrive',
+      adCode: '',
+      publisherId: '',
+      zoneId: ''
+    },
+    {
+      id: 'sovrn',
+      name: 'Sovrn //Commerce',
+      adCode: '',
+      publisherId: '',
+      zoneId: ''
     }
   ]);
 
@@ -123,7 +179,15 @@ export default function VideoAdPlacementSystem() {
     { id: 'adsterra', name: 'Adsterra', cpm: '$15-25' },
     { id: 'adsense', name: 'Google AdSense', cpm: '$8-15' },
     { id: 'propellerads', name: 'PropellerAds', cpm: '$5-12' },
-    { id: 'meta', name: 'Meta Audience Network', cpm: '$7-12' }
+    { id: 'meta', name: 'Meta Audience Network', cpm: '$7-12' },
+    { id: 'connatix', name: 'Connatix', cpm: '$12-25' },
+    { id: 'ezoic', name: 'Ezoic', cpm: '$8-18' },
+    { id: 'mediavine', name: 'Mediavine', cpm: '$20-35' },
+    { id: 'vdo', name: 'VDO.ai', cpm: '$18-30' },
+    { id: 'exoclick', name: 'ExoClick', cpm: '$3-8' },
+    { id: 'monumetric', name: 'Monumetric', cpm: '$12-22' },
+    { id: 'adthrive', name: 'AdThrive', cpm: '$25-40' },
+    { id: 'sovrn', name: 'Sovrn //Commerce', cpm: '$6-14' }
   ];
 
   const formatTime = (seconds: number) => {

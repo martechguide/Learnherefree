@@ -200,6 +200,170 @@ export default function AdNetworkManagement() {
         'Original content',
         'Basic website setup'
       ]
+    },
+    {
+      id: 'mediavine',
+      name: 'Mediavine',
+      cpmRange: '$20-35',
+      fillRate: '98%',
+      payment: 'NET-65',
+      minPayout: '$25',
+      difficulty: 'Hard',
+      signupUrl: 'https://www.mediavine.com/apply/',
+      isConfigured: false,
+      publisherId: '',
+      zoneId: '',
+      adCode: '',
+      apiKey: '',
+      benefits: [
+        'Highest premium CPM rates',
+        'Excellent customer support',
+        'Video ad integration',
+        'Mobile optimization',
+        'Brand safety guaranteed'
+      ],
+      requirements: [
+        '50K+ monthly sessions',
+        'Original, high-quality content',
+        'Compliance with policies',
+        'US traffic preferred'
+      ]
+    },
+    {
+      id: 'vdo',
+      name: 'VDO.ai',
+      cpmRange: '$18-30',
+      fillRate: '95%',
+      payment: 'NET-30',
+      minPayout: '$25',
+      difficulty: 'Medium',
+      signupUrl: 'https://vdo.ai/publishers/',
+      isConfigured: false,
+      publisherId: '',
+      zoneId: '',
+      adCode: '',
+      apiKey: '',
+      benefits: [
+        'Video-first advertising',
+        'High engagement rates',
+        'AI-powered optimization',
+        'Premium video demand',
+        'Real-time analytics'
+      ],
+      requirements: [
+        'Video content focused',
+        '5K+ monthly visitors',
+        'Quality content review'
+      ]
+    },
+    {
+      id: 'exoclick',
+      name: 'ExoClick',
+      cpmRange: '$3-8',
+      fillRate: '100%',
+      payment: 'Weekly',
+      minPayout: '$20',
+      difficulty: 'Easy',
+      signupUrl: 'https://www.exoclick.com/signup/publisher',
+      isConfigured: false,
+      publisherId: '',
+      zoneId: '',
+      adCode: '',
+      apiKey: '',
+      benefits: [
+        'No approval required',
+        'Adult content accepted',
+        'Multiple payment methods',
+        'Real-time bidding',
+        'Global traffic coverage'
+      ],
+      requirements: [
+        'No minimum traffic',
+        'Any content type',
+        'Immediate activation'
+      ]
+    },
+    {
+      id: 'monumetric',
+      name: 'Monumetric',
+      cpmRange: '$12-22',
+      fillRate: '96%',
+      payment: 'NET-30',
+      minPayout: '$10',
+      difficulty: 'Medium',
+      signupUrl: 'https://www.monumetric.com/apply/',
+      isConfigured: false,
+      publisherId: '',
+      zoneId: '',
+      adCode: '',
+      apiKey: '',
+      benefits: [
+        'Personal account manager',
+        'High-quality advertisers',
+        'Custom ad optimization',
+        'Detailed reporting',
+        'Low minimum traffic'
+      ],
+      requirements: [
+        '10K+ monthly page views',
+        'Original content',
+        'Good user experience'
+      ]
+    },
+    {
+      id: 'adthrive',
+      name: 'AdThrive',
+      cpmRange: '$25-40',
+      fillRate: '97%',
+      payment: 'NET-45',
+      minPayout: '$25',
+      difficulty: 'Hard',
+      signupUrl: 'https://www.adthrive.com/apply/',
+      isConfigured: false,
+      publisherId: '',
+      zoneId: '',
+      adCode: '',
+      apiKey: '',
+      benefits: [
+        'Highest premium rates',
+        'Excellent support',
+        'Video monetization',
+        'Site speed optimization',
+        'Brand partnerships'
+      ],
+      requirements: [
+        '100K+ monthly page views',
+        'US-based traffic',
+        'High-quality content',
+        'Strict application process'
+      ]
+    },
+    {
+      id: 'sovrn',
+      name: 'Sovrn //Commerce',
+      cpmRange: '$6-14',
+      fillRate: '92%',
+      payment: 'NET-30',
+      minPayout: '$25',
+      difficulty: 'Easy',
+      signupUrl: 'https://www.sovrn.com/publishers/',
+      isConfigured: false,
+      publisherId: '',
+      zoneId: '',
+      adCode: '',
+      apiKey: '',
+      benefits: [
+        'Easy integration',
+        'Affiliate commerce',
+        'Header bidding',
+        'Good for blogs',
+        'Transparent reporting'
+      ],
+      requirements: [
+        'Any traffic level',
+        'Content-focused sites',
+        'Basic compliance'
+      ]
     }
   ]);
 
@@ -296,6 +460,97 @@ export default function AdNetworkManagement() {
   }
 </script>`;
 
+      case 'mediavine':
+        return `<!-- Mediavine Ad Code -->
+<div id="mv-${network.zoneId}" class="mv-ad" data-mv-id="${network.zoneId}"></div>
+<script>
+  (function() {
+    window.mediavine = window.mediavine || {};
+    window.mediavine.que = window.mediavine.que || [];
+    window.mediavine.settings = {
+      publisherId: "${network.publisherId}",
+      enableLazyLoading: true
+    };
+    var script = document.createElement('script');
+    script.src = 'https://scripts.mediavine.com/tags/${network.publisherId}.js';
+    document.head.appendChild(script);
+  })();
+</script>`;
+
+      case 'vdo':
+        return `<!-- VDO.ai Video Ad Code -->
+<div id="vdo-${network.zoneId}"></div>
+<script>
+  (function() {
+    var vdo = document.createElement('script');
+    vdo.type = 'text/javascript';
+    vdo.async = true;
+    vdo.src = 'https://delivery.vidible.tv/jsonp/pid=${network.publisherId}/vid=${network.zoneId}.js';
+    var s = document.getElementsByTagName('script')[0];
+    s.parentNode.insertBefore(vdo, s);
+  })();
+</script>`;
+
+      case 'exoclick':
+        return `<!-- ExoClick Ad Code -->
+<script type="text/javascript">
+  var idzer_config = {
+    z: ${network.zoneId},
+    w: 300,
+    h: 250
+  };
+</script>
+<script type="text/javascript" src="https://a.exdynsrv.com/ad-provider.js"></script>`;
+
+      case 'monumetric':
+        return `<!-- Monumetric Ad Code -->
+<div id="monumetric_${network.zoneId}"></div>
+<script>
+  window.MonumetricAds = window.MonumetricAds || [];
+  MonumetricAds.push({
+    element: 'monumetric_${network.zoneId}',
+    publisherId: '${network.publisherId}',
+    zoneId: '${network.zoneId}'
+  });
+  (function() {
+    var script = document.createElement('script');
+    script.src = 'https://d2j1bgkwypbqxy.cloudfront.net/${network.publisherId}.js';
+    document.head.appendChild(script);
+  })();
+</script>`;
+
+      case 'adthrive':
+        return `<!-- AdThrive Ad Code -->
+<div id="adthrive-${network.zoneId}" class="adthrive-ad" data-google-query-id="">
+  <script>
+    (function() {
+      window.adthrive = window.adthrive || {};
+      window.adthrive.cmd = window.adthrive.cmd || [];
+      window.adthrive.plugin = 'adthrive-ads-${network.publisherId}';
+      window.adthrive.host = 'ads.adthrive.com';
+      var script = document.createElement('script');
+      script.async = true;
+      script.referrerPolicy = 'no-referrer-when-downgrade';
+      script.src = 'https://www.googletagservices.com/tag/js/gpt.js';
+      document.head.appendChild(script);
+    })();
+  </script>
+</div>`;
+
+      case 'sovrn':
+        return `<!-- Sovrn //Commerce Ad Code -->
+<div id="sovrn_${network.zoneId}"></div>
+<script>
+  (function() {
+    var sovrn = document.createElement('script');
+    sovrn.type = 'text/javascript';
+    sovrn.async = true;
+    sovrn.src = 'https://ap.lijit.com/www/delivery/fpi.js?z=${network.zoneId}&width=300&height=250';
+    var s = document.getElementsByTagName('script')[0];
+    s.parentNode.insertBefore(sovrn, s);
+  })();
+</script>`;
+
       default:
         return '<!-- Ad code will be generated when network is properly configured -->';
     }
@@ -338,21 +593,26 @@ export default function AdNetworkManagement() {
       {/* Quick Comparison */}
       <Card className="p-6">
         <h3 className="text-lg font-semibold mb-4">Network Comparison Overview</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="text-center p-4 bg-green-50 rounded-lg">
             <h4 className="font-medium text-green-800">Highest CPM</h4>
-            <p className="text-2xl font-bold text-green-600">Connatix</p>
-            <p className="text-sm text-gray-600">Up to $25</p>
+            <p className="text-2xl font-bold text-green-600">AdThrive</p>
+            <p className="text-sm text-gray-600">Up to $40</p>
           </div>
           <div className="text-center p-4 bg-blue-50 rounded-lg">
             <h4 className="font-medium text-blue-800">Easiest Approval</h4>
-            <p className="text-2xl font-bold text-blue-600">Ezoic</p>
-            <p className="text-sm text-gray-600">No minimum traffic</p>
+            <p className="text-2xl font-bold text-blue-600">ExoClick</p>
+            <p className="text-sm text-gray-600">Instant approval</p>
           </div>
           <div className="text-center p-4 bg-purple-50 rounded-lg">
             <h4 className="font-medium text-purple-800">Best Fill Rate</h4>
-            <p className="text-2xl font-bold text-purple-600">Connatix</p>
+            <p className="text-2xl font-bold text-purple-600">ExoClick</p>
             <p className="text-sm text-gray-600">100% guaranteed</p>
+          </div>
+          <div className="text-center p-4 bg-orange-50 rounded-lg">
+            <h4 className="font-medium text-orange-800">Most Networks</h4>
+            <p className="text-2xl font-bold text-orange-600">12 Options</p>
+            <p className="text-sm text-gray-600">Complete selection</p>
           </div>
         </div>
       </Card>
