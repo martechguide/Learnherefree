@@ -35,12 +35,18 @@ export default function AdsterraAdTypes() {
     socialBar: {
       publisherId: '',
       position: 'bottom',
-      theme: 'dark'
+      theme: 'dark',
+      displayDuration: 15,
+      autoHide: true,
+      showCloseButton: true
     },
     nativeBanner: {
       publisherId: '',
       position: 'inline',
-      responsive: true
+      responsive: true,
+      displayDuration: 30,
+      autoHide: true,
+      showCloseButton: true
     }
   });
 
@@ -119,7 +125,32 @@ export default function AdsterraAdTypes() {
 
       case 'socialBar':
         const socialBarConfig = adConfig.socialBar;
-        return `<!-- Adsterra Social Bar -->
+        const socialBarTimer = socialBarConfig.autoHide && socialBarConfig.displayDuration ? `
+    // Timer functionality for social bar
+    setTimeout(function() {
+        const socialBar = document.querySelector('[data-adsterra-social]');
+        if (socialBar) {
+            socialBar.style.transition = 'transform 0.5s';
+            socialBar.style.transform = 'translateY(100%)';
+            setTimeout(() => socialBar.remove(), 500);
+        }
+    }, ${socialBarConfig.displayDuration * 1000});` : '';
+
+        const socialBarCloseBtn = socialBarConfig.showCloseButton ? `
+    // Add close button to social bar
+    setTimeout(function() {
+        const socialBar = document.querySelector('[data-adsterra-social]');
+        if (socialBar) {
+            const closeBtn = document.createElement('button');
+            closeBtn.innerHTML = '×';
+            closeBtn.style.cssText = 'position:absolute;top:5px;right:10px;background:rgba(0,0,0,0.7);color:#fff;border:none;width:25px;height:25px;border-radius:50%;cursor:pointer;font-size:16px;z-index:1001;';
+            closeBtn.onclick = () => socialBar.remove();
+            socialBar.appendChild(closeBtn);
+        }
+    }, 1000);` : '';
+
+        return `<!-- Adsterra Social Bar with Timer (${socialBarConfig.displayDuration}s) -->
+<div data-adsterra-social style="position:fixed;${socialBarConfig.position}:0;left:0;right:0;z-index:1000;">
 <script type="text/javascript">
   atOptions = {
     'key' : '${socialBarConfig.publisherId || 'YOUR_PUBLISHER_ID'}',
@@ -131,12 +162,39 @@ export default function AdsterraAdTypes() {
       'theme': '${socialBarConfig.theme}'
     }
   };
-  document.write('<scr' + 'ipt type="text/javascript" src="//www.profitablegatetocontent.com/${socialBarConfig.publisherId || 'YOUR_PUBLISHER_ID'}/invoke.js"></scr' + 'ipt>');
-</script>`;
+  document.write('<scr' + 'ipt type="text/javascript" src="//www.profitablegatetocontent.com/${socialBarConfig.publisherId || 'YOUR_PUBLISHER_ID'}/invoke.js"></scr' + 'ipt>');${socialBarTimer}${socialBarCloseBtn}
+</script>
+</div>`;
 
       case 'nativeBanner':
         const nativeBannerConfig = adConfig.nativeBanner;
-        return `<!-- Adsterra Native Banner -->
+        const nativeBannerTimer = nativeBannerConfig.autoHide && nativeBannerConfig.displayDuration ? `
+    // Timer functionality for native banner
+    setTimeout(function() {
+        const nativeBanner = document.querySelector('[data-adsterra-native]');
+        if (nativeBanner) {
+            nativeBanner.style.transition = 'opacity 0.5s';
+            nativeBanner.style.opacity = '0';
+            setTimeout(() => nativeBanner.remove(), 500);
+        }
+    }, ${nativeBannerConfig.displayDuration * 1000});` : '';
+
+        const nativeBannerCloseBtn = nativeBannerConfig.showCloseButton ? `
+    // Add close button to native banner
+    setTimeout(function() {
+        const nativeBanner = document.querySelector('[data-adsterra-native]');
+        if (nativeBanner) {
+            const closeBtn = document.createElement('button');
+            closeBtn.innerHTML = '×';
+            closeBtn.style.cssText = 'position:absolute;top:5px;right:5px;background:rgba(0,0,0,0.7);color:#fff;border:none;width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:14px;z-index:1000;';
+            closeBtn.onclick = () => nativeBanner.remove();
+            nativeBanner.style.position = 'relative';
+            nativeBanner.appendChild(closeBtn);
+        }
+    }, 1000);` : '';
+
+        return `<!-- Adsterra Native Banner with Timer (${nativeBannerConfig.displayDuration}s) -->
+<div data-adsterra-native>
 <script type="text/javascript">
   atOptions = {
     'key' : '${nativeBannerConfig.publisherId || 'YOUR_PUBLISHER_ID'}',
@@ -148,8 +206,9 @@ export default function AdsterraAdTypes() {
       'position': '${nativeBannerConfig.position}'
     }
   };
-  document.write('<scr' + 'ipt type="text/javascript" src="//www.profitablegatetocontent.com/${nativeBannerConfig.publisherId || 'YOUR_PUBLISHER_ID'}/invoke.js"></scr' + 'ipt>');
-</script>`;
+  document.write('<scr' + 'ipt type="text/javascript" src="//www.profitablegatetocontent.com/${nativeBannerConfig.publisherId || 'YOUR_PUBLISHER_ID'}/invoke.js"></scr' + 'ipt>');${nativeBannerTimer}${nativeBannerCloseBtn}
+</script>
+</div>`;
 
       default:
         return '';
@@ -219,6 +278,29 @@ export default function AdsterraAdTypes() {
                 <p className="text-sm font-medium">Best For:</p>
                 <p className="text-sm text-gray-600 dark:text-gray-400">{adType.bestFor}</p>
               </div>
+
+              {/* Timer Status for Social Bar and Native Banner */}
+              {(adType.id === 'socialBar' || adType.id === 'nativeBanner') && isActive && (
+                <div className="mb-3 p-2 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-200">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-blue-700">⏱️ Timer Settings:</span>
+                    <div className="flex items-center gap-2">
+                      {adConfig[adType.id].autoHide ? (
+                        <Badge className="bg-green-100 text-green-800 text-xs">
+                          Auto-hide: {adConfig[adType.id].displayDuration}s
+                        </Badge>
+                      ) : (
+                        <Badge className="bg-gray-100 text-gray-600 text-xs">
+                          Manual close only
+                        </Badge>
+                      )}
+                      {adConfig[adType.id].showCloseButton && (
+                        <Badge className="bg-blue-100 text-blue-800 text-xs">✕ Close button</Badge>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <div className="flex items-center justify-between">
                 <Switch
@@ -362,6 +444,58 @@ export default function AdsterraAdTypes() {
                     <option value="light">Light Theme</option>
                   </select>
                 </div>
+
+                {/* Timer Settings */}
+                <div className="border-t pt-4 mt-4">
+                  <h4 className="text-sm font-semibold mb-3 text-blue-600">⏱️ Timer & Auto-Hide Settings</h4>
+                  
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="socialbar-autohide">Auto-hide after timer</Label>
+                      <Switch
+                        id="socialbar-autohide"
+                        checked={adConfig.socialBar.autoHide}
+                        onCheckedChange={(checked) => setAdConfig(prev => ({
+                          ...prev,
+                          socialBar: { ...prev.socialBar, autoHide: checked }
+                        }))}
+                      />
+                    </div>
+                    
+                    {adConfig.socialBar.autoHide && (
+                      <div>
+                        <Label htmlFor="socialbar-duration">Display Duration (seconds)</Label>
+                        <Input
+                          id="socialbar-duration"
+                          type="number"
+                          min="5"
+                          max="300"
+                          value={adConfig.socialBar.displayDuration}
+                          onChange={(e) => setAdConfig(prev => ({
+                            ...prev,
+                            socialBar: { ...prev.socialBar, displayDuration: parseInt(e.target.value) || 15 }
+                          }))}
+                          placeholder="15"
+                        />
+                        <p className="text-xs text-gray-500 mt-1">
+                          Recommended: 5-30 seconds for social bar notifications
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="socialbar-closebutton">Show close button (×)</Label>
+                      <Switch
+                        id="socialbar-closebutton"
+                        checked={adConfig.socialBar.showCloseButton}
+                        onCheckedChange={(checked) => setAdConfig(prev => ({
+                          ...prev,
+                          socialBar: { ...prev.socialBar, showCloseButton: checked }
+                        }))}
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
 
               <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded">
@@ -429,6 +563,58 @@ export default function AdsterraAdTypes() {
                     }))}
                   />
                   <Label>Responsive Design</Label>
+                </div>
+
+                {/* Timer Settings */}
+                <div className="border-t pt-4 mt-4">
+                  <h4 className="text-sm font-semibold mb-3 text-blue-600">⏱️ Timer & Auto-Hide Settings</h4>
+                  
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="native-autohide">Auto-hide after timer</Label>
+                      <Switch
+                        id="native-autohide"
+                        checked={adConfig.nativeBanner.autoHide}
+                        onCheckedChange={(checked) => setAdConfig(prev => ({
+                          ...prev,
+                          nativeBanner: { ...prev.nativeBanner, autoHide: checked }
+                        }))}
+                      />
+                    </div>
+                    
+                    {adConfig.nativeBanner.autoHide && (
+                      <div>
+                        <Label htmlFor="native-duration">Display Duration (seconds)</Label>
+                        <Input
+                          id="native-duration"
+                          type="number"
+                          min="5"
+                          max="300"
+                          value={adConfig.nativeBanner.displayDuration}
+                          onChange={(e) => setAdConfig(prev => ({
+                            ...prev,
+                            nativeBanner: { ...prev.nativeBanner, displayDuration: parseInt(e.target.value) || 30 }
+                          }))}
+                          placeholder="30"
+                        />
+                        <p className="text-xs text-gray-500 mt-1">
+                          Recommended: 20-120 seconds for native ads (content engagement)
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between">
+                      <Label htmlFor="native-closebutton">Show close button (×)</Label>
+                      <Switch
+                        id="native-closebutton"
+                        checked={adConfig.nativeBanner.showCloseButton}
+                        onCheckedChange={(checked) => setAdConfig(prev => ({
+                          ...prev,
+                          nativeBanner: { ...prev.nativeBanner, showCloseButton: checked }
+                        }))}
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 
