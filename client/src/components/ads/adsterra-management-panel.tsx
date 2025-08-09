@@ -176,6 +176,9 @@ export default function AdsterraManagementPanel() {
       revenue: 0,
       description: newAd.description || '',
       targetDevices: newAd.targetDevices || ['desktop'],
+      displayDuration: newAd.displayDuration,
+      autoHide: newAd.autoHide ?? false,
+      showCloseButton: newAd.showCloseButton ?? true,
       code: generateAdCode(newAd as AdsterraAdConfig)
     };
     
@@ -210,6 +213,9 @@ export default function AdsterraManagementPanel() {
         ? { 
             ...ad, 
             ...newAd,
+            displayDuration: newAd.displayDuration,
+            autoHide: newAd.autoHide ?? false,
+            showCloseButton: newAd.showCloseButton ?? true,
             code: generateAdCode({ ...ad, ...newAd } as AdsterraAdConfig)
           } 
         : ad
@@ -506,11 +512,26 @@ export default function AdsterraManagementPanel() {
                       </div>
                       
                       {/* Timer Information */}
-                      {(ad.type === 'social-bar' || ad.type === 'native') && ad.autoHide && ad.displayDuration && (
-                        <div className="mt-2 p-2 bg-blue-50 rounded-lg border border-blue-200">
-                          <div className="flex items-center gap-2 text-xs text-blue-700">
-                            <span>⏱️ Auto-hide after {ad.displayDuration}s</span>
-                            {ad.showCloseButton && <span>• ✕ Close button enabled</span>}
+                      {(ad.type === 'social-bar' || ad.type === 'native') && (
+                        <div className="mt-2 p-3 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg border border-blue-200">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2 text-sm font-medium text-blue-800">
+                              <span>⏱️ Timer Settings:</span>
+                              {ad.autoHide && ad.displayDuration ? (
+                                <span className="bg-blue-100 px-2 py-1 rounded-full text-xs">
+                                  Auto-hide after {ad.displayDuration}s
+                                </span>
+                              ) : (
+                                <span className="bg-gray-100 px-2 py-1 rounded-full text-xs text-gray-600">
+                                  Manual close only
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-1 text-xs text-blue-600">
+                              {ad.showCloseButton && <span className="bg-blue-100 px-2 py-1 rounded-full">✕ Close button</span>}
+                              {ad.type === 'social-bar' && <span className="bg-purple-100 px-2 py-1 rounded-full">Social Bar</span>}
+                              {ad.type === 'native' && <span className="bg-green-100 px-2 py-1 rounded-full">Native Ad</span>}
+                            </div>
                           </div>
                         </div>
                       )}
@@ -682,21 +703,31 @@ export default function AdsterraManagementPanel() {
 
                   {/* Timer Settings for Social Bar and Native Ads */}
                   {(newAd.type === 'social-bar' || newAd.type === 'native') && (
-                    <div className="border-t pt-4 mt-4">
-                      <h4 className="text-sm font-semibold mb-3 text-blue-600">⏱️ Timer Settings</h4>
+                    <div className="border-t pt-4 mt-4 bg-gradient-to-r from-blue-50 to-purple-50 p-4 rounded-lg">
+                      <h4 className="text-sm font-semibold mb-3 text-blue-600 flex items-center gap-2">
+                        ⏱️ Timer & Auto-Hide Settings
+                        <Badge variant="outline" className="text-xs">
+                          {newAd.type === 'social-bar' ? 'Social Bar' : 'Native Ad'}
+                        </Badge>
+                      </h4>
                       <div className="space-y-4">
-                        <div className="flex items-center space-x-2">
+                        <div className="flex items-center justify-between p-3 bg-white rounded-lg border">
+                          <div>
+                            <Label htmlFor="auto-hide" className="font-medium">Auto-hide after timer</Label>
+                            <p className="text-xs text-gray-500 mt-1">
+                              Automatically hide the ad after specified time
+                            </p>
+                          </div>
                           <Switch
                             id="auto-hide"
                             checked={newAd.autoHide ?? false}
                             onCheckedChange={(checked) => setNewAd({ ...newAd, autoHide: checked })}
                           />
-                          <Label htmlFor="auto-hide">Auto-hide after timer</Label>
                         </div>
                         
                         {newAd.autoHide && (
-                          <div>
-                            <Label htmlFor="display-duration">Display Duration (seconds)</Label>
+                          <div className="p-3 bg-white rounded-lg border">
+                            <Label htmlFor="display-duration" className="font-medium">Display Duration (seconds)</Label>
                             <Input
                               id="display-duration"
                               type="number"
@@ -704,22 +735,48 @@ export default function AdsterraManagementPanel() {
                               max="300"
                               value={newAd.displayDuration || ''}
                               onChange={(e) => setNewAd({ ...newAd, displayDuration: parseInt(e.target.value) || undefined })}
-                              placeholder="e.g., 15 for social bar, 30 for native"
+                              placeholder={newAd.type === 'social-bar' ? '15' : '30'}
+                              className="mt-2"
                             />
-                            <p className="text-xs text-gray-500 mt-1">
-                              Recommended: 10-20 seconds for social bar, 20-60 seconds for native ads
-                            </p>
+                            <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+                              <div className="p-2 bg-blue-50 rounded border border-blue-200">
+                                <strong>Social Bar:</strong> 5-30 seconds<br/>
+                                <span className="text-gray-600">Quick notification style</span>
+                              </div>
+                              <div className="p-2 bg-green-50 rounded border border-green-200">
+                                <strong>Native Ad:</strong> 20-120 seconds<br/>
+                                <span className="text-gray-600">Content engagement style</span>
+                              </div>
+                            </div>
                           </div>
                         )}
 
-                        <div className="flex items-center space-x-2">
+                        <div className="flex items-center justify-between p-3 bg-white rounded-lg border">
+                          <div>
+                            <Label htmlFor="show-close" className="font-medium">Show close button (×)</Label>
+                            <p className="text-xs text-gray-500 mt-1">
+                              Allow users to manually close the ad
+                            </p>
+                          </div>
                           <Switch
                             id="show-close"
                             checked={newAd.showCloseButton ?? true}
                             onCheckedChange={(checked) => setNewAd({ ...newAd, showCloseButton: checked })}
                           />
-                          <Label htmlFor="show-close">Show close button</Label>
                         </div>
+                        
+                        {/* Timer Preview */}
+                        {newAd.autoHide && newAd.displayDuration && (
+                          <div className="p-3 bg-gradient-to-r from-yellow-50 to-orange-50 rounded-lg border border-yellow-200">
+                            <div className="flex items-center gap-2 text-sm font-medium text-orange-800">
+                              <span>📋 Timer Preview:</span>
+                            </div>
+                            <p className="text-sm text-orange-700 mt-1">
+                              {newAd.type === 'social-bar' ? 'Social bar' : 'Native ad'} will show for {newAd.displayDuration} seconds, 
+                              then fade out automatically{newAd.showCloseButton ? ' (with manual close option)' : ''}.
+                            </p>
+                          </div>
+                        )}
                       </div>
                     </div>
                   )}
