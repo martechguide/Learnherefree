@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { MonetizedVideoPlayer } from '@/components/monetization/monetized-video-player';
-import { DollarSign, TrendingUp, Users, PlayCircle, Settings, ExternalLink } from 'lucide-react';
+import UpdatedVideoMonetization from '@/components/monetization/updated-video-monetization';
+import { DollarSign, TrendingUp, Users, PlayCircle, Settings, ExternalLink, AlertTriangle } from 'lucide-react';
 
 export default function MonetizationSetup() {
   const [selectedPlatform, setSelectedPlatform] = useState('adsterra');
@@ -127,15 +128,35 @@ export default function MonetizationSetup() {
         </div>
       </Card>
 
-      <Tabs defaultValue="platforms" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="platforms">Ad Platforms</TabsTrigger>
+      {/* Market Update Alert */}
+      <Card className="mb-6 p-4 bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800">
+        <div className="flex items-start gap-3">
+          <AlertTriangle className="h-5 w-5 text-orange-600 mt-0.5" />
+          <div>
+            <h3 className="font-semibold text-orange-800 dark:text-orange-200">Important Update</h3>
+            <p className="text-sm text-orange-700 dark:text-orange-300 mt-1">
+              Adsterra stopped providing VAST video ads in 2024. Google AdSense has strict approval requirements. 
+              The "Updated Networks" tab shows the best current alternatives with easier approval processes.
+            </p>
+          </div>
+        </div>
+      </Card>
+
+      <Tabs defaultValue="updated" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-5">
+          <TabsTrigger value="updated">Updated Networks</TabsTrigger>
+          <TabsTrigger value="platforms">Original Guide</TabsTrigger>
           <TabsTrigger value="types">Ad Types</TabsTrigger>
           <TabsTrigger value="demo">Live Demo</TabsTrigger>
           <TabsTrigger value="setup">Implementation</TabsTrigger>
         </TabsList>
 
-        {/* Ad Platforms Tab */}
+        {/* Updated Networks Tab */}
+        <TabsContent value="updated" className="space-y-6">
+          <UpdatedVideoMonetization />
+        </TabsContent>
+
+        {/* Original Ad Platforms Tab */}
         <TabsContent value="platforms" className="space-y-6">
           <h2 className="text-2xl font-semibold">Choose Your Ad Platforms</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-6">
