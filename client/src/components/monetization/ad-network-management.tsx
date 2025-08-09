@@ -14,8 +14,10 @@ import {
   DollarSign,
   TrendingUp,
   Users,
-  Globe
+  Globe,
+  Copy
 } from 'lucide-react';
+import VideoImplementationGuide from './video-implementation-guide';
 
 interface NetworkConfiguration {
   id: string;
@@ -984,6 +986,24 @@ export default function AdNetworkManagement() {
                   <Button 
                     size="sm" 
                     variant={network.isConfigured ? "default" : "secondary"}
+                    onClick={() => {
+                      // Switch to configuration tab
+                      const tabTrigger = document.querySelector('[data-state="inactive"][value="configuration"]') as HTMLButtonElement;
+                      if (tabTrigger) {
+                        tabTrigger.click();
+                        // Scroll to the specific network configuration
+                        setTimeout(() => {
+                          const networkCard = document.getElementById(`config-${network.id}`);
+                          if (networkCard) {
+                            networkCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            networkCard.style.border = '2px solid #3b82f6';
+                            setTimeout(() => {
+                              networkCard.style.border = '';
+                            }, 3000);
+                          }
+                        }, 100);
+                      }
+                    }}
                   >
                     <Settings className="h-4 w-4 mr-2" />
                     {network.isConfigured ? 'Configured' : 'Configure'}
@@ -997,7 +1017,7 @@ export default function AdNetworkManagement() {
         {/* Configuration Tab */}
         <TabsContent value="configuration" className="space-y-6">
           {networks.map((network) => (
-            <Card key={network.id} className="p-6">
+            <Card key={network.id} id={`config-${network.id}`} className="p-6">
               <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
                 {network.name} Configuration
                 {network.isConfigured ? (
@@ -1040,8 +1060,17 @@ export default function AdNetworkManagement() {
                   )}
 
                   <Button
-                    onClick={() => updateNetworkConfig(network.id, 'isConfigured', 
-                      !!(network.publisherId && network.zoneId))}
+                    onClick={() => {
+                      if (network.publisherId && network.zoneId) {
+                        updateNetworkConfig(network.id, 'isConfigured', true);
+                        // Show success message
+                        const toast = document.createElement('div');
+                        toast.textContent = `${network.name} configured successfully!`;
+                        toast.style.cssText = 'position: fixed; top: 20px; right: 20px; background: #10b981; color: white; padding: 12px 24px; border-radius: 8px; z-index: 10000; font-weight: 500;';
+                        document.body.appendChild(toast);
+                        setTimeout(() => toast.remove(), 3000);
+                      }
+                    }}
                     disabled={!network.publisherId || !network.zoneId}
                     className="w-full"
                   >
@@ -1059,9 +1088,18 @@ export default function AdNetworkManagement() {
                   <Button 
                     size="sm" 
                     className="mt-2"
-                    onClick={() => navigator.clipboard.writeText(generateNetworkCode(network))}
+                    onClick={() => {
+                      navigator.clipboard.writeText(generateNetworkCode(network));
+                      // Show success toast
+                      const toast = document.createElement('div');
+                      toast.textContent = 'Ad code copied to clipboard!';
+                      toast.style.cssText = 'position: fixed; top: 20px; right: 20px; background: #10b981; color: white; padding: 12px 24px; border-radius: 8px; z-index: 10000; font-weight: 500;';
+                      document.body.appendChild(toast);
+                      setTimeout(() => toast.remove(), 3000);
+                    }}
                     disabled={!network.publisherId || !network.zoneId}
                   >
+                    <Copy className="h-4 w-4 mr-2" />
                     Copy Code
                   </Button>
                 </div>
@@ -1072,95 +1110,7 @@ export default function AdNetworkManagement() {
 
         {/* Implementation Guide Tab */}
         <TabsContent value="implementation" className="space-y-6">
-          <Card className="p-6">
-            <h3 className="text-lg font-semibold mb-4">Implementation Steps</h3>
-            
-            <div className="space-y-6">
-              <div className="flex items-start gap-4">
-                <div className="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold">1</div>
-                <div>
-                  <h4 className="font-semibold">Apply to Ad Networks</h4>
-                  <p className="text-gray-600 text-sm mt-1">
-                    Start with recommended order: Ezoic (easiest) → Adsterra (highest CPM) → others
-                  </p>
-                  <div className="mt-2">
-                    <div className="text-sm space-y-1">
-                      <div>• <strong>Ezoic:</strong> No traffic requirements, instant approval</div>
-                      <div>• <strong>Adsterra:</strong> High CPM, quick approval (24-48 hours)</div>
-                      <div>• <strong>Google AdSense:</strong> Most reliable, requires quality content</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <div className="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold">2</div>
-                <div>
-                  <h4 className="font-semibold">Collect Your IDs</h4>
-                  <p className="text-gray-600 text-sm mt-1">
-                    After approval, collect these from each platform:
-                  </p>
-                  <div className="bg-gray-50 p-3 rounded mt-2 text-sm font-mono">
-                    <div>Adsterra: Publisher ID + Zone ID</div>
-                    <div>Google AdSense: ca-pub-XXXXXXXXX + ad-slot-XXXXXXXXX</div>
-                    <div>PropellerAds: Zone ID + Website ID</div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <div className="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold">3</div>
-                <div>
-                  <h4 className="font-semibold">Configure Networks</h4>
-                  <p className="text-gray-600 text-sm mt-1">
-                    Use the Configuration tab above to enter your IDs and generate ad codes
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <div className="bg-blue-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold">4</div>
-                <div>
-                  <h4 className="font-semibold">Implement Video Ad Placement</h4>
-                  <p className="text-gray-600 text-sm mt-1">
-                    Use the Video Ad Placement System to set up Pre-Roll, Mid-Roll, Banner, and Post-Roll ads
-                  </p>
-                </div>
-              </div>
-            </div>
-          </Card>
-
-          <Card className="p-6">
-            <h3 className="text-lg font-semibold mb-4">Expected Monthly Earnings</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <h4 className="font-medium mb-2">Conservative Estimate</h4>
-                <div className="text-sm space-y-2">
-                  <div className="flex justify-between">
-                    <span>10,000 views/month × $0.50 RPM:</span>
-                    <span className="font-medium">$250-500/month</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>50,000 views/month × $1.25 RPM:</span>
-                    <span className="font-medium">$750-1,500/month</span>
-                  </div>
-                </div>
-              </div>
-              <div>
-                <h4 className="font-medium mb-2">Optimistic Estimate</h4>
-                <div className="text-sm space-y-2">
-                  <div className="flex justify-between">
-                    <span>30,000 views/month × $1.25-2.50:</span>
-                    <span className="font-medium text-green-600">$750-2,500/month</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>100,000+ views/month:</span>
-                    <span className="font-medium text-green-600">$5,000+ /month</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Card>
+          <VideoImplementationGuide />
         </TabsContent>
       </Tabs>
     </div>
