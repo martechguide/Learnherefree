@@ -23,9 +23,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft, FileText, Presentation, FolderTree } from "lucide-react";
+import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft, FileText, Presentation, FolderTree, TrendingUp } from "lucide-react";
 import type { Batch, Course, Subject, Video as VideoType, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
+import MonetizationSetup from "@/pages/monetization-setup";
 
 
 
@@ -877,6 +878,14 @@ export default function AdminDashboard() {
                     <Video className="h-3 w-3 sm:h-4 sm:w-4 mr-1 flex-shrink-0" />
                     <span className="hidden md:inline">Multi-Platform Videos</span>
                     <span className="md:hidden">Videos</span>
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="monetization" 
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 sm:px-2 lg:px-3 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap flex-shrink-0 min-w-0"
+                  >
+                    <TrendingUp className="h-3 w-3 sm:h-4 sm:w-4 mr-1 flex-shrink-0" />
+                    <span className="hidden md:inline">Video Monetization</span>
+                    <span className="md:hidden">Monetization</span>
                   </TabsTrigger>
 
 
@@ -2391,9 +2400,23 @@ export default function AdminDashboard() {
               </div>
             </TabsContent>
 
+            {/* Monetization Tab */}
+            <TabsContent value="monetization" className="p-6 mt-0">
+              <div className="space-y-6">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-900">Video Monetization Management</h3>
+                    <p className="text-sm text-gray-600">Configure ad networks, test revenue systems, and optimize video monetization</p>
+                  </div>
+                  <Badge variant="secondary" className="bg-green-100 text-green-800">
+                    <TrendingUp className="h-3 w-3 mr-1" />
+                    Revenue System Active
+                  </Badge>
+                </div>
 
-
-
+                <MonetizationSetup />
+              </div>
+            </TabsContent>
 
           </Tabs>
         </Card>

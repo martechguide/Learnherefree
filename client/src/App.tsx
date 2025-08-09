@@ -12,7 +12,6 @@ import SubjectVideos from "@/pages/subject-videos";
 import VideoPlayer from "@/pages/video-player";
 import MultiVideoViewer from "@/pages/multi-video-viewer";
 import AdminDashboard from "@/pages/admin-dashboard";
-import MonetizationSetup from "@/pages/monetization-setup";
 
 
 function Router() {
@@ -33,7 +32,6 @@ function Router() {
           <Route path="/multi-video/:videoId" component={MultiVideoViewer} />
           <Route path="/admin" component={AdminDashboard} />
           <Route path="/admin-dashboard" component={AdminDashboard} />
-          <Route path="/monetization" component={MonetizationSetup} />
 
         </>
       )}
