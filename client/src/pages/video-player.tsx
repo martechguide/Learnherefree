@@ -10,7 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import SecureVideoEmbed from "@/components/secure-video-embed";
-// Ads system completely removed
+import AdPlacementSystem from "@/components/ads/ad-placement-system";
 import { ArrowLeft, ChevronLeft, ChevronRight, Expand, Play, Pause } from "lucide-react";
 import type { Video, Subject, UserProgress } from "@shared/schema";
 
@@ -150,7 +150,8 @@ export default function VideoPlayer() {
 
   return (
     <>
-      {/* Ads system completely removed */}
+      {/* Header Banner Ad */}
+      <AdPlacementSystem placement="header" maxAds={1} />
 
       <div className="min-h-screen bg-black">
       <div className="bg-gray-900 text-white">
@@ -185,6 +186,8 @@ export default function VideoPlayer() {
               title={video.title}
               onProgress={handleProgressUpdate}
             />
+            {/* Video Player Overlay Ads */}
+            <AdPlacementSystem placement="video-player" maxAds={1} />
           </div>
         </div>
       </div>
@@ -204,7 +207,8 @@ export default function VideoPlayer() {
             </div>
           </div>
 
-          {/* Ads system completely removed */}
+          {/* Content Native Ads */}
+          <AdPlacementSystem placement="content" maxAds={2} />
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2">
@@ -246,6 +250,9 @@ export default function VideoPlayer() {
             </div>
 
             <div className="bg-gray-50 rounded-xl p-4">
+              {/* Sidebar Ads */}
+              <AdPlacementSystem placement="sidebar" maxAds={1} />
+              
               <h3 className="font-semibold text-gray-900 mb-4">Course Playlist</h3>
               <div className="space-y-2 max-h-96 overflow-y-auto">
                 {subjectVideos?.map((playlistVideo, index) => (
@@ -285,7 +292,11 @@ export default function VideoPlayer() {
       </div>
     </div>
 
-    {/* Ads system completely removed */}
+    {/* Floating Social Ads */}
+    <AdPlacementSystem placement="floating" maxAds={1} />
+    
+    {/* Footer Banner Ads */}
+    <AdPlacementSystem placement="footer" maxAds={1} />
     </>
   );
 }

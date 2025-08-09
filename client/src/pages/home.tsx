@@ -11,6 +11,7 @@ import BatchCard from "@/components/batch-card";
 import GridViewToggle, { getGridClassName } from "@/components/grid-view-toggle";
 
 import { useViewMode } from "@/hooks/use-view-mode";
+import AdPlacementSystem from "@/components/ads/ad-placement-system";
 import { GraduationCap, LogOut, Settings, FileText, DollarSign } from "lucide-react";
 import type { Batch } from "@shared/schema";
 
@@ -86,6 +87,9 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* Header Banner Ad */}
+      <AdPlacementSystem placement="header" maxAds={1} />
+      
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
@@ -141,6 +145,9 @@ export default function Home() {
               onViewModeChange={setViewMode}
             />
           </div>
+          
+          {/* Native Content Ads */}
+          <AdPlacementSystem placement="content" maxAds={1} />
         </div>
 
 
@@ -166,7 +173,15 @@ export default function Home() {
             </CardContent>
           </Card>
         )}
+        
+        {/* Footer Banner Ads */}
+        <div className="mt-8">
+          <AdPlacementSystem placement="footer" maxAds={1} />
+        </div>
       </main>
+      
+      {/* Floating Social Ads */}
+      <AdPlacementSystem placement="floating" maxAds={1} />
     </div>
   );
 }

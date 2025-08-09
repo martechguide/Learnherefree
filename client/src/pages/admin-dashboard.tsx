@@ -27,6 +27,7 @@ import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Tr
 import type { Batch, Course, Subject, Video as VideoType, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 import MonetizationSetup from "@/pages/monetization-setup";
+import AdManagementPanel from "@/components/ads/ad-management-panel";
 
 
 
@@ -886,6 +887,14 @@ export default function AdminDashboard() {
                     <TrendingUp className="h-3 w-3 sm:h-4 sm:w-4 mr-1 flex-shrink-0" />
                     <span className="hidden md:inline">Video Monetization</span>
                     <span className="md:hidden">Monetization</span>
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="ads" 
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-blue-600 rounded-none px-1 sm:px-2 lg:px-3 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap flex-shrink-0 min-w-0"
+                  >
+                    <DollarSign className="h-3 w-3 sm:h-4 sm:w-4 mr-1 flex-shrink-0" />
+                    <span className="hidden md:inline">Ad Management</span>
+                    <span className="md:hidden">Ads</span>
                   </TabsTrigger>
 
 
@@ -2415,6 +2424,23 @@ export default function AdminDashboard() {
                 </div>
 
                 <MonetizationSetup />
+              </div>
+            </TabsContent>
+
+            <TabsContent value="ads" className="p-6 mt-0">
+              <div className="space-y-6">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-900">Platform Ad Management</h3>
+                    <p className="text-sm text-gray-600">Manage banner, native, and social ads across all platform sections</p>
+                  </div>
+                  <Badge variant="secondary" className="bg-green-100 text-green-800">
+                    <DollarSign className="h-3 w-3 mr-1" />
+                    Multi-Network Active
+                  </Badge>
+                </div>
+
+                <AdManagementPanel />
               </div>
             </TabsContent>
 
