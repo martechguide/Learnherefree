@@ -22,7 +22,6 @@ import {
 } from 'lucide-react';
 import AdsterraDashboardGuide from './adsterra-dashboard-guide';
 import CompleteAdsterraProcess from './complete-adsterra-process';
-import CompleteAdsterraProcess from './complete-adsterra-process';
 
 export default function AdsterraManagementGuide() {
   const [publisherId, setPublisherId] = useState('');
