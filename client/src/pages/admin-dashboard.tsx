@@ -27,7 +27,7 @@ import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Tr
 import type { Batch, Course, Subject, Video as VideoType, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 import MonetizationSetup from "@/pages/monetization-setup";
-import AdManagementPanel from "@/components/ads/ad-management-panel";
+import AdLocationManager from "@/components/ads/ad-location-manager";
 
 
 
@@ -2431,8 +2431,8 @@ export default function AdminDashboard() {
               <div className="space-y-6">
                 <div className="flex justify-between items-center">
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900">Platform Ad Management</h3>
-                    <p className="text-sm text-gray-600">Manage banner, native, and social ads across all platform sections</p>
+                    <h3 className="text-lg font-semibold text-gray-900">Bottom Banner Ad Management</h3>
+                    <p className="text-sm text-gray-600">Control non-intrusive bottom banner ads across all platform pages</p>
                   </div>
                   <Badge variant="secondary" className="bg-green-100 text-green-800">
                     <DollarSign className="h-3 w-3 mr-1" />
@@ -2440,7 +2440,7 @@ export default function AdminDashboard() {
                   </Badge>
                 </div>
 
-                <AdManagementPanel />
+                <AdLocationManager />
               </div>
             </TabsContent>
 

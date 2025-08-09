@@ -183,8 +183,7 @@ export default function VideoPlayer() {
               title={video.title}
               onProgress={handleProgressUpdate}
             />
-            {/* Video Player Overlay Ads */}
-            <AdPlacementSystem placement="video-player" maxAds={1} />
+
           </div>
         </div>
       </div>
@@ -204,8 +203,7 @@ export default function VideoPlayer() {
             </div>
           </div>
 
-          {/* Content Native Ads */}
-          <AdPlacementSystem placement="content" maxAds={2} />
+
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2">
@@ -247,8 +245,7 @@ export default function VideoPlayer() {
             </div>
 
             <div className="bg-gray-50 rounded-xl p-4">
-              {/* Sidebar Ads */}
-              <AdPlacementSystem placement="sidebar" maxAds={1} />
+
               
               <h3 className="font-semibold text-gray-900 mb-4">Course Playlist</h3>
               <div className="space-y-2 max-h-96 overflow-y-auto">
@@ -289,11 +286,12 @@ export default function VideoPlayer() {
       </div>
     </div>
 
-    {/* Floating Social Ads */}
-    <AdPlacementSystem placement="floating" maxAds={1} />
-    
-    {/* Footer Banner Ads */}
-    <AdPlacementSystem placement="footer" maxAds={1} />
+    {/* Bottom Banner Ad Only */}
+    <div className="bg-white border-t">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <AdPlacementSystem placement="footer" maxAds={1} />
+      </div>
+    </div>
     </>
   );
 }

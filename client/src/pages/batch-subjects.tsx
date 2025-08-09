@@ -105,9 +105,6 @@ export default function BatchSubjects() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header Banner Ad */}
-      <AdPlacementSystem placement="header" maxAds={1} />
-      
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
@@ -201,6 +198,13 @@ export default function BatchSubjects() {
           </Card>
         )}
       </main>
+      
+      {/* Bottom Banner Ad Only */}
+      <div className="bg-white border-t">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <AdPlacementSystem placement="footer" maxAds={1} />
+        </div>
+      </div>
     </div>
   );
 }

@@ -132,26 +132,17 @@ export default function AdPlacementSystem({
   const [totalRevenue, setTotalRevenue] = useState(0);
 
   useEffect(() => {
-    // Filter ads based on placement and type
+    // Only show bottom banner ads for footer placement - non-intrusive strategy
     const relevantAds = sampleAds.filter(ad => {
       if (!ad.isActive || closedAds.has(ad.id)) return false;
       
-      switch (placement) {
-        case 'header':
-          return ad.type === 'banner' && ad.position === 'top';
-        case 'sidebar':
-          return ad.type === 'sidebar' || (ad.type === 'native' && ad.position === 'right');
-        case 'content':
-          return ad.type === 'native' && ad.position === 'center';
-        case 'video-player':
-          return ad.type === 'video-overlay' || ad.type === 'banner';
-        case 'footer':
-          return ad.type === 'banner' && ad.position === 'bottom';
-        case 'floating':
-          return ad.type === 'social' && ad.position === 'floating';
-        default:
-          return true;
+      // Only allow footer placement with bottom banner ads
+      if (placement === 'footer') {
+        return ad.type === 'banner' && ad.position === 'bottom';
       }
+      
+      // Block all other placements for non-intrusive experience
+      return false;
     }).slice(0, maxAds);
 
     setActiveAds(relevantAds);
