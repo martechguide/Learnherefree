@@ -31,28 +31,35 @@ export default function VideoImplementationGuide() {
 
   const implementationExamples = {
     youtube: {
-      name: 'YouTube/Vimeo Embed',
-      description: 'यहाँ आपको सिर्फ specific comments वाली जगह पर ad code paste करना है',
-      code: `<!-- आपका मौजूदा YouTube/Vimeo video player -->
+      name: 'All Video Platforms (YouTube/Vimeo/Facebook/Instagram/TikTok)',
+      description: 'सभी video platforms के लिए - YouTube, Vimeo, Facebook, Instagram, TikTok, Dailymotion सभी पर काम करेगा',
+      code: `<!-- सभी Video Platforms के लिए Universal Code -->
 <div id="video-container" style="position: relative; width: 100%; max-width: 800px;">
-  <!-- यह आपका मौजूदा video embed है - इसे change नहीं करना है -->
-  <iframe id="main-video" 
-    width="100%" 
-    height="450" 
-    src="https://www.youtube.com/embed/VIDEO_ID" 
-    frameborder="0" 
-    allowfullscreen>
-  </iframe>
   
-  <!-- ❌ इस comment को DELETE करें और यहाँ PRE-ROLL AD CODE paste करें ❌ -->
-  <!-- यहाँ "Video Ad Setup" से copy किया गया Pre-Roll code paste करें -->
+  <!-- YouTube Video -->
+  <iframe id="main-video" src="https://www.youtube.com/embed/VIDEO_ID" width="100%" height="450" frameborder="0" allowfullscreen></iframe>
   
-  <!-- ❌ इस comment को DELETE करें और यहाँ BANNER OVERLAY AD CODE paste करें ❌ -->
-  <!-- यहाँ "Video Ad Setup" से copy किया गया Banner code paste करें -->
+  <!-- Facebook Video -->
+  <iframe id="main-video" src="https://www.facebook.com/plugins/video.php?href=VIDEO_URL" width="100%" height="450" frameborder="0" allowfullscreen></iframe>
+  
+  <!-- Vimeo Video -->
+  <iframe id="main-video" src="https://player.vimeo.com/video/VIDEO_ID" width="100%" height="450" frameborder="0" allowfullscreen></iframe>
+  
+  <!-- Instagram Video (IGTV) -->
+  <iframe id="main-video" src="https://www.instagram.com/p/POST_ID/embed" width="100%" height="450" frameborder="0" allowfullscreen></iframe>
+  
+  <!-- TikTok Video -->
+  <iframe id="main-video" src="https://www.tiktok.com/embed/VIDEO_ID" width="100%" height="450" frameborder="0" allowfullscreen></iframe>
+  
+  <!-- Dailymotion Video -->
+  <iframe id="main-video" src="https://www.dailymotion.com/embed/video/VIDEO_ID" width="100%" height="450" frameborder="0" allowfullscreen></iframe>
+  
+  <!-- ❌ DELETE करें: PRE-ROLL AD CODE यहाँ paste करें - सभी platforms पर काम करेगा ❌ -->
+  
+  <!-- ❌ DELETE करें: BANNER OVERLAY AD CODE यहाँ paste करें - सभी platforms पर काम करेगा ❌ -->
 </div>
 
-<!-- ❌ इस comment को DELETE करें और यहाँ MID-ROLL/POST-ROLL SCRIPTS paste करें ❌ -->
-<!-- यहाँ "Video Ad Setup" से copy किए गए Mid-Roll और Post-Roll scripts paste करें -->`
+<!-- ❌ DELETE करें: MID-ROLL/POST-ROLL SCRIPTS यहाँ paste करें - सभी platforms पर काम करेगा ❌ -->`
     },
     html5: {
       name: 'HTML5 Video Player',
@@ -205,7 +212,7 @@ export default VideoPlayerWithAds;`
 
       <Tabs value={activeExample} onValueChange={setActiveExample} className="space-y-6">
         <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="youtube">YouTube/Vimeo</TabsTrigger>
+          <TabsTrigger value="youtube">All Platforms</TabsTrigger>
           <TabsTrigger value="html5">HTML5 Video</TabsTrigger>
           <TabsTrigger value="react">React Component</TabsTrigger>
           <TabsTrigger value="wordpress">WordPress</TabsTrigger>
@@ -220,6 +227,16 @@ export default VideoPlayerWithAds;`
                   {example.name}
                 </CardTitle>
                 <p className="text-gray-600 dark:text-gray-400">{example.description}</p>
+                {key === 'youtube' && (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Badge className="bg-red-100 text-red-800">YouTube</Badge>
+                    <Badge className="bg-blue-100 text-blue-800">Facebook</Badge>
+                    <Badge className="bg-green-100 text-green-800">Vimeo</Badge>
+                    <Badge className="bg-pink-100 text-pink-800">Instagram</Badge>
+                    <Badge className="bg-purple-100 text-purple-800">TikTok</Badge>
+                    <Badge className="bg-orange-100 text-orange-800">Dailymotion</Badge>
+                  </div>
+                )}
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
