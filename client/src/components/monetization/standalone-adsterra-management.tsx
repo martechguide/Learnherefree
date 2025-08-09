@@ -147,11 +147,12 @@ export default function StandaloneAdsterraManagement() {
       </Card>
 
       <Tabs defaultValue="confusion" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-5">
           <TabsTrigger value="confusion">आपका Confusion</TabsTrigger>
           <TabsTrigger value="methods">दो Methods</TabsTrigger>
           <TabsTrigger value="step-by-step">Step by Step</TabsTrigger>
           <TabsTrigger value="implementation">Implementation</TabsTrigger>
+          <TabsTrigger value="placement-guide">Placement Guide</TabsTrigger>
         </TabsList>
 
         {/* Confusion Clarification */}
@@ -827,6 +828,188 @@ export default function StandaloneAdsterraManagement() {
               </CardContent>
             </Card>
           )}
+        </TabsContent>
+
+        {/* Placement Guide */}
+        <TabsContent value="placement-guide" className="space-y-6">
+          <Card className="border-2 border-purple-200 bg-purple-50 dark:bg-purple-950">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-purple-800 dark:text-purple-200">
+                <Globe className="h-6 w-6" />
+                📍 Ad Placement Decision Guide
+              </CardTitle>
+              <p className="text-purple-700 dark:text-purple-300">
+                कैसे decide करें कि ads कहाँ place करें और कैसे website में implement करें
+              </p>
+            </CardHeader>
+          </Card>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            {/* Revenue vs User Experience */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-green-800 dark:text-green-200">
+                  💰 Best Revenue Positions
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-3">
+                  <div className="p-3 bg-green-100 dark:bg-green-900 rounded">
+                    <h4 className="font-bold text-green-800 dark:text-green-200">🥇 Highest CPM (सबसे ज्यादा पैसा)</h4>
+                    <ul className="text-sm mt-2 space-y-1">
+                      <li>• <strong>Header Banner:</strong> सबसे पहले दिखता है</li>
+                      <li>• <strong>Content के बीच Native:</strong> Users engage करते हैं</li>
+                      <li>• <strong>Bottom Social Bar:</strong> हमेशा visible रहता है</li>
+                    </ul>
+                  </div>
+                  
+                  <div className="p-3 bg-yellow-100 dark:bg-yellow-900 rounded">
+                    <h4 className="font-bold text-yellow-800 dark:text-yellow-200">🥈 Medium CPM</h4>
+                    <ul className="text-sm mt-2 space-y-1">
+                      <li>• <strong>Sidebar Banner:</strong> देर तक visible</li>
+                      <li>• <strong>After Post Native:</strong> content complete करने के बाद</li>
+                    </ul>
+                  </div>
+
+                  <div className="p-3 bg-orange-100 dark:bg-orange-900 rounded">
+                    <h4 className="font-bold text-orange-800 dark:text-orange-200">🥉 Lower CPM</h4>
+                    <ul className="text-sm mt-2 space-y-1">
+                      <li>• <strong>Footer Banner:</strong> कम visible</li>
+                      <li>• <strong>Side Social Bar:</strong> कम engagement</li>
+                    </ul>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* User Experience */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-blue-800 dark:text-blue-200">
+                  👥 User Experience Balance
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-3">
+                  <div className="p-3 bg-blue-100 dark:bg-blue-900 rounded">
+                    <h4 className="font-bold text-blue-800 dark:text-blue-200">✅ Non-Intrusive (Recommended)</h4>
+                    <ul className="text-sm mt-2 space-y-1">
+                      <li>• <strong>Content के बाद Native:</strong> Natural लगता है</li>
+                      <li>• <strong>Sidebar Banner:</strong> Content disturb नहीं करता</li>
+                      <li>• <strong>Bottom Social Bar:</strong> Closable option दें</li>
+                    </ul>
+                  </div>
+                  
+                  <div className="p-3 bg-yellow-100 dark:bg-yellow-900 rounded">
+                    <h4 className="font-bold text-yellow-800 dark:text-yellow-200">⚠️ Moderate Impact</h4>
+                    <ul className="text-sm mt-2 space-y-1">
+                      <li>• <strong>Header Banner:</strong> First impression affect करता है</li>
+                      <li>• <strong>Content के बीच Native:</strong> Reading flow break करता है</li>
+                    </ul>
+                  </div>
+
+                  <div className="p-3 bg-red-100 dark:bg-red-900 rounded">
+                    <h4 className="font-bold text-red-800 dark:text-red-200">❌ High Impact (Avoid)</h4>
+                    <ul className="text-sm mt-2 space-y-1">
+                      <li>• <strong>Top Social Bar:</strong> Content को cover करता है</li>
+                      <li>• <strong>Multiple Fixed Bars:</strong> Screen clutter</li>
+                    </ul>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Website Type Recommendations */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-purple-800 dark:text-purple-200">
+                🎯 Website Type के अनुसार Best Placement
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid md:grid-cols-3 gap-4">
+                <div className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900 dark:to-blue-800 rounded-lg">
+                  <h4 className="font-bold text-blue-800 dark:text-blue-200 mb-3">📖 Blog/News Site</h4>
+                  <ul className="text-sm space-y-2">
+                    <li>✅ <strong>Header Banner:</strong> High visibility</li>
+                    <li>✅ <strong>After Post Native:</strong> Natural flow</li>
+                    <li>✅ <strong>Bottom Social Bar:</strong> Persistent revenue</li>
+                    <li>❌ Content के बीच ads avoid करें</li>
+                  </ul>
+                </div>
+
+                <div className="p-4 bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900 dark:to-green-800 rounded-lg">
+                  <h4 className="font-bold text-green-800 dark:text-green-200 mb-3">🛒 E-commerce Site</h4>
+                  <ul className="text-sm space-y-2">
+                    <li>✅ <strong>Sidebar Banner:</strong> Product focus maintain</li>
+                    <li>✅ <strong>After Category Native:</strong> Browsing के बाद</li>
+                    <li>❌ Checkout pages में ads avoid करें</li>
+                    <li>❌ Header ads conversion reduce करते हैं</li>
+                  </ul>
+                </div>
+
+                <div className="p-4 bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900 dark:to-purple-800 rounded-lg">
+                  <h4 className="font-bold text-purple-800 dark:text-purple-200 mb-3">🎮 Entertainment Site</h4>
+                  <ul className="text-sm space-y-2">
+                    <li>✅ <strong>All positions work:</strong> Users expect ads</li>
+                    <li>✅ <strong>Video के पास Native:</strong> High engagement</li>
+                    <li>✅ <strong>Multiple Social Bars:</strong> Gaming audience tolerates</li>
+                    <li>⚠️ Gaming content के दौरान popup avoid करें</li>
+                  </ul>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Implementation Steps */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-orange-800 dark:text-orange-200">
+                🔧 Implementation में कैसे Add करें
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-6">
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <h4 className="font-bold text-gray-800 dark:text-gray-200">1️⃣ WordPress Sites:</h4>
+                    <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded border">
+                      <ul className="text-sm space-y-2">
+                        <li>• <strong>Header Banner:</strong> header.php में add करें</li>
+                        <li>• <strong>Content Native:</strong> single.php में after content</li>
+                        <li>• <strong>Sidebar Banner:</strong> Widgets में Custom HTML</li>
+                        <li>• <strong>Social Bar:</strong> footer.php में before closing body</li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <h4 className="font-bold text-gray-800 dark:text-gray-200">2️⃣ Custom HTML Sites:</h4>
+                    <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded border">
+                      <ul className="text-sm space-y-2">
+                        <li>• <strong>Header Banner:</strong> &lt;header&gt; section में</li>
+                        <li>• <strong>Content Native:</strong> &lt;article&gt; के बाद</li>
+                        <li>• <strong>Sidebar Banner:</strong> &lt;aside&gt; में</li>
+                        <li>• <strong>Social Bar:</strong> body close से पहले</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-yellow-50 dark:bg-yellow-900 p-4 rounded-lg border border-yellow-200">
+                  <h4 className="font-bold text-yellow-800 dark:text-yellow-200 mb-2">⚡ Pro Tips:</h4>
+                  <ul className="text-sm text-yellow-700 dark:text-yellow-300 space-y-1">
+                    <li>• <strong>A/B Test करें:</strong> 1 week different positions try करें</li>
+                    <li>• <strong>Analytics check करें:</strong> कौन सा position ज्यादा revenue देता है</li>
+                    <li>• <strong>Mobile responsive रखें:</strong> 60% traffic mobile से आता है</li>
+                    <li>• <strong>Loading speed check करें:</strong> Ads site slow नहीं करना चाहिए</li>
+                    <li>• <strong>User feedback monitor करें:</strong> Too many ads users को irritate करते हैं</li>
+                  </ul>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
 
       </Tabs>
