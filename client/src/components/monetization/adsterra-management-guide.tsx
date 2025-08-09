@@ -21,6 +21,8 @@ import {
   Zap
 } from 'lucide-react';
 import AdsterraDashboardGuide from './adsterra-dashboard-guide';
+import CompleteAdsterraProcess from './complete-adsterra-process';
+import CompleteAdsterraProcess from './complete-adsterra-process';
 
 export default function AdsterraManagementGuide() {
   const [publisherId, setPublisherId] = useState('');
@@ -228,14 +230,20 @@ export default function AdsterraManagementGuide() {
         </CardHeader>
       </Card>
 
-      <Tabs defaultValue="steps" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-5">
+      <Tabs defaultValue="complete" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-6">
+          <TabsTrigger value="complete">Complete Process</TabsTrigger>
           <TabsTrigger value="steps">Step-by-Step</TabsTrigger>
           <TabsTrigger value="config">Configuration</TabsTrigger>
           <TabsTrigger value="formats">Ad Formats</TabsTrigger>
           <TabsTrigger value="earnings">Earnings Guide</TabsTrigger>
           <TabsTrigger value="dashboard">Dashboard Guide</TabsTrigger>
         </TabsList>
+
+        {/* Complete Process Tab */}
+        <TabsContent value="complete" className="space-y-6">
+          <CompleteAdsterraProcess />
+        </TabsContent>
 
         {/* Step-by-Step Guide */}
         <TabsContent value="steps" className="space-y-6">
