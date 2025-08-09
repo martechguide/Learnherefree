@@ -26,8 +26,8 @@ import {
 } from 'lucide-react';
 
 export default function StandaloneAdsterraManagement() {
-  const [publisherId, setPublisherId] = useState('');
   const [websiteId, setWebsiteId] = useState('');
+  const [zoneId, setZoneId] = useState('');
   const [selectedMethod, setSelectedMethod] = useState('');
   const [manualCode, setManualCode] = useState('');
 
@@ -103,11 +103,11 @@ export default function StandaloneAdsterraManagement() {
                     <ul className="text-sm text-green-700 dark:text-green-300 space-y-2">
                       <li className="flex items-start gap-2">
                         <CheckCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
-                        Adsterra dashboard से <strong>Publisher ID</strong> copy करें
+                        Adsterra dashboard से <strong>Website ID</strong> copy करें
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
-                        <strong>Website ID</strong> भी copy करें
+                        <strong>Zone ID (Ad Unit ID)</strong> भी copy करें
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
@@ -175,7 +175,7 @@ export default function StandaloneAdsterraManagement() {
                   हमारी सलाह: Method 1 चुनें!
                 </h3>
                 <p className="text-blue-700 dark:text-blue-300 mb-4">
-                  सिर्फ Publisher ID और Website ID paste करें। बाकी सब हमारा system handle करेगा।
+                  सिर्फ Website ID और Zone ID paste करें। बाकी सब हमारा system handle करेगा।
                 </p>
                 <Button 
                   onClick={() => setSelectedMethod('method1')}
@@ -212,8 +212,8 @@ export default function StandaloneAdsterraManagement() {
                 <div className="space-y-3">
                   <h4 className="font-semibold">आपको सिर्फ यह चाहिए:</h4>
                   <div className="bg-white dark:bg-gray-800 p-3 rounded border">
-                    <p className="text-sm font-mono">Publisher ID: pub-XXXXXXXXXXXXXXXX</p>
                     <p className="text-sm font-mono">Website ID: XXXXXXX</p>
+                    <p className="text-sm font-mono">Zone ID (Ad Unit ID): XXXXXXX</p>
                   </div>
                 </div>
                 
@@ -221,8 +221,8 @@ export default function StandaloneAdsterraManagement() {
                   <h4 className="font-semibold">Process:</h4>
                   <ol className="text-sm space-y-1">
                     <li>1. Adsterra dashboard open करें</li>
-                    <li>2. Publisher ID copy करें</li>
-                    <li>3. Website section से Website ID copy करें</li>
+                    <li>2. Website section से Website ID copy करें</li>
+                    <li>3. Zone ID (Ad Unit ID) copy करें</li>
                     <li>4. यहाँ paste करें</li>
                     <li>5. System ads codes generate करेगा</li>
                   </ol>
@@ -341,15 +341,16 @@ export default function StandaloneAdsterraManagement() {
                 <div className="flex gap-4">
                   <div className="bg-green-600 text-white rounded-full w-12 h-12 flex items-center justify-center font-bold text-lg flex-shrink-0">2</div>
                   <div>
-                    <h3 className="font-bold text-lg mb-2">Publisher ID Find करें</h3>
+                    <h3 className="font-bold text-lg mb-2">Website ID Find करें</h3>
                     <p className="text-gray-600 dark:text-gray-400 mb-3">
-                      Dashboard से आपका unique Publisher ID copy करें
+                      Dashboard से आपकी website का unique ID copy करें
                     </p>
                     <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded">
                       <ul className="text-sm space-y-1">
                         <li>• Adsterra dashboard में login करें</li>
-                        <li>• "Account Settings" या "Profile" में जाएं</li>
-                        <li>• Publisher ID दिखेगा: <code className="bg-gray-200 dark:bg-gray-700 px-1 rounded">pub-XXXXXXXXXXXXXXXX</code></li>
+                        <li>• "Websites" section में जाएं</li>
+                        <li>• अपनी website select करें</li>
+                        <li>• Website ID दिखेगा: <code className="bg-gray-200 dark:bg-gray-700 px-1 rounded">XXXXXXX</code></li>
                         <li>• Copy करें</li>
                       </ul>
                     </div>
@@ -364,15 +365,15 @@ export default function StandaloneAdsterraManagement() {
                 <div className="flex gap-4">
                   <div className="bg-green-600 text-white rounded-full w-12 h-12 flex items-center justify-center font-bold text-lg flex-shrink-0">3</div>
                   <div>
-                    <h3 className="font-bold text-lg mb-2">Website ID Find करें</h3>
+                    <h3 className="font-bold text-lg mb-2">Zone ID (Ad Unit ID) Find करें</h3>
                     <p className="text-gray-600 dark:text-gray-400 mb-3">
-                      अपनी website का unique ID find करें
+                      Ad zones से Zone ID copy करें (यह Ad Unit ID भी कहलाता है)
                     </p>
                     <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded">
                       <ul className="text-sm space-y-1">
-                        <li>• Dashboard में "Websites" section में जाएं</li>
-                        <li>• अपनी website select करें</li>
-                        <li>• Website ID दिखेगा: <code className="bg-gray-200 dark:bg-gray-700 px-1 rounded">XXXXXXX</code></li>
+                        <li>• Dashboard में "Ad Zones" या "Zones" section में जाएं</li>
+                        <li>• अपना ad zone select करें (Banner, Native, etc.)</li>
+                        <li>• Zone ID दिखेगा: <code className="bg-gray-200 dark:bg-gray-700 px-1 rounded">XXXXXXX</code></li>
                         <li>• Copy करें</li>
                       </ul>
                     </div>
@@ -442,16 +443,6 @@ export default function StandaloneAdsterraManagement() {
               <CardContent className="space-y-6">
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="pub-id">Publisher ID</Label>
-                    <Input
-                      id="pub-id"
-                      placeholder="pub-XXXXXXXXXXXXXXXX"
-                      value={publisherId}
-                      onChange={(e) => setPublisherId(e.target.value)}
-                      className="mt-1"
-                    />
-                  </div>
-                  <div>
                     <Label htmlFor="web-id">Website ID</Label>
                     <Input
                       id="web-id"
@@ -461,16 +452,26 @@ export default function StandaloneAdsterraManagement() {
                       className="mt-1"
                     />
                   </div>
+                  <div>
+                    <Label htmlFor="zone-id">Zone ID (Ad Unit ID)</Label>
+                    <Input
+                      id="zone-id"
+                      placeholder="XXXXXXX"
+                      value={zoneId}
+                      onChange={(e) => setZoneId(e.target.value)}
+                      className="mt-1"
+                    />
+                  </div>
                 </div>
 
                 <Button 
-                  disabled={!publisherId || !websiteId}
+                  disabled={!websiteId || !zoneId}
                   className="w-full bg-green-600 hover:bg-green-700"
                 >
                   Generate Ads Codes
                 </Button>
 
-                {publisherId && websiteId && (
+                {websiteId && zoneId && (
                   <div className="space-y-4">
                     <h3 className="font-semibold">Generated Ad Codes:</h3>
                     
@@ -480,7 +481,7 @@ export default function StandaloneAdsterraManagement() {
                         <Button 
                           size="sm" 
                           variant="outline"
-                          onClick={() => copyCode(`<!-- Adsterra Banner -->\n<script>\n  atOptions = {\n    'key': '${publisherId}',\n    'format': 'iframe',\n    'height': 250,\n    'width': 300\n  };\n</script>\n<script src="//www.displaycontentnetwork.com/${websiteId}/invoke.js"></script>`)}
+                          onClick={() => copyCode(`<!-- Adsterra Banner -->\n<script>\n  atOptions = {\n    'key': '${zoneId}',\n    'format': 'iframe',\n    'height': 250,\n    'width': 300\n  };\n</script>\n<script src="//www.displaycontentnetwork.com/${websiteId}/invoke.js"></script>`)}
                         >
                           <Copy className="h-4 w-4 mr-1" />
                           Copy
@@ -490,7 +491,7 @@ export default function StandaloneAdsterraManagement() {
 {`<!-- Adsterra Banner -->
 <script>
   atOptions = {
-    'key': '${publisherId}',
+    'key': '${zoneId}',
     'format': 'iframe',
     'height': 250,
     'width': 300
@@ -506,7 +507,7 @@ export default function StandaloneAdsterraManagement() {
                         <Button 
                           size="sm" 
                           variant="outline"
-                          onClick={() => copyCode(`<!-- Adsterra Native -->\n<script>\n  atOptions = {\n    'key': '${publisherId}',\n    'format': 'native',\n    'height': 300,\n    'width': 350\n  };\n</script>\n<script src="//www.nativecontentnetwork.com/${websiteId}/invoke.js"></script>`)}
+                          onClick={() => copyCode(`<!-- Adsterra Native -->\n<script>\n  atOptions = {\n    'key': '${zoneId}',\n    'format': 'native',\n    'height': 300,\n    'width': 350\n  };\n</script>\n<script src="//www.nativecontentnetwork.com/${websiteId}/invoke.js"></script>`)}
                         >
                           <Copy className="h-4 w-4 mr-1" />
                           Copy
@@ -516,7 +517,7 @@ export default function StandaloneAdsterraManagement() {
 {`<!-- Adsterra Native -->
 <script>
   atOptions = {
-    'key': '${publisherId}',
+    'key': '${zoneId}',
     'format': 'native',
     'height': 300,
     'width': 350
