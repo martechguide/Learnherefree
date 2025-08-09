@@ -8,6 +8,7 @@ import VideoAdPlacementSystem from '@/components/monetization/video-ad-placement
 import AdNetworkManagement from '@/components/monetization/ad-network-management';
 import ContextualAdIntelligence from '@/components/ads/contextual-ad-intelligence';
 import AdvancedVideoPlayer from '@/components/monetization/advanced-video-player';
+import MonetizationGuide from '@/components/monetization/monetization-guide';
 import { DollarSign, TrendingUp, Users, PlayCircle, Settings, ExternalLink, AlertTriangle } from 'lucide-react';
 
 export default function MonetizationSetup() {
@@ -55,12 +56,13 @@ export default function MonetizationSetup() {
         </Card>
 
       <Tabs defaultValue="video-ads" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3 lg:grid-cols-5">
+        <TabsList className="grid w-full grid-cols-3 lg:grid-cols-6">
           <TabsTrigger value="video-ads">Video Ad Setup</TabsTrigger>
           <TabsTrigger value="networks">Network Management</TabsTrigger>
           <TabsTrigger value="intelligence">AI Intelligence</TabsTrigger>
           <TabsTrigger value="demo">Live Demo</TabsTrigger>
           <TabsTrigger value="guide">Implementation</TabsTrigger>
+          <TabsTrigger value="help">Help Guide</TabsTrigger>
         </TabsList>
 
         {/* Video Ad Setup Tab */}
@@ -156,6 +158,11 @@ export default function MonetizationSetup() {
               </div>
             </div>
           </Card>
+        </TabsContent>
+
+        {/* Help Guide Tab */}
+        <TabsContent value="help" className="space-y-6">
+          <MonetizationGuide />
         </TabsContent>
       </Tabs>
       </div>
