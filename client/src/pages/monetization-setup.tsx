@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { MonetizedVideoPlayer } from '@/components/monetization/monetized-video-player';
 import UpdatedVideoMonetization from '@/components/monetization/updated-video-monetization';
 import AdsterraAdTypes from '@/components/monetization/adsterra-ad-types';
+import AdditionalNetworks from '@/components/monetization/additional-networks';
 import { DollarSign, TrendingUp, Users, PlayCircle, Settings, ExternalLink, AlertTriangle } from 'lucide-react';
 
 export default function MonetizationSetup() {
@@ -144,13 +145,14 @@ export default function MonetizationSetup() {
       </Card>
 
       <Tabs defaultValue="updated" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-6">
+        <TabsList className="grid w-full grid-cols-4 lg:grid-cols-7">
           <TabsTrigger value="updated">Updated Networks</TabsTrigger>
-          <TabsTrigger value="adsterra">Adsterra Ad Types</TabsTrigger>
-          <TabsTrigger value="platforms">Original Guide</TabsTrigger>
+          <TabsTrigger value="adsterra">Adsterra</TabsTrigger>
+          <TabsTrigger value="additional">VDO.ai/ExoClick</TabsTrigger>
+          <TabsTrigger value="platforms">Original</TabsTrigger>
           <TabsTrigger value="types">Ad Types</TabsTrigger>
-          <TabsTrigger value="demo">Live Demo</TabsTrigger>
-          <TabsTrigger value="setup">Implementation</TabsTrigger>
+          <TabsTrigger value="demo">Demo</TabsTrigger>
+          <TabsTrigger value="setup">Setup</TabsTrigger>
         </TabsList>
 
         {/* Updated Networks Tab */}
@@ -161,6 +163,11 @@ export default function MonetizationSetup() {
         {/* Adsterra Ad Types Tab */}
         <TabsContent value="adsterra" className="space-y-6">
           <AdsterraAdTypes />
+        </TabsContent>
+
+        {/* Additional Networks Tab */}
+        <TabsContent value="additional" className="space-y-6">
+          <AdditionalNetworks />
         </TabsContent>
 
         {/* Original Ad Platforms Tab */}
