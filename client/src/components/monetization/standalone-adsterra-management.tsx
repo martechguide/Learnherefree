@@ -27,7 +27,9 @@ import {
 
 export default function StandaloneAdsterraManagement() {
   const [websiteId, setWebsiteId] = useState('');
-  const [zoneId, setZoneId] = useState('');
+  const [bannerZoneId, setBannerZoneId] = useState('');
+  const [nativeZoneId, setNativeZoneId] = useState('');
+  const [videoZoneId, setVideoZoneId] = useState('');
   const [selectedMethod, setSelectedMethod] = useState('');
   const [manualCode, setManualCode] = useState('');
 
@@ -103,11 +105,16 @@ export default function StandaloneAdsterraManagement() {
                     <ul className="text-sm text-green-700 dark:text-green-300 space-y-2">
                       <li className="flex items-start gap-2">
                         <CheckCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
-                        Adsterra dashboard से <strong>Website ID</strong> copy करें
+                        Adsterra dashboard से <strong>Website ID</strong> copy करें (सभी ads के लिए same)
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
-                        <strong>Zone ID (Ad Unit ID)</strong> भी copy करें
+                        <strong>हर ad type के लिए अलग Zone ID</strong> copy करें:
+                        <ul className="ml-4 mt-1 space-y-1">
+                          <li>• Banner Zone ID</li>
+                          <li>• Native Zone ID</li>
+                          <li>• Video Zone ID</li>
+                        </ul>
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
@@ -115,7 +122,7 @@ export default function StandaloneAdsterraManagement() {
                       </li>
                       <li className="flex items-start gap-2">
                         <CheckCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
-                        हमारा system ads codes generate करेगा
+                        हमारा system सभी ad codes generate करेगा
                       </li>
                     </ul>
                     
@@ -212,8 +219,10 @@ export default function StandaloneAdsterraManagement() {
                 <div className="space-y-3">
                   <h4 className="font-semibold">आपको सिर्फ यह चाहिए:</h4>
                   <div className="bg-white dark:bg-gray-800 p-3 rounded border">
-                    <p className="text-sm font-mono">Website ID: XXXXXXX</p>
-                    <p className="text-sm font-mono">Zone ID (Ad Unit ID): XXXXXXX</p>
+                    <p className="text-sm font-mono">Website ID: XXXXXXX (same for all)</p>
+                    <p className="text-sm font-mono">Banner Zone ID: XXXXXXX</p>
+                    <p className="text-sm font-mono">Native Zone ID: XXXXXXX</p>
+                    <p className="text-sm font-mono">Video Zone ID: XXXXXXX</p>
                   </div>
                 </div>
                 
@@ -441,9 +450,18 @@ export default function StandaloneAdsterraManagement() {
                 <CardTitle>Method 1: IDs Implementation</CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                <div className="grid md:grid-cols-2 gap-4">
+                <div className="bg-yellow-50 dark:bg-yellow-900 p-4 rounded-lg border border-yellow-200">
+                  <h4 className="font-bold text-yellow-800 dark:text-yellow-200 mb-2">
+                    ⚠️ Important: हर ad type की अलग Zone ID होती है!
+                  </h4>
+                  <p className="text-yellow-700 dark:text-yellow-300 text-sm">
+                    Website ID सभी ads के लिए same होती है, लेकिन Banner, Native, Video - हर type की अपनी Zone ID होती है।
+                  </p>
+                </div>
+
+                <div className="space-y-4">
                   <div>
-                    <Label htmlFor="web-id">Website ID</Label>
+                    <Label htmlFor="web-id">Website ID (सभी ads के लिए same)</Label>
                     <Input
                       id="web-id"
                       placeholder="XXXXXXX"
@@ -452,80 +470,135 @@ export default function StandaloneAdsterraManagement() {
                       className="mt-1"
                     />
                   </div>
-                  <div>
-                    <Label htmlFor="zone-id">Zone ID (Ad Unit ID)</Label>
-                    <Input
-                      id="zone-id"
-                      placeholder="XXXXXXX"
-                      value={zoneId}
-                      onChange={(e) => setZoneId(e.target.value)}
-                      className="mt-1"
-                    />
+                  
+                  <div className="grid md:grid-cols-3 gap-4">
+                    <div>
+                      <Label htmlFor="banner-zone-id">Banner Zone ID</Label>
+                      <Input
+                        id="banner-zone-id"
+                        placeholder="Banner Zone ID"
+                        value={bannerZoneId}
+                        onChange={(e) => setBannerZoneId(e.target.value)}
+                        className="mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="native-zone-id">Native Zone ID</Label>
+                      <Input
+                        id="native-zone-id"
+                        placeholder="Native Zone ID"
+                        value={nativeZoneId}
+                        onChange={(e) => setNativeZoneId(e.target.value)}
+                        className="mt-1"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="video-zone-id">Video Zone ID</Label>
+                      <Input
+                        id="video-zone-id"
+                        placeholder="Video Zone ID"
+                        value={videoZoneId}
+                        onChange={(e) => setVideoZoneId(e.target.value)}
+                        className="mt-1"
+                      />
+                    </div>
                   </div>
                 </div>
 
                 <Button 
-                  disabled={!websiteId || !zoneId}
+                  disabled={!websiteId || (!bannerZoneId && !nativeZoneId && !videoZoneId)}
                   className="w-full bg-green-600 hover:bg-green-700"
                 >
-                  Generate Ads Codes
+                  Generate Ad Codes (based on provided Zone IDs)
                 </Button>
 
-                {websiteId && zoneId && (
+                {websiteId && (bannerZoneId || nativeZoneId || videoZoneId) && (
                   <div className="space-y-4">
                     <h3 className="font-semibold">Generated Ad Codes:</h3>
                     
-                    <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded">
-                      <div className="flex justify-between items-center mb-2">
-                        <h4 className="font-medium">Banner Ad Code</h4>
-                        <Button 
-                          size="sm" 
-                          variant="outline"
-                          onClick={() => copyCode(`<!-- Adsterra Banner -->\n<script>\n  atOptions = {\n    'key': '${zoneId}',\n    'format': 'iframe',\n    'height': 250,\n    'width': 300\n  };\n</script>\n<script src="//www.displaycontentnetwork.com/${websiteId}/invoke.js"></script>`)}
-                        >
-                          <Copy className="h-4 w-4 mr-1" />
-                          Copy
-                        </Button>
-                      </div>
-                      <pre className="text-xs bg-white dark:bg-gray-900 p-3 rounded border overflow-x-auto">
+                    {bannerZoneId && (
+                      <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded">
+                        <div className="flex justify-between items-center mb-2">
+                          <h4 className="font-medium">Banner Ad Code</h4>
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            onClick={() => copyCode(`<!-- Adsterra Banner -->\n<script>\n  atOptions = {\n    'key': '${bannerZoneId}',\n    'format': 'iframe',\n    'height': 250,\n    'width': 300\n  };\n</script>\n<script src="//www.displaycontentnetwork.com/${websiteId}/invoke.js"></script>`)}
+                          >
+                            <Copy className="h-4 w-4 mr-1" />
+                            Copy
+                          </Button>
+                        </div>
+                        <pre className="text-xs bg-white dark:bg-gray-900 p-3 rounded border overflow-x-auto">
 {`<!-- Adsterra Banner -->
 <script>
   atOptions = {
-    'key': '${zoneId}',
+    'key': '${bannerZoneId}',
     'format': 'iframe',
     'height': 250,
     'width': 300
   };
 </script>
 <script src="//www.displaycontentnetwork.com/${websiteId}/invoke.js"></script>`}
-                      </pre>
-                    </div>
-
-                    <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded">
-                      <div className="flex justify-between items-center mb-2">
-                        <h4 className="font-medium">Native Ad Code</h4>
-                        <Button 
-                          size="sm" 
-                          variant="outline"
-                          onClick={() => copyCode(`<!-- Adsterra Native -->\n<script>\n  atOptions = {\n    'key': '${zoneId}',\n    'format': 'native',\n    'height': 300,\n    'width': 350\n  };\n</script>\n<script src="//www.nativecontentnetwork.com/${websiteId}/invoke.js"></script>`)}
-                        >
-                          <Copy className="h-4 w-4 mr-1" />
-                          Copy
-                        </Button>
+                        </pre>
                       </div>
-                      <pre className="text-xs bg-white dark:bg-gray-900 p-3 rounded border overflow-x-auto">
+                    )}
+
+                    {nativeZoneId && (
+                      <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded">
+                        <div className="flex justify-between items-center mb-2">
+                          <h4 className="font-medium">Native Ad Code</h4>
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            onClick={() => copyCode(`<!-- Adsterra Native -->\n<script>\n  atOptions = {\n    'key': '${nativeZoneId}',\n    'format': 'native',\n    'height': 300,\n    'width': 350\n  };\n</script>\n<script src="//www.nativecontentnetwork.com/${websiteId}/invoke.js"></script>`)}
+                          >
+                            <Copy className="h-4 w-4 mr-1" />
+                            Copy
+                          </Button>
+                        </div>
+                        <pre className="text-xs bg-white dark:bg-gray-900 p-3 rounded border overflow-x-auto">
 {`<!-- Adsterra Native -->
 <script>
   atOptions = {
-    'key': '${zoneId}',
+    'key': '${nativeZoneId}',
     'format': 'native',
     'height': 300,
     'width': 350
   };
 </script>
 <script src="//www.nativecontentnetwork.com/${websiteId}/invoke.js"></script>`}
-                      </pre>
-                    </div>
+                        </pre>
+                      </div>
+                    )}
+
+                    {videoZoneId && (
+                      <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded">
+                        <div className="flex justify-between items-center mb-2">
+                          <h4 className="font-medium">Video Ad Code</h4>
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            onClick={() => copyCode(`<!-- Adsterra Video -->\n<script>\n  atOptions = {\n    'key': '${videoZoneId}',\n    'format': 'video',\n    'height': 250,\n    'width': 400\n  };\n</script>\n<script src="//www.videocontentnetwork.com/${websiteId}/invoke.js"></script>`)}
+                          >
+                            <Copy className="h-4 w-4 mr-1" />
+                            Copy
+                          </Button>
+                        </div>
+                        <pre className="text-xs bg-white dark:bg-gray-900 p-3 rounded border overflow-x-auto">
+{`<!-- Adsterra Video -->
+<script>
+  atOptions = {
+    'key': '${videoZoneId}',
+    'format': 'video',
+    'height': 250,
+    'width': 400
+  };
+</script>
+<script src="//www.videocontentnetwork.com/${websiteId}/invoke.js"></script>`}
+                        </pre>
+                      </div>
+                    )}
                   </div>
                 )}
               </CardContent>
