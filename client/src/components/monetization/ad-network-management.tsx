@@ -364,6 +364,195 @@ export default function AdNetworkManagement() {
         'Content-focused sites',
         'Basic compliance'
       ]
+    },
+    {
+      id: 'hilltopads',
+      name: 'HilltopAds',
+      cpmRange: '$3-10',
+      fillRate: '95%',
+      payment: 'Weekly/NET-7',
+      minPayout: '$10',
+      difficulty: 'Easy',
+      signupUrl: 'https://hilltopads.com',
+      isConfigured: false,
+      publisherId: '',
+      zoneId: '',
+      adCode: '',
+      apiKey: '',
+      benefits: [
+        'Weekly payments available',
+        'Anti-adblock technology',
+        'Multiple ad formats',
+        'Global traffic accepted',
+        'Referral program'
+      ],
+      requirements: [
+        'No minimum traffic',
+        'Quick approval process',
+        'Any content type'
+      ]
+    },
+    {
+      id: 'medianet',
+      name: 'Media.net',
+      cpmRange: '$6-15',
+      fillRate: '90%',
+      payment: 'NET-30',
+      minPayout: '$100',
+      difficulty: 'Medium',
+      signupUrl: 'https://www.media.net',
+      isConfigured: false,
+      publisherId: '',
+      zoneId: '',
+      adCode: '',
+      apiKey: '',
+      benefits: [
+        'Yahoo/Bing powered ads',
+        'Contextual targeting',
+        'Native advertising',
+        'Good for English content',
+        'Responsive ad formats'
+      ],
+      requirements: [
+        'Quality content required',
+        '1-2 weeks review process',
+        'English-focused content'
+      ]
+    },
+    {
+      id: 'amazon',
+      name: 'Amazon Publisher Services',
+      cpmRange: '$7-16',
+      fillRate: '85%',
+      payment: 'NET-60',
+      minPayout: '$10',
+      difficulty: 'Medium',
+      signupUrl: 'https://aps.amazon.com',
+      isConfigured: false,
+      publisherId: '',
+      zoneId: '',
+      adCode: '',
+      apiKey: '',
+      benefits: [
+        'Amazon demand network',
+        'Header bidding technology',
+        'Shopping intent data',
+        'Premium advertiser rates',
+        'E-commerce focus'
+      ],
+      requirements: [
+        'Quality content review',
+        'Header bidding setup',
+        'Amazon approval process'
+      ]
+    },
+    {
+      id: 'mgid',
+      name: 'MGID',
+      cpmRange: '$4-12',
+      fillRate: '98%',
+      payment: 'NET-30',
+      minPayout: '$100',
+      difficulty: 'Easy',
+      signupUrl: 'https://www.mgid.com',
+      isConfigured: false,
+      publisherId: '',
+      zoneId: '',
+      adCode: '',
+      apiKey: '',
+      benefits: [
+        'Native content ads',
+        'High fill rates',
+        'Global traffic coverage',
+        'Multiple ad formats',
+        'Real-time reporting'
+      ],
+      requirements: [
+        'Website or mobile app',
+        'Quality content standards',
+        'Basic traffic requirements'
+      ]
+    },
+    {
+      id: 'revcontent',
+      name: 'RevContent',
+      cpmRange: '$5-18',
+      fillRate: '92%',
+      payment: 'NET-30',
+      minPayout: '$50',
+      difficulty: 'Medium',
+      signupUrl: 'https://www.revcontent.com',
+      isConfigured: false,
+      publisherId: '',
+      zoneId: '',
+      adCode: '',
+      apiKey: '',
+      benefits: [
+        'Premium native ads',
+        'Brand-safe content',
+        'High engagement rates',
+        'Custom targeting',
+        'Quality demand partners'
+      ],
+      requirements: [
+        '50K+ monthly page views',
+        'US/UK/CA/AU traffic',
+        'Quality content review'
+      ]
+    },
+    {
+      id: 'taboola',
+      name: 'Taboola',
+      cpmRange: '$8-20',
+      fillRate: '95%',
+      payment: 'NET-30',
+      minPayout: '$50',
+      difficulty: 'Hard',
+      signupUrl: 'https://www.taboola.com',
+      isConfigured: false,
+      publisherId: '',
+      zoneId: '',
+      adCode: '',
+      apiKey: '',
+      benefits: [
+        'Premium content discovery',
+        'High-quality advertisers',
+        'Advanced targeting',
+        'Brand partnerships',
+        'Global reach'
+      ],
+      requirements: [
+        '500K+ monthly page views',
+        'Premium content quality',
+        'Strict approval process'
+      ]
+    },
+    {
+      id: 'outbrain',
+      name: 'Outbrain',
+      cpmRange: '$6-18',
+      fillRate: '90%',
+      payment: 'NET-30',
+      minPayout: '$50',
+      difficulty: 'Hard',
+      signupUrl: 'https://www.outbrain.com',
+      isConfigured: false,
+      publisherId: '',
+      zoneId: '',
+      adCode: '',
+      apiKey: '',
+      benefits: [
+        'Content discovery platform',
+        'Premium publisher network',
+        'High engagement rates',
+        'Brand-safe environment',
+        'Native ad integration'
+      ],
+      requirements: [
+        '1M+ monthly page views',
+        'Premium content standards',
+        'Editorial review process'
+      ]
     }
   ]);
 
@@ -551,6 +740,98 @@ export default function AdNetworkManagement() {
   })();
 </script>`;
 
+      case 'hilltopads':
+        return `<!-- HilltopAds Code -->
+<script type="text/javascript">
+  var ht_config = {
+    publisher: '${network.publisherId}',
+    zone: '${network.zoneId}',
+    width: 300,
+    height: 250,
+    anti_adblock: true
+  };
+</script>
+<script type="text/javascript" src="https://hilltopads.com/js/ht.js"></script>`;
+
+      case 'medianet':
+        return `<!-- Media.net Ad Code -->
+<div id="medianet-${network.zoneId}"></div>
+<script type="text/javascript">
+  window._mNHandle = window._mNHandle || {};
+  window._mNHandle.queue = window._mNHandle.queue || [];
+  medianet_width = '300';
+  medianet_height = '250';
+  medianet_crid = '${network.zoneId}';
+  medianet_versionId = '${network.publisherId}';
+</script>
+<script type="text/javascript" src="https://contextual.media.net/networkjs/dmedianet.js?crid=${network.zoneId}&dmnid=${network.publisherId}"></script>`;
+
+      case 'amazon':
+        return `<!-- Amazon Publisher Services -->
+<script>
+  !function(a9,a,p,s,t,A,g){if(a[a9])return;function q(c,r){a[a9]._Q.push([c,r])}a[a9]={init:function(){q("i",arguments)},fetchBids:function(){q("f",arguments)},setDisplayBids:function(){q("b",arguments)},targetingKeys:function(){return[]},_Q:[]};A=p.createElement(s);A.async=!0;A.src=t;g=p.getElementsByTagName(s)[0];g.parentNode.insertBefore(A,g)}("apstag",window,document,"script","//c.amazon-adsystem.com/aax2/apstag.js");
+  apstag.init({
+    pubID: '${network.publisherId}',
+    adServer: 'googletag'
+  });
+</script>
+<div id="amazon-${network.zoneId}"></div>`;
+
+      case 'mgid':
+        return `<!-- MGID Native Ad Code -->
+<div id="mgid-${network.zoneId}"></div>
+<script type="text/javascript">
+  (function() {
+    var script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://jsc.mgid.com/widget/${network.publisherId}/${network.zoneId}.js';
+    document.head.appendChild(script);
+  })();
+</script>`;
+
+      case 'revcontent':
+        return `<!-- RevContent Native Ad Code -->
+<div id="rc-${network.zoneId}"></div>
+<script type="text/javascript">
+  var rcds = {};
+  rcds['${network.zoneId}'] = {
+    'id': '${network.zoneId}',
+    'placement': 'content',
+    'target': 'rc-${network.zoneId}',
+    'callback': function(api) {
+      api.render(document.getElementById('rc-${network.zoneId}'));
+    }
+  };
+  (function() {
+    var script = document.createElement('script');
+    script.src = 'https://trends.revcontent.com/serve.js.php?w=${network.publisherId}';
+    document.head.appendChild(script);
+  })();
+</script>`;
+
+      case 'taboola':
+        return `<!-- Taboola Content Discovery -->
+<div id="taboola-${network.zoneId}"></div>
+<script type="text/javascript">
+  window._taboola = window._taboola || [];
+  _taboola.push({
+    mode: 'thumbnails-a',
+    container: 'taboola-${network.zoneId}',
+    placement: '${network.zoneId}',
+    target_type: 'mix'
+  });
+  (function() {
+    var script = document.createElement('script');
+    script.src = 'https://cdn.taboola.com/libtrc/${network.publisherId}/loader.js';
+    document.head.appendChild(script);
+  })();
+</script>`;
+
+      case 'outbrain':
+        return `<!-- Outbrain Content Discovery -->
+<div class="OUTBRAIN" data-src="${network.publisherId}" data-widget-id="${network.zoneId}"></div>
+<script type="text/javascript" async="async" src="https://widgets.outbrain.com/outbrain.js"></script>`;
+
       default:
         return '<!-- Ad code will be generated when network is properly configured -->';
     }
@@ -611,7 +892,7 @@ export default function AdNetworkManagement() {
           </div>
           <div className="text-center p-4 bg-orange-50 rounded-lg">
             <h4 className="font-medium text-orange-800">Most Networks</h4>
-            <p className="text-2xl font-bold text-orange-600">12 Options</p>
+            <p className="text-2xl font-bold text-orange-600">20 Options</p>
             <p className="text-sm text-gray-600">Complete selection</p>
           </div>
         </div>

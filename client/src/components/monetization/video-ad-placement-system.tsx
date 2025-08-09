@@ -165,6 +165,55 @@ export default function VideoAdPlacementSystem() {
       adCode: '',
       publisherId: '',
       zoneId: ''
+    },
+    {
+      id: 'hilltopads',
+      name: 'HilltopAds',
+      adCode: '',
+      publisherId: '',
+      zoneId: ''
+    },
+    {
+      id: 'medianet',
+      name: 'Media.net',
+      adCode: '',
+      publisherId: '',
+      zoneId: ''
+    },
+    {
+      id: 'amazon',
+      name: 'Amazon Publisher Services',
+      adCode: '',
+      publisherId: '',
+      zoneId: ''
+    },
+    {
+      id: 'mgid',
+      name: 'MGID',
+      adCode: '',
+      publisherId: '',
+      zoneId: ''
+    },
+    {
+      id: 'revcontent',
+      name: 'RevContent',
+      adCode: '',
+      publisherId: '',
+      zoneId: ''
+    },
+    {
+      id: 'taboola',
+      name: 'Taboola',
+      adCode: '',
+      publisherId: '',
+      zoneId: ''
+    },
+    {
+      id: 'outbrain',
+      name: 'Outbrain',
+      adCode: '',
+      publisherId: '',
+      zoneId: ''
     }
   ]);
 
@@ -187,7 +236,14 @@ export default function VideoAdPlacementSystem() {
     { id: 'exoclick', name: 'ExoClick', cpm: '$3-8' },
     { id: 'monumetric', name: 'Monumetric', cpm: '$12-22' },
     { id: 'adthrive', name: 'AdThrive', cpm: '$25-40' },
-    { id: 'sovrn', name: 'Sovrn //Commerce', cpm: '$6-14' }
+    { id: 'sovrn', name: 'Sovrn //Commerce', cpm: '$6-14' },
+    { id: 'hilltopads', name: 'HilltopAds', cpm: '$3-10' },
+    { id: 'medianet', name: 'Media.net', cpm: '$6-15' },
+    { id: 'amazon', name: 'Amazon Publisher Services', cpm: '$7-16' },
+    { id: 'mgid', name: 'MGID', cpm: '$4-12' },
+    { id: 'revcontent', name: 'RevContent', cpm: '$5-18' },
+    { id: 'taboola', name: 'Taboola', cpm: '$8-20' },
+    { id: 'outbrain', name: 'Outbrain', cpm: '$6-18' }
   ];
 
   const formatTime = (seconds: number) => {
