@@ -8,6 +8,7 @@ import UpdatedVideoMonetization from '@/components/monetization/updated-video-mo
 import AdsterraAdTypes from '@/components/monetization/adsterra-ad-types';
 import AdditionalNetworks from '@/components/monetization/additional-networks';
 import AdvancedVideoPlayer from '@/components/monetization/advanced-video-player';
+import ContextualAdIntelligence from '@/components/ads/contextual-ad-intelligence';
 import { DollarSign, TrendingUp, Users, PlayCircle, Settings, ExternalLink, AlertTriangle } from 'lucide-react';
 
 export default function MonetizationSetup() {
@@ -134,9 +135,10 @@ export default function MonetizationSetup() {
 
 
       <Tabs defaultValue="updated" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4 lg:grid-cols-7">
+        <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8">
           <TabsTrigger value="updated">Updated Networks</TabsTrigger>
           <TabsTrigger value="adsterra">Adsterra</TabsTrigger>
+          <TabsTrigger value="intelligence">AI Intelligence</TabsTrigger>
           <TabsTrigger value="additional">VDO.ai/ExoClick</TabsTrigger>
           <TabsTrigger value="platforms">Original</TabsTrigger>
           <TabsTrigger value="types">Ad Types</TabsTrigger>
@@ -152,6 +154,11 @@ export default function MonetizationSetup() {
         {/* Adsterra Ad Types Tab */}
         <TabsContent value="adsterra" className="space-y-6">
           <AdsterraAdTypes />
+        </TabsContent>
+
+        {/* AI Intelligence Tab */}
+        <TabsContent value="intelligence" className="space-y-6">
+          <ContextualAdIntelligence />
         </TabsContent>
 
         {/* Additional Networks Tab */}
