@@ -11,7 +11,7 @@ import BatchCard from "@/components/batch-card";
 import GridViewToggle, { getGridClassName } from "@/components/grid-view-toggle";
 
 import { useViewMode } from "@/hooks/use-view-mode";
-import { GraduationCap, LogOut, Settings, FileText } from "lucide-react";
+import { GraduationCap, LogOut, Settings, FileText, DollarSign } from "lucide-react";
 import type { Batch } from "@shared/schema";
 
 export default function Home() {
@@ -97,6 +97,12 @@ export default function Home() {
             </div>
             
             <div className="flex items-center space-x-4">
+              <Link href="/monetization">
+                <Button variant="outline" size="sm" className="text-green-600 border-green-600 hover:bg-green-50">
+                  <DollarSign className="h-4 w-4 mr-2" />
+                  Monetize Videos
+                </Button>
+              </Link>
               <Link href="/admin">
                 <Button variant="outline" size="sm">
                   <Settings className="h-4 w-4 mr-2" />
