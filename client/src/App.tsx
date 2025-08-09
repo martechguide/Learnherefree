@@ -13,6 +13,7 @@ import VideoPlayer from "@/pages/video-player";
 import MultiVideoViewer from "@/pages/multi-video-viewer";
 import AdminDashboard from "@/pages/admin-dashboard";
 import MonetizationSetup from "@/pages/monetization-setup";
+import AdsterraManagement from "@/pages/adsterra-management";
 
 
 function Router() {
@@ -34,6 +35,7 @@ function Router() {
           <Route path="/admin" component={AdminDashboard} />
           <Route path="/admin-dashboard" component={AdminDashboard} />
           <Route path="/monetization" component={MonetizationSetup} />
+          <Route path="/adsterra-management" component={AdsterraManagement} />
 
         </>
       )}
