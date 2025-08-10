@@ -23,11 +23,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft, FileText, Presentation, FolderTree, TrendingUp } from "lucide-react";
+import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft, FileText, Presentation, FolderTree, TrendingUp, Database } from "lucide-react";
 import type { Batch, Course, Subject, Video as VideoType, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 import MonetizationSetup from "@/pages/monetization-setup";
 import AdsterraManagementPanel from "@/components/ads/adsterra-management-panel";
+import StandaloneAdsterraManagement from "@/components/monetization/standalone-adsterra-management";
 import Logo from "@/components/logo";
 
 
@@ -896,6 +897,14 @@ export default function AdminDashboard() {
                     <TrendingUp className="h-3 w-3 sm:h-4 sm:w-4 mr-1 flex-shrink-0" />
                     <span className="hidden md:inline">Adsterra Management</span>
                     <span className="md:hidden">Adsterra</span>
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="standalone-adsterra" 
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-purple-600 rounded-none px-1 sm:px-2 lg:px-3 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap flex-shrink-0 min-w-0 bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300"
+                  >
+                    <Database className="h-3 w-3 sm:h-4 sm:w-4 mr-1 flex-shrink-0" />
+                    <span className="hidden md:inline">Standalone Adsterra</span>
+                    <span className="md:hidden">Standalone</span>
                   </TabsTrigger>
 
 
@@ -2442,6 +2451,23 @@ export default function AdminDashboard() {
                 </div>
 
                 <AdsterraManagementPanel />
+              </div>
+            </TabsContent>
+
+            <TabsContent value="standalone-adsterra" className="p-6 mt-0">
+              <div className="space-y-6">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-900">Standalone Adsterra System</h3>
+                    <p className="text-sm text-gray-600">Independent Adsterra management system with placement configuration and code generation</p>
+                  </div>
+                  <Badge variant="secondary" className="bg-purple-100 text-purple-800">
+                    <Database className="h-3 w-3 mr-1" />
+                    Standalone System
+                  </Badge>
+                </div>
+
+                <StandaloneAdsterraManagement />
               </div>
             </TabsContent>
 

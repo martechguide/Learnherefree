@@ -95,13 +95,6 @@ export default function Home() {
             </div>
             
             <div className="flex items-center space-x-4">
-              <Link href="/adsterra-management">
-                <Button variant="outline" size="sm" className="bg-purple-50 border-purple-200 text-purple-700 hover:bg-purple-100">
-                  <Database className="h-4 w-4 mr-2" />
-                  Adsterra Management
-                </Button>
-              </Link>
-
               <Link href="/admin">
                 <Button variant="outline" size="sm">
                   <Settings className="h-4 w-4 mr-2" />
