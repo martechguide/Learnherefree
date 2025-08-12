@@ -15,41 +15,79 @@ import {
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Auth middleware - TEMPORARILY DISABLED FOR TESTING
-  // await setupAuth(app);
+  // Auth middleware
+  await setupAuth(app);
 
-  // Mock authentication middleware for development
-  const mockAuthMiddleware = (req: any, res: any, next: any) => {
-    req.user = {
-      claims: {
-        sub: 'test-user-123'
-      }
-    };
-    req.isAuthenticated = () => true;
-    next();
-  };
-
-  // Auth routes - Mock user for testing
-  app.get('/api/auth/user', async (req: any, res) => {
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
     try {
-      const mockUser = {
-        id: 'test-user-123',
-        email: 'test@example.com',
-        firstName: 'Test',
-        lastName: 'User',
-        profileImageUrl: null
-      };
-      res.json(mockUser);
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
     }
   });
 
+  // Admin-only user management routes
+  app.get('/api/admin/users', isAuthenticated, async (req: any, res) => {
+    try {
+      const currentUser = await storage.getUser(req.user.claims.sub);
+      if (currentUser?.role !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+      
+      const users = await storage.getAllUsers();
+      res.json(users);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
+  app.patch('/api/admin/users/:id/status', isAuthenticated, async (req: any, res) => {
+    try {
+      const currentUser = await storage.getUser(req.user.claims.sub);
+      if (currentUser?.role !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+      
+      const { id } = req.params;
+      const { status } = req.body;
+      
+      if (!['active', 'blocked', 'pending'].includes(status)) {
+        return res.status(400).json({ message: "Invalid status" });
+      }
+      
+      const updatedUser = await storage.updateUserStatus(id, status);
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error updating user status:", error);
+      res.status(500).json({ message: "Failed to update user status" });
+    }
+  });
+
+  app.delete('/api/admin/users/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const currentUser = await storage.getUser(req.user.claims.sub);
+      if (currentUser?.role !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+      
+      const { id } = req.params;
+      await storage.deleteUser(id);
+      res.json({ message: "User deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting user:", error);
+      res.status(500).json({ message: "Failed to delete user" });
+    }
+  });
+
 
 
   // Batch routes
-  app.get("/api/batches/:batchId", mockAuthMiddleware, async (req: any, res) => {
+  app.get("/api/batches/:batchId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -73,7 +111,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/batches", mockAuthMiddleware, async (req: any, res) => {
+  app.get("/api/batches", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -91,7 +129,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/batches", mockAuthMiddleware, async (req: any, res) => {
+  app.post("/api/batches", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -113,7 +151,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/batches/:batchId", mockAuthMiddleware, async (req: any, res) => {
+  app.patch("/api/batches/:batchId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -136,7 +174,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/batches/:batchId", mockAuthMiddleware, async (req: any, res) => {
+  app.delete("/api/batches/:batchId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -156,7 +194,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Course routes  
-  app.get("/api/batches/:batchId/courses", mockAuthMiddleware, async (req: any, res) => {
+  app.get("/api/batches/:batchId/courses", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -170,7 +208,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/batches/:batchId/courses", mockAuthMiddleware, async (req: any, res) => {
+  app.post("/api/batches/:batchId/courses", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -191,7 +229,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/courses/:courseId", mockAuthMiddleware, async (req: any, res) => {
+  app.patch("/api/courses/:courseId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -209,7 +247,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/courses/:courseId", mockAuthMiddleware, async (req: any, res) => {
+  app.delete("/api/courses/:courseId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -223,7 +261,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/courses/:courseId/subjects", mockAuthMiddleware, async (req: any, res) => {
+  app.get("/api/courses/:courseId/subjects", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -237,7 +275,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/courses/:courseId/subjects", mockAuthMiddleware, async (req: any, res) => {
+  app.post("/api/courses/:courseId/subjects", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -266,7 +304,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Subject routes
-  app.get("/api/subjects/:subjectId", mockAuthMiddleware, async (req: any, res) => {
+  app.get("/api/subjects/:subjectId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -290,7 +328,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/batches/:batchId/subjects", mockAuthMiddleware, async (req: any, res) => {
+  app.get("/api/batches/:batchId/subjects", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -309,7 +347,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/batches/:batchId/subjects", mockAuthMiddleware, async (req: any, res) => {
+  app.post("/api/batches/:batchId/subjects", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -336,7 +374,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Subject update and delete routes
-  app.patch("/api/subjects/:subjectId", mockAuthMiddleware, async (req: any, res) => {
+  app.patch("/api/subjects/:subjectId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -359,7 +397,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/subjects/:subjectId", mockAuthMiddleware, async (req: any, res) => {
+  app.delete("/api/subjects/:subjectId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -379,7 +417,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Video routes
-  app.get("/api/videos/:videoId", mockAuthMiddleware, async (req: any, res) => {
+  app.get("/api/videos/:videoId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -403,7 +441,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/subjects/:subjectId/videos", mockAuthMiddleware, async (req: any, res) => {
+  app.get("/api/subjects/:subjectId/videos", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -422,7 +460,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/subjects/:subjectId/videos", mockAuthMiddleware, async (req: any, res) => {
+  app.post("/api/subjects/:subjectId/videos", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -449,7 +487,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Video update and delete routes
-  app.patch("/api/videos/:videoId", mockAuthMiddleware, async (req: any, res) => {
+  app.patch("/api/videos/:videoId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -472,7 +510,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/videos/:videoId", mockAuthMiddleware, async (req: any, res) => {
+  app.delete("/api/videos/:videoId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -492,7 +530,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Multi-platform video routes
-  app.get("/api/multi-platform-videos", mockAuthMiddleware, async (req: any, res) => {
+  app.get("/api/multi-platform-videos", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -510,7 +548,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/multi-platform-videos", mockAuthMiddleware, async (req: any, res) => {
+  app.post("/api/multi-platform-videos", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -532,7 +570,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/subjects/:subjectId/multi-platform-videos", mockAuthMiddleware, async (req: any, res) => {
+  app.get("/api/subjects/:subjectId/multi-platform-videos", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -551,7 +589,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/multi-platform-videos/:videoId", mockAuthMiddleware, async (req: any, res) => {
+  app.get("/api/multi-platform-videos/:videoId", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -576,7 +614,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin routes for email whitelist management
-  app.get("/api/admin/whitelist", mockAuthMiddleware, async (req: any, res) => {
+  app.get("/api/admin/whitelist", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
@@ -594,7 +632,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/admin/whitelist", mockAuthMiddleware, async (req: any, res) => {
+  app.post("/api/admin/whitelist", isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
