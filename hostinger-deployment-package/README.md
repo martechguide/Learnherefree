@@ -13,6 +13,9 @@ This package contains everything you need to deploy your educational video platf
 - **`.env`** - Environment variables template
 - **`DEPLOYMENT_GUIDE.md`** - Complete setup instructions
 - **`HOSTINGER_UPLOAD_INSTRUCTIONS.md`** - Step-by-step upload guide
+- **`NODE_JS_SETUP_GUIDE.md`** - Complete Node.js setup with troubleshooting
+- **`check-php.php`** - Server environment checker
+- **`php-preview.php`** - Working PHP demo of your platform
 
 ## 🎯 Quick Start
 
