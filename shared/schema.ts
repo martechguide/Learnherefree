@@ -33,6 +33,8 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  role: varchar("role").default("user"), // user, admin
+  status: varchar("status").default("active"), // active, pending, blocked
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -86,8 +88,8 @@ export const subjects = pgTable("subjects", {
 // YouTube videos table (keep existing)
 export const videos = pgTable("videos", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  subjectId: varchar("subject_id").references(() => subjects.id, { onDelete: "cascade" }),
-  courseId: varchar("course_id").references(() => courses.id, { onDelete: "cascade" }),
+  subjectId: varchar("subject_id").references(() => subjects.id, { onDelete: "cascade" }), // nullable - videos can exist at batch level
+  courseId: varchar("course_id").references(() => courses.id, { onDelete: "cascade" }), // nullable - videos can exist at batch level
   batchId: varchar("batch_id").notNull().references(() => batches.id, { onDelete: "cascade" }),
   title: varchar("title").notNull(),
   description: text("description"),
@@ -102,8 +104,8 @@ export const videos = pgTable("videos", {
 // Multi-platform videos table (new)
 export const multiPlatformVideos = pgTable("multi_platform_videos", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  subjectId: varchar("subject_id").references(() => subjects.id, { onDelete: "cascade" }),
-  courseId: varchar("course_id").references(() => courses.id, { onDelete: "cascade" }),
+  subjectId: varchar("subject_id").references(() => subjects.id, { onDelete: "cascade" }), // nullable - videos can exist at batch level
+  courseId: varchar("course_id").references(() => courses.id, { onDelete: "cascade" }), // nullable - videos can exist at batch level
   batchId: varchar("batch_id").notNull().references(() => batches.id, { onDelete: "cascade" }),
   title: varchar("title").notNull(),
   description: text("description"),
