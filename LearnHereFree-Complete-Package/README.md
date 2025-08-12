@@ -1,155 +1,132 @@
-# 🎓 Educational Video Learning Platform (PHP Version)
-**Simple Shared Hosting Deployment - No Node.js Required!**
+# Learn Here Free - Educational Video Platform
 
-A comprehensive educational video platform with YouTube integration, multi-platform video support, user management, and Adsterra monetization system. Designed for easy deployment on any shared hosting.
+## Hostinger Deployment Guide
 
-## ✨ Key Features
+यह educational video platform PHP में बना है जो Hostinger shared hosting पर perfectly काम करता है।
 
-### 🎯 Core Functionality
-- **Batch-based Learning Structure** (organize content by programs/courses)
-- **Subject Management** with icons and color coding
-- **YouTube Video Integration** with privacy-enhanced embedding
-- **Multi-Platform Video Support** (YouTube, Vimeo, Facebook, DailyMotion, Twitch)
-- **User Authentication** with email whitelist access control
-- **Progress Tracking** for learners
-- **Responsive Design** (mobile, tablet, desktop optimized)
+### Features ✨
 
-### 🛡️ Video Protection System
-- **Universal Protection Overlays** on all video players
-- **Transparent Blockers** (visible on hover) to prevent unauthorized access
-- **Video ID Hiding** with permanent black patches
-- **Right-click Protection** and download prevention
-- **Consistent Protection** across all platforms
+1. **Automatic User Signup** - कोई भी email से automatically account बना सकता है
+2. **Admin Panel** - Complete user management system
+3. **Video Protection System** - YouTube videos के साथ comprehensive protection
+4. **Batch → Subject → Video Structure** - Organized learning content
+5. **MySQL Database** - Hostinger के MySQL database के साथ compatible
+6. **Responsive Design** - Mobile और desktop दोनों पर perfect
 
-### 💰 Monetization Features
-- **Adsterra Network Integration** (Banner, Native, Video, Social Bar ads)
-- **Admin-Configurable Ad Zones** with real-time activation
-- **High CPM Potential** ($15-25 per 1,000 impressions)
-- **Revenue Tracking** and performance monitoring
-- **Non-Intrusive Placement** to maintain user experience
+### Database Setup 🗃️
 
-### ⚙️ Administration
-- **Complete Admin Panel** for content management
-- **Batch, Subject, and Video Management**
-- **User Access Control** via email whitelist
-- **Adsterra Configuration Interface**
-- **Real-time Statistics** and analytics
+1. Hostinger cPanel में जाएं
+2. MySQL Databases section खोलें
+3. `database_setup.sql` file को run करें
+4. Database credentials check करें:
+   - **Database Name**: `u693225584_learning_new`
+   - **Username**: `u693225584_webadmin`
+   - **Password**: `Admin@91700`
 
-## 🚀 Deployment Options
+### Deployment Steps 📁
 
-### ✅ Shared Hosting (Recommended)
-- **Any PHP/MySQL hosting** (cPanel, Plesk, DirectAdmin)
-- **WordPress hosting** with PHP access
-- **Budget hosting** providers ($2-5/month)
-- **No server management** required
+1. **सभी files को download करें** इस LearnHereFree-Complete-Package folder से
+2. **Hostinger File Manager** में जाएं या FTP use करें
+3. **Root directory** (public_html) में सभी files को copy paste करें
+4. **Database setup** करें `database_setup.sql` को run करके
+5. **Permissions** check करें (755 for folders, 644 for files)
 
-### ✅ VPS/Dedicated Servers
-- **CloudPanel deployment** (if you prefer)
-- **cPanel/WHM servers**
-- **Custom LAMP stack** configuration
+### File Structure 📂
 
-## 📋 Requirements
-- **PHP 7.4+** (available on most shared hosting)
-- **MySQL 5.7+** or **MariaDB 10.3+**
-- **Web hosting** with file manager/FTP access
-- **Domain name** (optional, can use subdomain)
+```
+public_html/
+├── config/
+│   └── database.php          # Database configuration
+├── includes/
+│   ├── functions.php         # Core functions
+│   └── auth.php             # Authentication logic
+├── admin/
+│   ├── dashboard.php        # Admin dashboard
+│   ├── users.php           # User management
+│   └── batches.php         # Batch management
+├── index.php               # Homepage
+├── login.php              # Login/Signup page
+├── .htaccess             # Apache configuration
+└── database_setup.sql    # Database creation script
+```
 
-## 🛠️ Quick Setup (15 Minutes)
+### Admin Access 👨‍💼
 
-### 1. Upload Files
-- Download and extract `php-version/` folder
-- Upload all files to your hosting `public_html/` folder
-- Set file permissions: files `644`, folders `755`
+- **Admin Email**: `spguide4you@gmail.com`
+- यह email automatically admin बन जाएगा
+- Admin Panel access: `/admin/dashboard.php`
 
-### 2. Create Database
-- In cPanel: MySQL Databases → Create database
-- Create database user with password
-- Import `config/create_tables.sql` via phpMyAdmin
+### Key Features Explained 🔧
 
-### 3. Configure
-- Edit `config/database.php` with your database credentials
-- Add your admin email to the whitelist
+#### 1. Automatic Signup
+- कोई भी valid email address से signup कर सकता है
+- Manual approval की जरूरत नहीं
+- Instant account activation
 
-### 4. Launch
-- Visit your domain to access the platform
-- Login with whitelisted email
-- Start adding content via Admin Panel
+#### 2. User Management
+- Admin panel से users को view, block, या delete कर सकते हैं
+- User status tracking (active, blocked, pending)
+- Role-based access control
 
-## 📊 Revenue Potential
+#### 3. Content Management
+- Batches create करें (जैसे "JEE 2025", "NEET 2025")
+- Subjects add करें batches के अंदर
+- YouTube videos embed करें with protection
 
-### Adsterra Network Setup
-- **$15-25 CPM** for quality traffic
-- **Multiple Ad Types:** Banner, Native, Video, Social Bar  
-- **Quick Approval:** No minimum traffic requirements
-- **Fast Payments:** NET-15 terms via PayPal/Wire
+#### 4. Video Protection
+- YouTube video IDs hidden
+- Right-click protection
+- Mobile responsive protection patches
+- Hover-based visibility controls
 
-### Expected Earnings
-- **1,000 video views/month:** $30-60
-- **10,000 video views/month:** $300-600
-- **100,000 video views/month:** $3,000-6,000
+### Database Tables 📊
 
-## 🎨 Customization
+1. **users** - User accounts और authentication
+2. **sessions** - PHP session storage
+3. **batches** - Learning batches/courses
+4. **subjects** - Subjects within batches
+5. **videos** - Video content with YouTube links
+6. **user_progress** - Watch time tracking
 
-### Branding
-- Replace `assets/logo.png` with your logo
-- Update site name throughout PHP files
-- Customize colors using Tailwind CSS classes
+### Security Features 🔐
 
-### Content Structure
-- **Batches:** Main programs/courses (e.g., "JEE 2025", "NEET Prep")
-- **Subjects:** Topics within batches (e.g., "Mathematics", "Physics") 
-- **Videos:** Individual lessons with YouTube/multi-platform URLs
+- SQL injection protection with prepared statements
+- XSS prevention with htmlspecialchars()
+- Session-based authentication
+- Admin role verification
+- File access restrictions via .htaccess
 
-### Video Protection
-- All videos automatically protected with overlay system
-- Hover-visible blockers prevent unauthorized sharing
-- Video ID numbers permanently hidden
+### Troubleshooting 🔧
 
-## 🔐 Security Features
-- **SQL Injection Protection** with prepared statements
-- **XSS Protection** with proper HTML escaping
-- **Session Security** with httpOnly cookies
-- **Access Control** via email whitelist
-- **Video Content Protection** with overlay system
+#### Database Connection Issues
+- Check credentials in `config/database.php`
+- Verify database exists in cPanel
+- Ensure user has proper permissions
 
-## 📱 Mobile Optimization
-- **Responsive Design** adapts to all screen sizes
-- **Touch-Friendly Interface** for mobile users
-- **Optimized Video Playback** on mobile devices
-- **Fast Loading** with efficient code structure
+#### File Permissions
+- Folders: 755
+- PHP files: 644
+- .htaccess: 644
 
-## 🎓 Perfect For
-- **Educational Institutions** creating online learning platforms
-- **Content Creators** monetizing educational videos
-- **Coaching Centers** offering online courses
-- **Subject Matter Experts** sharing knowledge
-- **Entrepreneurs** building edtech platforms
+#### Login Issues
+- Clear browser cache
+- Check if database tables exist
+- Verify admin email in functions.php
 
-## 📞 Support & Documentation
-- **Comprehensive Deployment Guide** included
-- **Step-by-step Instructions** for shared hosting
-- **Troubleshooting Guide** for common issues
-- **Feature Documentation** for all components
-- **Customization Examples** and code snippets
+### Support 📞
 
-## 🌟 Why Choose This Solution?
-- **Simple Deployment** - works on any shared hosting
-- **Cost Effective** - no expensive VPS required  
-- **Feature Complete** - all functionality preserved from Node.js version
-- **Revenue Ready** - Adsterra integration included
-- **User Friendly** - intuitive interface for learners and admins
-- **Scalable** - handles growing user base efficiently
+यदि कोई problem आए तो:
+- **Email**: spguide4you@gmail.com
+- **Check database_setup.sql** for table structure
+- **Verify .htaccess** is working properly
 
-## 🎉 Get Started Today!
-1. **Download** the PHP version files
-2. **Upload** to your shared hosting
-3. **Configure** database connection
-4. **Add** your first batch and videos
-5. **Enable** Adsterra ads for revenue
-6. **Share** your platform with learners
+### Version Info ℹ️
 
-**Transform your educational content into a profitable online platform in minutes!**
+- **Platform**: PHP 7.4+ compatible
+- **Database**: MySQL 5.7+
+- **Hosting**: Optimized for Hostinger shared hosting
+- **Framework**: Pure PHP with Bootstrap UI
 
 ---
 
-*Built with PHP, MySQL, and optimized for maximum compatibility and ease of deployment.*
+**Note**: यह system production-ready है और Hostinger पर directly deploy हो सकता है। सभी files को root directory में copy करने के बाद, database setup करके तुरंत use कर सकते हैं।

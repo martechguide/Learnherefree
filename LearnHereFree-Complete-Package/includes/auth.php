@@ -1,91 +1,84 @@
 <?php
-require_once 'config/database.php';
+require_once __DIR__ . '/functions.php';
 
-// Check if user is logged in
-function isLoggedIn() {
-    return isset($_SESSION['user_id']);
-}
-
-// Get current user data
-function getCurrentUser() {
-    if (!isLoggedIn()) {
-        return null;
-    }
-    
-    global $db;
-    $stmt = $db->prepare("SELECT * FROM users WHERE id = ?");
-    $stmt->execute([$_SESSION['user_id']]);
-    return $stmt->fetch();
-}
-
-// Check if email is whitelisted
-function isEmailWhitelisted($email) {
-    global $db;
-    $stmt = $db->prepare("SELECT id FROM whitelisted_emails WHERE email = ?");
-    $stmt->execute([$email]);
-    return $stmt->fetch() !== false;
-}
-
-// Login user
-function loginUser($email, $firstName = '', $lastName = '', $profileImageUrl = '') {
-    if (!isEmailWhitelisted($email)) {
-        return false;
-    }
-    
-    global $db;
-    
-    // Check if user exists
-    $stmt = $db->prepare("SELECT id FROM users WHERE email = ?");
-    $stmt->execute([$email]);
-    $user = $stmt->fetch();
-    
-    if ($user) {
-        // Update existing user
-        $stmt = $db->prepare("UPDATE users SET first_name = ?, last_name = ?, profile_image_url = ?, updated_at = CURRENT_TIMESTAMP WHERE email = ?");
-        $stmt->execute([$firstName, $lastName, $profileImageUrl, $email]);
-        $userId = $user['id'];
-    } else {
-        // Create new user
-        $stmt = $db->prepare("INSERT INTO users (email, first_name, last_name, profile_image_url) VALUES (?, ?, ?, ?)");
-        $stmt->execute([$email, $firstName, $lastName, $profileImageUrl]);
-        $userId = $db->lastInsertId();
-    }
-    
-    $_SESSION['user_id'] = $userId;
-    $_SESSION['user_email'] = $email;
-    return true;
-}
-
-// Logout user
-function logoutUser() {
-    session_destroy();
-    session_start();
-}
-
-// Admin check (for simplicity, check if user email is admin)
-function isAdmin() {
-    if (!isLoggedIn()) {
-        return false;
-    }
-    
-    $user = getCurrentUser();
-    return $user && ($user['email'] === 'admin@medquest360.com' || strpos($user['email'], 'admin') !== false);
-}
-
-// Require authentication
+// Check if user is authenticated
 function requireAuth() {
     if (!isLoggedIn()) {
-        header('Location: login.php');
+        header('Location: /login.php?redirect=' . urlencode($_SERVER['REQUEST_URI']));
         exit;
     }
 }
 
-// Require admin access
-function requireAdmin() {
+// Check if user has admin access
+function checkAdminAccess() {
     requireAuth();
-    if (!isAdmin()) {
-        header('Location: index.php?error=access_denied');
+    
+    $user = getCurrentUser();
+    if (!$user || $user['role'] !== 'admin') {
+        header('HTTP/1.1 403 Forbidden');
+        echo '<h1>403 - Access Denied</h1><p>Admin access required.</p>';
         exit;
     }
+}
+
+// Google OAuth login (simplified for demo)
+function handleGoogleLogin() {
+    // In production, you would integrate with Google OAuth API
+    // For now, we'll simulate with form login
+    
+    if ($_POST && isset($_POST['email'])) {
+        $email = trim($_POST['email']);
+        
+        if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return ['success' => false, 'message' => 'Invalid email address'];
+        }
+        
+        // Check if user exists
+        $user = getUserByEmail($email);
+        
+        if ($user) {
+            // User exists, check status
+            if ($user['status'] === 'blocked') {
+                return ['success' => false, 'message' => 'Your account has been blocked'];
+            }
+            
+            // Create session
+            createUserSession($user['id']);
+            
+            // Update admin role if needed
+            updateUserRole($user['id'], $email);
+            
+            return ['success' => true, 'message' => 'Login successful'];
+        } else {
+            // Auto-signup new user
+            $result = autoSignupUser($email);
+            
+            if ($result['success']) {
+                // Create session for new user
+                createUserSession($result['user_id']);
+                
+                // Update admin role if needed
+                updateUserRole($result['user_id'], $email);
+                
+                return ['success' => true, 'message' => 'Account created and logged in successfully'];
+            } else {
+                return $result;
+            }
+        }
+    }
+    
+    return ['success' => false, 'message' => 'Email is required'];
+}
+
+// Get redirect URL after login
+function getRedirectUrl() {
+    $redirect = $_GET['redirect'] ?? '/';
+    
+    // Sanitize redirect URL to prevent open redirects
+    if (!filter_var($redirect, FILTER_VALIDATE_URL) && strpos($redirect, '/') === 0) {
+        return $redirect;
+    }
+    
+    return '/';
 }
 ?>

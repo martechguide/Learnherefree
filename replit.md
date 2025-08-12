@@ -1,6 +1,12 @@
 # Overview
 
-This is a full-stack educational video learning platform built with React, Express, and PostgreSQL. The application provides structured learning through batches and subjects, with video content delivery and progress tracking. It features Replit OAuth authentication with email whitelist access control, ensuring only authorized users can access the learning materials. The platform includes comprehensive ad monetization with Adsterra network integration for high-CPM revenue generation.
+This is a full-stack educational video learning platform available in both Node.js/React (development) and PHP (production deployment) versions. The application provides structured learning through batches and subjects, with video content delivery and progress tracking. 
+
+**Production Version**: Complete PHP-based system optimized for Hostinger shared hosting with MySQL database integration, automatic user signup, and comprehensive admin panel.
+
+**Development Version**: React/Express/PostgreSQL stack with Replit OAuth authentication for development and testing.
+
+The platform includes comprehensive ad monetization with Adsterra network integration for high-CPM revenue generation.
 
 # User Preferences
 
@@ -24,6 +30,8 @@ Preferred communication style: Simple, everyday language.
 - **API Design**: RESTful API with role-based access control
 
 ## Database Design
+
+### Development Version (PostgreSQL)
 - **ORM**: Drizzle with PostgreSQL dialect
 - **Schema Structure**:
   - Users table for authentication (required for Replit Auth)
@@ -34,11 +42,27 @@ Preferred communication style: Simple, everyday language.
   - Videos table nested under subjects
   - User progress tracking table
 
+### Production Version (MySQL/Hostinger)
+- **Database**: MySQL 5.7+ with PDO connections
+- **Credentials**: u693225584_learning_new database with u693225584_webadmin user
+- **Schema Structure**: Same as development but optimized for MySQL
+- **Security**: Prepared statements for SQL injection prevention
+- **Session Storage**: MySQL-based session handling for shared hosting compatibility
+
 ## Authentication & Authorization
+
+### Development Version (Node.js)
 - **Primary Auth**: Replit OAuth integration with Google Sign-In
 - **Access Control**: Email whitelist system - only approved emails can access content
 - **Session Handling**: Server-side sessions with PostgreSQL storage
 - **Route Protection**: Middleware-based authentication checks on all protected routes
+
+### Production Version (PHP/Hostinger)
+- **Automatic Signup**: Any valid email can create account instantly without approval
+- **Admin System**: Role-based access with automatic admin assignment for predefined emails
+- **Session Management**: PHP sessions with MySQL storage
+- **Database Integration**: Direct MySQL connection optimized for Hostinger shared hosting
+- **User Management**: Complete admin panel for user control (view, approve, block, delete)
 
 ## Content Management
 - **Video Management - Hierarchical Structure**: Batches → Subjects → Videos

@@ -23,11 +23,18 @@ if ($_POST && isset($_POST['action'])) {
             $error = 'Email is required';
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $error = 'Please enter a valid email address';
-        } elseif (loginUser($email, $firstName, $lastName)) {
-            header('Location: index.php');
-            exit;
         } else {
-            $error = 'Access denied. Your email is not whitelisted for this platform.';
+            // Handle auto-signup login
+            $result = handleGoogleLogin();
+            
+            if ($result['success']) {
+                $success = $result['message'];
+                
+                // Redirect after successful login
+                header('refresh:2;url=index.php');
+            } else {
+                $error = $result['message'];
+            }
         }
     }
 }
@@ -310,10 +317,10 @@ if ($_POST && isset($_POST['action'])) {
 
             <div class="info-section">
                 <p class="info-item">
-                    🛡️ Only whitelisted emails can access this platform
+                    🚀 Automatic signup enabled - anyone can join!
                 </p>
                 <p class="info-item">
-                    📧 Contact admin for access: admin@medquest360.com
+                    📧 Enter your email to create account instantly
                 </p>
             </div>
         </div>

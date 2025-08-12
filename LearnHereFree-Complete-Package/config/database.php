@@ -1,9 +1,8 @@
 <?php
-// Database Configuration
 $host = 'localhost';
-$dbname = 'u693225584_learning_new';
-$username = 'u693225584_webadmin';
-$password = 'Admin@917008';
+$dbname = 'u693225584_learning_new';     // Hostinger database
+$username = 'u693225584_webadmin';       // Hostinger user
+$password = 'Admin@91700';              // Hostinger password
 
 try {
     $db = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $username, $password);
