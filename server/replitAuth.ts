@@ -57,15 +57,12 @@ function updateUserSession(
 async function upsertUser(
   claims: any,
 ) {
-  // Auto-approve all new users (remove whitelist requirement)
   await storage.upsertUser({
     id: claims["sub"],
     email: claims["email"],
     firstName: claims["first_name"],
     lastName: claims["last_name"],
     profileImageUrl: claims["profile_image_url"],
-    role: "user", // Default role
-    status: "active", // Auto-approve
   });
 }
 

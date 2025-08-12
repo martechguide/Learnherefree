@@ -24,7 +24,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Crown, Users, PlayCircle, DollarSign, Ban, Check, Info, Plus, Edit2, Trash2, FolderOpen, Video, ArrowLeft, FileText, Presentation, FolderTree, TrendingUp, Database } from "lucide-react";
-import AdminUsers from "@/pages/AdminUsers";
 import type { Batch, Course, Subject, Video as VideoType, InsertBatch, InsertCourse, InsertSubject, InsertVideo, MultiPlatformVideo, InsertMultiPlatformVideo } from "@shared/schema";
 import { extractYouTubeVideoId } from "@/lib/youtube-utils";
 import MonetizationSetup from "@/pages/monetization-setup";
@@ -427,20 +426,10 @@ export default function AdminDashboard() {
   // Video mutations
   const createVideoMutation = useMutation({
     mutationFn: async (videoData: InsertVideo) => {
-      // Use batch endpoint if no subject selected, otherwise use subject endpoint
-      const endpoint = selectedSubject?.id 
-        ? `/api/subjects/${selectedSubject.id}/videos`
-        : `/api/batches/${selectedBatch?.id}/videos`;
-      await apiRequest("POST", endpoint, videoData);
+      await apiRequest("POST", `/api/subjects/${selectedSubject?.id}/videos`, videoData);
     },
     onSuccess: () => {
-      // Invalidate appropriate queries
-      if (selectedSubject?.id) {
-        queryClient.invalidateQueries({ queryKey: ["/api/subjects", selectedSubject.id, "videos"] });
-      } else {
-        queryClient.invalidateQueries({ queryKey: ["/api/batches"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/batches", selectedBatch?.id, "videos"] });
-      }
+      queryClient.invalidateQueries({ queryKey: ["/api/subjects", selectedSubject?.id, "videos"] });
       setIsCreateVideoDialogOpen(false);
       setVideoForm({ title: "", description: "", youtubeVideoId: "", duration: 0, orderIndex: 0 });
       toast({
@@ -541,8 +530,6 @@ export default function AdminDashboard() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/multi-platform-videos"] });
       queryClient.invalidateQueries({ queryKey: ["/api/subjects", selectedSubject?.id, "multi-platform-videos"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/batches"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/batches", selectedBatch?.id, "videos"] });
       setIsCreatePlatformVideoDialogOpen(false);
       setPlatformVideoForm({ 
         title: "", 
@@ -918,14 +905,6 @@ export default function AdminDashboard() {
                     <Database className="h-3 w-3 sm:h-4 sm:w-4 mr-1 flex-shrink-0" />
                     <span className="hidden md:inline">Standalone Adsterra</span>
                     <span className="md:hidden">Standalone</span>
-                  </TabsTrigger>
-                  <TabsTrigger 
-                    value="users" 
-                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-green-600 rounded-none px-1 sm:px-2 lg:px-3 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap flex-shrink-0 min-w-0"
-                  >
-                    <Users className="h-3 w-3 sm:h-4 sm:w-4 mr-1 flex-shrink-0" />
-                    <span className="hidden md:inline">User Management</span>
-                    <span className="md:hidden">Users</span>
                   </TabsTrigger>
 
 
@@ -2490,10 +2469,6 @@ export default function AdminDashboard() {
 
                 <StandaloneAdsterraManagement />
               </div>
-            </TabsContent>
-
-            <TabsContent value="users" className="p-6 mt-0">
-              <AdminUsers />
             </TabsContent>
 
           </Tabs>
