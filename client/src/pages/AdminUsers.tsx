@@ -30,10 +30,7 @@ export default function AdminUsers() {
 
   const updateStatusMutation = useMutation({
     mutationFn: async ({ userId, status }: { userId: string; status: string }) => {
-      await apiRequest(`/api/admin/users/${userId}/status`, {
-        method: "PATCH",
-        body: { status },
-      });
+      await apiRequest(`/api/admin/users/${userId}/status`, "PATCH", { status });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
@@ -65,9 +62,7 @@ export default function AdminUsers() {
 
   const deleteUserMutation = useMutation({
     mutationFn: async (userId: string) => {
-      await apiRequest(`/api/admin/users/${userId}`, {
-        method: "DELETE",
-      });
+      await apiRequest(`/api/admin/users/${userId}`, "DELETE");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/users"] });
