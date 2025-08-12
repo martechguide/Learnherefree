@@ -38,122 +38,291 @@ if ($_POST && isset($_POST['action'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Learn Here Free</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f9fafb;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 48px 24px;
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        
+        .logo {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 24px;
+            background: #4f46e5;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .title {
+            font-size: 30px;
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            color: #6b7280;
+            font-size: 14px;
+        }
+        
+        .form-container {
+            background: white;
+            padding: 32px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+        
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+        
+        .alert-error {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+        
+        .alert-success {
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        .form-group-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+        
+        .input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            line-height: 20px;
+            background-color: white;
+            color: #111827;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+        
+        .input:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 10px 16px;
+            background-color: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background-color: #4338ca;
+        }
+        
+        .divider {
+            margin: 24px 0;
+            position: relative;
+            text-align: center;
+        }
+        
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background-color: #e5e7eb;
+        }
+        
+        .divider span {
+            background-color: white;
+            padding: 0 8px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+        
+        .info-section {
+            text-align: center;
+            margin-top: 16px;
+        }
+        
+        .info-item {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .google-btn {
+            width: 100%;
+            padding: 10px 16px;
+            background-color: white;
+            color: #374151;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 16px;
+        }
+        
+        .google-btn:hover {
+            background-color: #f9fafb;
+        }
+        
+        @media (max-width: 640px) {
+            .form-group-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
-<body class="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-    <div class="sm:mx-auto sm:w-full sm:max-w-md">
-        <div class="flex justify-center">
-            <img src="assets/logo.png" alt="Logo" class="w-12 h-12">
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">LF</div>
+            <h2 class="title">Sign in to Learn Here Free</h2>
+            <p class="subtitle">Access comprehensive educational video content</p>
         </div>
-        <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Sign in to Learn Here Free
-        </h2>
-        <p class="mt-2 text-center text-sm text-gray-600">
-            Access comprehensive educational video content
-        </p>
-    </div>
 
-    <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div class="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+        <div class="form-container">
             <?php if ($error): ?>
-                <div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-                    <div class="flex">
-                        <div class="flex-shrink-0">
-                            <i class="fas fa-exclamation-circle text-red-400"></i>
-                        </div>
-                        <div class="ml-3">
-                            <p class="text-sm"><?php echo h($error); ?></p>
-                        </div>
-                    </div>
+                <div class="alert alert-error">
+                    ⚠️ <?php echo htmlspecialchars($error); ?>
                 </div>
             <?php endif; ?>
 
             <?php if ($success): ?>
-                <div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded">
-                    <div class="flex">
-                        <div class="flex-shrink-0">
-                            <i class="fas fa-check-circle text-green-400"></i>
-                        </div>
-                        <div class="ml-3">
-                            <p class="text-sm"><?php echo h($success); ?></p>
-                        </div>
-                    </div>
+                <div class="alert alert-success">
+                    ✅ <?php echo htmlspecialchars($success); ?>
                 </div>
             <?php endif; ?>
 
-            <form method="POST" class="space-y-6">
+            <form method="POST">
                 <input type="hidden" name="action" value="login">
                 
-                <div>
-                    <label for="email" class="block text-sm font-medium text-gray-700">
-                        Email address
-                    </label>
-                    <div class="mt-1">
-                        <input id="email" name="email" type="email" required class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" value="<?php echo h($_POST['email'] ?? ''); ?>">
-                    </div>
+                <div class="form-group">
+                    <label for="email" class="label">Email address</label>
+                    <input 
+                        id="email" 
+                        name="email" 
+                        type="email" 
+                        required 
+                        class="input" 
+                        placeholder="Enter your email address"
+                        value="<?php echo htmlspecialchars($_POST['email'] ?? ''); ?>"
+                    >
                 </div>
 
-                <div class="grid grid-cols-2 gap-4">
+                <div class="form-group-row">
                     <div>
-                        <label for="first_name" class="block text-sm font-medium text-gray-700">
-                            First Name
-                        </label>
-                        <div class="mt-1">
-                            <input id="first_name" name="first_name" type="text" class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" value="<?php echo h($_POST['first_name'] ?? ''); ?>">
-                        </div>
+                        <label for="first_name" class="label">First Name</label>
+                        <input 
+                            id="first_name" 
+                            name="first_name" 
+                            type="text" 
+                            class="input" 
+                            placeholder="First name"
+                            value="<?php echo htmlspecialchars($_POST['first_name'] ?? ''); ?>"
+                        >
                     </div>
-
                     <div>
-                        <label for="last_name" class="block text-sm font-medium text-gray-700">
-                            Last Name
-                        </label>
-                        <div class="mt-1">
-                            <input id="last_name" name="last_name" type="text" class="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" value="<?php echo h($_POST['last_name'] ?? ''); ?>">
-                        </div>
+                        <label for="last_name" class="label">Last Name</label>
+                        <input 
+                            id="last_name" 
+                            name="last_name" 
+                            type="text" 
+                            class="input" 
+                            placeholder="Last name"
+                            value="<?php echo htmlspecialchars($_POST['last_name'] ?? ''); ?>"
+                        >
                     </div>
                 </div>
 
-                <div>
-                    <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                        <i class="fas fa-sign-in-alt mr-2"></i>
-                        Sign in
-                    </button>
-                </div>
+                <button type="submit" class="btn">
+                    🔐 Sign in
+                </button>
             </form>
 
-            <div class="mt-6">
-                <div class="relative">
-                    <div class="absolute inset-0 flex items-center">
-                        <div class="w-full border-t border-gray-300" />
-                    </div>
-                    <div class="relative flex justify-center text-sm">
-                        <span class="px-2 bg-white text-gray-500">Access Information</span>
-                    </div>
-                </div>
+            <div class="divider">
+                <span>Access Information</span>
+            </div>
 
-                <div class="mt-4 text-sm text-gray-600 text-center">
-                    <p class="mb-2">
-                        <i class="fas fa-shield-alt text-green-500 mr-1"></i>
-                        Only whitelisted emails can access this platform
-                    </p>
-                    <p>
-                        <i class="fas fa-envelope text-blue-500 mr-1"></i>
-                        Contact admin for access: admin@medquest360.com
-                    </p>
-                </div>
+            <div class="info-section">
+                <p class="info-item">
+                    🛡️ Only whitelisted emails can access this platform
+                </p>
+                <p class="info-item">
+                    📧 Contact admin for access: admin@medquest360.com
+                </p>
             </div>
         </div>
-    </div>
 
-    <!-- Alternative Google Login (Optional) -->
-    <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div class="bg-white py-4 px-4 shadow sm:rounded-lg sm:px-10">
-            <div class="text-center">
-                <p class="text-sm text-gray-500 mb-3">Alternative: Quick Google Sign-In</p>
-                <button onclick="alert('Google Sign-In integration can be added here')" class="w-full flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
-                    <i class="fab fa-google mr-2 text-red-500"></i>
-                    Continue with Google
+        <div class="form-container" style="margin-top: 24px;">
+            <div style="text-align: center;">
+                <p style="color: #6b7280; font-size: 14px; margin-bottom: 12px;">Alternative: Quick Google Sign-In</p>
+                <button onclick="alert('Google Sign-In integration can be added here')" class="google-btn">
+                    🌐 Continue with Google
                 </button>
             </div>
         </div>
