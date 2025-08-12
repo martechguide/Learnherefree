@@ -1,17 +1,23 @@
 <?php
 session_start();
-require_once 'config/database.php';
-require_once 'includes/auth.php';
-require_once 'includes/functions.php';
 
-// Check if user is logged in
-if (!isLoggedIn()) {
-    header('Location: login.php');
-    exit;
+try {
+    require_once 'config/database.php';
+    require_once 'includes/auth.php';
+    require_once 'includes/functions.php';
+    
+    // Check if user is logged in
+    if (!isLoggedIn()) {
+        header('Location: login.php');
+        exit;
+    }
+    
+    $user = getCurrentUser();
+    $batches = getBatches($db);
+} catch (Exception $e) {
+    // Show error for debugging
+    die("Setup Error: " . $e->getMessage() . "<br><br>Please ensure all files are uploaded properly and database is configured correctly.");
 }
-
-$user = getCurrentUser();
-$batches = getBatches($db);
 ?>
 <!DOCTYPE html>
 <html lang="en">
