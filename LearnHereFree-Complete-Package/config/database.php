@@ -1,9 +1,9 @@
 <?php
 // Database Configuration
 $host = 'localhost';
-$dbname = 'medquest_app';
-$username = 'medquest_user';
-$password = 'your_database_password'; // Change this to your actual password
+$dbname = 'u693225584_learning_new';
+$username = 'u693225584_webadmin';
+$password = 'Admin@917008';
 
 try {
     $db = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $username, $password);
