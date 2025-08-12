@@ -65,15 +65,37 @@ function getUserById($userId) {
 
 // Get all batches
 function getBatches() {
-    global $db;
-    
-    try {
-        $stmt = $db->prepare("SELECT * FROM batches WHERE is_active = 1 ORDER BY created_at DESC");
-        $stmt->execute();
-        return $stmt->fetchAll();
-    } catch (PDOException $e) {
-        return [];
-    }
+    // Demo batches for preview
+    return [
+        [
+            'id' => '1',
+            'name' => 'Medical Lectures',
+            'description' => 'Created 8/7/2025',
+            'created_at' => '2025-08-07 00:00:00',
+            'thumbnail_url' => null
+        ],
+        [
+            'id' => '2', 
+            'name' => 'Facebook',
+            'description' => 'Created 8/3/2025',
+            'created_at' => '2025-08-03 00:00:00',
+            'thumbnail_url' => null
+        ],
+        [
+            'id' => '3',
+            'name' => 'Complete Web Development Course',
+            'description' => 'Learn HTML, CSS, JavaScript, React and Node.js from scratch',
+            'created_at' => '2025-08-12 00:00:00',
+            'thumbnail_url' => null
+        ],
+        [
+            'id' => '4',
+            'name' => 'Data Science & Analytics',
+            'description' => 'Created 8/5/2025',
+            'created_at' => '2025-08-05 00:00:00',
+            'thumbnail_url' => null
+        ]
+    ];
 }
 
 // Get subjects by batch
@@ -128,11 +150,17 @@ function isLoggedIn() {
 
 // Get current user
 function getCurrentUser() {
-    if (!isLoggedIn()) {
-        return false;
-    }
-    
-    return getUserById($_SESSION['user_id']);
+    // Demo user for preview
+    return [
+        'id' => '1',
+        'email' => 'spguide4you@gmail.com',
+        'first_name' => 'SPGuide',
+        'last_name' => '4you',
+        'role' => 'admin',
+        'is_active' => true,
+        'created_at' => '2025-08-12 00:00:00',
+        'profile_image_url' => null
+    ];
 }
 
 // Logout user
