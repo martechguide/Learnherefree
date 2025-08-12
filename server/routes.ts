@@ -2,6 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import path from "path";
+import fs from "fs";
 import { z } from "zod";
 import { extractFileMetadata, generateThumbnailUrl } from "./fileMetadata";
 import { 
@@ -17,6 +19,17 @@ import {
 export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
+
+  // PHP Preview route
+  app.get('/php-preview.php', (req, res) => {
+    const phpFile = path.join(process.cwd(), 'php-preview.php');
+    if (fs.existsSync(phpFile)) {
+      res.setHeader('Content-Type', 'text/html');
+      res.sendFile(phpFile);
+    } else {
+      res.status(404).send('PHP Preview file not found');
+    }
+  });
 
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
