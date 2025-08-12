@@ -23,7 +23,8 @@ import {
   type InsertMultiPlatformVideo,
   type InsertWhitelistedEmail,
   type InsertUserProgress,
-
+  type SignupData,
+  type LoginData,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, isNull, sql } from "drizzle-orm";
@@ -37,6 +38,10 @@ export interface IStorage {
   getAllUsers(): Promise<User[]>;
   updateUserStatus(id: string, status: string): Promise<User>;
   deleteUser(id: string): Promise<void>;
+  
+  // Authentication operations
+  createUser(userData: SignupData): Promise<User>;
+  authenticateUser(email: string, password: string): Promise<User | null>;
   
   // Email whitelist operations
   isEmailWhitelisted(email: string): Promise<boolean>;
@@ -132,6 +137,47 @@ export class DatabaseStorage implements IStorage {
 
   async deleteUser(id: string): Promise<void> {
     await db.delete(users).where(eq(users.id, id));
+  }
+
+  // Authentication operations
+  async createUser(userData: SignupData): Promise<User> {
+    const bcrypt = await import('bcrypt');
+    const hashedPassword = await bcrypt.hash(userData.password, 10);
+    
+    const [user] = await db
+      .insert(users)
+      .values({
+        email: userData.email,
+        firstName: userData.firstName,
+        lastName: userData.lastName,
+        password: hashedPassword,
+        role: "user",
+        status: "active",
+        isEmailVerified: false
+      })
+      .returning();
+    return user;
+  }
+
+  async authenticateUser(email: string, password: string): Promise<User | null> {
+    const user = await this.getUserByEmail(email);
+    if (!user || !user.password) {
+      return null;
+    }
+
+    const bcrypt = await import('bcrypt');
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+    
+    if (!isPasswordValid) {
+      return null;
+    }
+
+    // Check if user is active
+    if (user.status !== "active") {
+      return null;
+    }
+
+    return user;
   }
 
   // Email whitelist operations

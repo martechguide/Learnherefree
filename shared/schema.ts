@@ -33,8 +33,10 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  password: varchar("password"), // for local authentication
   role: varchar("role").default("user"), // user, admin
   status: varchar("status").default("active"), // active, pending, blocked
+  isEmailVerified: boolean("is_email_verified").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -227,6 +229,19 @@ export const insertUserProgressSchema = createInsertSchema(userProgress).omit({
   id: true,
 });
 
+// User authentication schemas
+export const signupSchema = createInsertSchema(users).pick({
+  email: true,
+  firstName: true,
+  lastName: true,
+  password: true,
+});
+
+export const loginSchema = createInsertSchema(users).pick({
+  email: true,
+  password: true,
+});
+
 
 
 
@@ -257,3 +272,5 @@ export type InsertVideo = z.infer<typeof insertVideoSchema>;
 export type InsertMultiPlatformVideo = z.infer<typeof insertMultiPlatformVideoSchema>;
 export type InsertWhitelistedEmail = z.infer<typeof insertWhitelistedEmailSchema>;
 export type InsertUserProgress = z.infer<typeof insertUserProgressSchema>;
+export type SignupData = z.infer<typeof signupSchema>;
+export type LoginData = z.infer<typeof loginSchema>;
