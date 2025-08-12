@@ -42,12 +42,13 @@ export default function Landing() {
   // Signup mutation
   const signupMutation = useMutation({
     mutationFn: async (userData: Omit<SignupForm, 'confirmPassword'>) => {
-      await apiRequest("POST", "/api/auth/signup", userData);
+      const response = await apiRequest("/api/auth/signup", "POST", userData);
+      return response.json();
     },
     onSuccess: () => {
       toast({
-        title: "Account Created!",
-        description: "Please check your email for verification instructions.",
+        title: "Success!",
+        description: "Account created successfully. You can now login.",
       });
       setActiveTab("login");
       setSignupForm({
@@ -59,20 +60,54 @@ export default function Landing() {
       });
     },
     onError: (error: any) => {
-      setError(error.message || "Failed to create account");
+      console.error("Signup error:", error);
+      // Extract error message from the error
+      let errorMessage = "Failed to create account";
+      if (error.message) {
+        // Parse error message if it's in format "400: {"message":"..."}"
+        try {
+          const match = error.message.match(/\d+: (.+)/);
+          if (match) {
+            const errorData = JSON.parse(match[1]);
+            errorMessage = errorData.message || errorMessage;
+          } else {
+            errorMessage = error.message;
+          }
+        } catch {
+          errorMessage = error.message;
+        }
+      }
+      setError(errorMessage);
     }
   });
 
   // Login mutation
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginForm) => {
-      await apiRequest("POST", "/api/auth/login", credentials);
+      const response = await apiRequest("/api/auth/login", "POST", credentials);
+      return response.json();
     },
     onSuccess: () => {
       window.location.href = "/";
     },
     onError: (error: any) => {
-      setError(error.message || "Invalid email or password");
+      console.error("Login error:", error);
+      // Extract error message from the error
+      let errorMessage = "Invalid email or password";
+      if (error.message) {
+        try {
+          const match = error.message.match(/\d+: (.+)/);
+          if (match) {
+            const errorData = JSON.parse(match[1]);
+            errorMessage = errorData.message || errorMessage;
+          } else {
+            errorMessage = error.message;
+          }
+        } catch {
+          errorMessage = error.message;
+        }
+      }
+      setError(errorMessage);
     }
   });
 
