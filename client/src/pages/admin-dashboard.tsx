@@ -427,10 +427,20 @@ export default function AdminDashboard() {
   // Video mutations
   const createVideoMutation = useMutation({
     mutationFn: async (videoData: InsertVideo) => {
-      await apiRequest("POST", `/api/subjects/${selectedSubject?.id}/videos`, videoData);
+      // Use batch endpoint if no subject selected, otherwise use subject endpoint
+      const endpoint = selectedSubject?.id 
+        ? `/api/subjects/${selectedSubject.id}/videos`
+        : `/api/batches/${selectedBatch?.id}/videos`;
+      await apiRequest("POST", endpoint, videoData);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/subjects", selectedSubject?.id, "videos"] });
+      // Invalidate appropriate queries
+      if (selectedSubject?.id) {
+        queryClient.invalidateQueries({ queryKey: ["/api/subjects", selectedSubject.id, "videos"] });
+      } else {
+        queryClient.invalidateQueries({ queryKey: ["/api/batches"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/batches", selectedBatch?.id, "videos"] });
+      }
       setIsCreateVideoDialogOpen(false);
       setVideoForm({ title: "", description: "", youtubeVideoId: "", duration: 0, orderIndex: 0 });
       toast({
@@ -531,6 +541,8 @@ export default function AdminDashboard() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/multi-platform-videos"] });
       queryClient.invalidateQueries({ queryKey: ["/api/subjects", selectedSubject?.id, "multi-platform-videos"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/batches"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/batches", selectedBatch?.id, "videos"] });
       setIsCreatePlatformVideoDialogOpen(false);
       setPlatformVideoForm({ 
         title: "", 

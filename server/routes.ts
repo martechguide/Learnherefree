@@ -799,6 +799,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Route for creating videos directly at batch level (when no subject is selected)
+  app.post("/api/batches/:batchId/videos", simpleAuth, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const user = await storage.getUser(userId);
+      
+      // Temporarily allow all authenticated users for demo
+      // if (!user || !(await storage.isEmailWhitelisted(user.email!))) {
+      //   return res.status(403).json({ message: "Admin access required" });
+      // }
+
+      const { batchId } = req.params;
+      const videoData = insertVideoSchema.parse({
+        ...req.body,
+        batchId,
+        subjectId: null // Allow videos without subjects when created at batch level
+      });
+      const video = await storage.createVideo(videoData);
+      res.json(video);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid video data", errors: error.errors });
+      }
+      console.error("Error creating video:", error);
+      res.status(500).json({ message: "Failed to create video" });
+    }
+  });
+
   // Video update and delete routes
   app.patch("/api/videos/:videoId", simpleAuth, async (req: any, res) => {
     try {
