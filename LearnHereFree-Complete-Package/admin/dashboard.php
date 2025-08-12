@@ -52,297 +52,148 @@ try {
 ?>
 
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - Learn Here Free</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <title>Admin Dashboard</title>
     <style>
-        .sidebar {
-            height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            z-index: 100;
-            padding: 48px 0 0;
-            box-shadow: inset -1px 0 0 rgba(0, 0, 0, .1);
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
         
-        .sidebar-sticky {
-            position: relative;
-            top: 0;
-            height: calc(100vh - 48px);
-            padding-top: .5rem;
-            overflow-x: hidden;
-            overflow-y: auto;
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f9fafb;
+            min-height: 100vh;
         }
         
-        .stat-card {
-            border: none;
-            border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            transition: transform 0.3s ease;
+        .header {
+            background: #4338ca;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
         
-        .stat-card:hover {
-            transform: translateY(-5px);
+        .header-title {
+            font-size: 1.125rem;
+            font-weight: 600;
         }
         
-        .stat-icon {
-            font-size: 2.5rem;
-            opacity: 0.7;
+        .admin-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+        }
+        
+        .nav-tabs {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0 1.5rem;
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .nav-tab {
+            padding: 1rem 0;
+            text-decoration: none;
+            color: #6b7280;
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .nav-tab:hover {
+            color: #374151;
+            text-decoration: none;
+        }
+        
+        .nav-tab.active {
+            color: #7c3aed;
+            border-bottom-color: #7c3aed;
         }
         
         .main-content {
-            margin-left: 240px;
-            padding: 20px;
+            padding: 2rem 1.5rem;
         }
         
-        @media (max-width: 768px) {
-            .sidebar {
-                position: relative;
-                height: auto;
-            }
-            .main-content {
-                margin-left: 0;
-            }
+        .section-header {
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 0.5rem;
+        }
+        
+        .section-subtitle {
+            color: #6b7280;
+        }
+        
+        .no-users {
+            text-align: center;
+            background: white;
+            border-radius: 0.5rem;
+            padding: 4rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+        
+        .no-users-icon {
+            font-size: 4rem;
+            color: #d1d5db;
+            margin-bottom: 1rem;
+        }
+        
+        .no-users-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 0.5rem;
+        }
+        
+        .no-users-text {
+            color: #6b7280;
         }
     </style>
 </head>
-<body class="bg-light">
-    <nav class="navbar navbar-dark sticky-top bg-dark flex-md-nowrap p-0 shadow">
-        <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3" href="../index.php">Learn Here Free</a>
-        <div class="navbar-nav">
-            <div class="nav-item text-nowrap">
-                <a class="nav-link px-3" href="../login.php?logout=1">
-                    <i class="fas fa-sign-out-alt"></i> Logout
-                </a>
-            </div>
+<body>
+    <header class="header">
+        <h1 class="header-title">🛡️ Admin Dashboard</h1>
+        <div>
+            <span class="admin-badge">Admin</span>
+            <span style="margin-left: 1rem;"><?= htmlspecialchars($currentUser['email']) ?></span>
         </div>
+    </header>
+
+    <nav class="nav-tabs">
+        <a href="#" class="nav-tab">📊 Content Management</a>
+        <a href="#" class="nav-tab">🎬 Multi Platform Videos</a>
+        <a href="#" class="nav-tab">💰 Video Monetization</a>
+        <a href="#" class="nav-tab">📱 Adsterra Management</a>
+        <a href="#" class="nav-tab">📈 Standalone Adsterra</a>
+        <a href="users.php" class="nav-tab active">👥 User Management</a>
     </nav>
 
-    <div class="container-fluid">
-        <div class="row">
-            <nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
-                <div class="position-sticky pt-3">
-                    <ul class="nav flex-column">
-                        <li class="nav-item">
-                            <a class="nav-link active" href="dashboard.php">
-                                <i class="fas fa-home"></i> Dashboard
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="users.php">
-                                <i class="fas fa-users"></i> User Management
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="batches.php">
-                                <i class="fas fa-layer-group"></i> Batch Management
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="../index.php">
-                                <i class="fas fa-arrow-left"></i> Back to Site
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </nav>
 
-            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
-                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
-                    <h1 class="h2">
-                        <i class="fas fa-tachometer-alt text-primary"></i> 
-                        Dashboard
-                    </h1>
-                    <div class="btn-toolbar mb-2 mb-md-0">
-                        <div class="btn-group me-2">
-                            <button type="button" class="btn btn-sm btn-outline-secondary">
-                                <i class="fas fa-download"></i> Export
-                            </button>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="row mb-4">
-                    <div class="col-md-6 col-xl-3 mb-4">
-                        <div class="card stat-card bg-primary text-white">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between">
-                                    <div>
-                                        <h4 class="card-title"><?= $stats['total_users'] ?></h4>
-                                        <p class="card-text">Total Users</p>
-                                    </div>
-                                    <div>
-                                        <i class="fas fa-users stat-icon"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-6 col-xl-3 mb-4">
-                        <div class="card stat-card bg-success text-white">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between">
-                                    <div>
-                                        <h4 class="card-title"><?= $stats['active_users'] ?></h4>
-                                        <p class="card-text">Active Users</p>
-                                    </div>
-                                    <div>
-                                        <i class="fas fa-user-check stat-icon"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-6 col-xl-3 mb-4">
-                        <div class="card stat-card bg-warning text-white">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between">
-                                    <div>
-                                        <h4 class="card-title"><?= $stats['total_batches'] ?></h4>
-                                        <p class="card-text">Total Batches</p>
-                                    </div>
-                                    <div>
-                                        <i class="fas fa-layer-group stat-icon"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-6 col-xl-3 mb-4">
-                        <div class="card stat-card bg-info text-white">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between">
-                                    <div>
-                                        <h4 class="card-title"><?= $stats['total_videos'] ?></h4>
-                                        <p class="card-text">Total Videos</p>
-                                    </div>
-                                    <div>
-                                        <i class="fas fa-play-circle stat-icon"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-8">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">
-                                    <i class="fas fa-chart-line"></i> Platform Overview
-                                </h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="row text-center">
-                                    <div class="col-md-4">
-                                        <h3 class="text-primary"><?= $stats['total_users'] ?></h3>
-                                        <p>Registered Users</p>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <h3 class="text-success"><?= $stats['total_batches'] ?></h3>
-                                        <p>Active Batches</p>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <h3 class="text-info"><?= $stats['total_videos'] ?></h3>
-                                        <p>Video Content</p>
-                                    </div>
-                                </div>
-                                
-                                <hr>
-                                
-                                <div class="text-center">
-                                    <h6>System Status</h6>
-                                    <span class="badge bg-success">All systems operational</span>
-                                    <p class="mt-2 text-muted">
-                                        Auto-signup is enabled. New users can join automatically.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="col-md-4">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">
-                                    <i class="fas fa-user-plus"></i> Recent Users
-                                </h5>
-                            </div>
-                            <div class="card-body">
-                                <?php if (!empty($recent_users)): ?>
-                                    <?php foreach ($recent_users as $user): ?>
-                                    <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <div>
-                                            <h6 class="mb-1"><?= htmlspecialchars($user['first_name'] ?? 'User') ?></h6>
-                                            <small class="text-muted"><?= htmlspecialchars($user['email']) ?></small>
-                                        </div>
-                                        <small class="text-muted">
-                                            <?= date('M j', strtotime($user['created_at'])) ?>
-                                        </small>
-                                    </div>
-                                    <?php endforeach; ?>
-                                    
-                                    <div class="text-center">
-                                        <a href="users.php" class="btn btn-sm btn-outline-primary">
-                                            View All Users
-                                        </a>
-                                    </div>
-                                <?php else: ?>
-                                    <p class="text-muted text-center">No users registered yet</p>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row mt-4">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">
-                                    <i class="fas fa-cogs"></i> Quick Actions
-                                </h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="col-md-3 mb-2">
-                                        <a href="users.php" class="btn btn-primary w-100">
-                                            <i class="fas fa-users"></i> Manage Users
-                                        </a>
-                                    </div>
-                                    <div class="col-md-3 mb-2">
-                                        <a href="batches.php" class="btn btn-success w-100">
-                                            <i class="fas fa-plus-circle"></i> Add Batch
-                                        </a>
-                                    </div>
-                                    <div class="col-md-3 mb-2">
-                                        <a href="../index.php" class="btn btn-info w-100">
-                                            <i class="fas fa-eye"></i> View Site
-                                        </a>
-                                    </div>
-                                    <div class="col-md-3 mb-2">
-                                        <a href="#" class="btn btn-warning w-100">
-                                            <i class="fas fa-chart-bar"></i> Reports
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </main>
+    <main class="main-content">
+        <div class="section-header">
+            <h2 class="section-title">User Management</h2>
+            <p class="section-subtitle">Manage user accounts, permissions, and access control</p>
         </div>
-    </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+        <div class="no-users">
+            <div class="no-users-icon">👥</div>
+            <h3 class="no-users-title">No Users Found</h3>
+            <p class="no-users-text">No registered users found in the system.</p>
+        </div>
+    </main>
 </body>
 </html>

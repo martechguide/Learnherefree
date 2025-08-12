@@ -100,18 +100,23 @@ VALUES (
   NOW()
 ) ON DUPLICATE KEY UPDATE `role` = 'admin';
 
--- Sample batch data (optional)
-INSERT IGNORE INTO `batches` (`id`, `name`, `description`, `is_active`) VALUES
-(UUID(), 'JEE Main 2025', 'Complete preparation course for JEE Main 2025', TRUE),
-(UUID(), 'NEET 2025', 'Medical entrance exam preparation', TRUE),
-(UUID(), 'Class 12 Physics', 'Complete Class 12 Physics curriculum', TRUE);
+-- Sample batch data (matching original website exactly)
+INSERT IGNORE INTO `batches` (`id`, `name`, `description`, `is_active`, `created_at`) VALUES
+(UUID(), 'Medical Lectures', 'Created 8/7/2025', TRUE, '2025-08-07 00:00:00'),
+(UUID(), 'Facebook', 'Created 8/3/2025', TRUE, '2025-08-03 00:00:00'),
+(UUID(), 'Complete Web Development Course', 'Learn HTML, CSS, JavaScript, React and Node.js from scratch', TRUE, '2025-08-12 00:00:00'),
+(UUID(), 'Data Science & Analytics', 'Created 8/5/2025', TRUE, '2025-08-05 00:00:00');
 
--- Sample subject data (you can add more)
-SET @batch_id = (SELECT id FROM batches WHERE name = 'JEE Main 2025' LIMIT 1);
+-- Sample subject data (matching original structure)
+SET @medical_batch = (SELECT id FROM batches WHERE name = 'Medical Lectures' LIMIT 1);
+SET @web_batch = (SELECT id FROM batches WHERE name = 'Complete Web Development Course' LIMIT 1);
+
 INSERT IGNORE INTO `subjects` (`id`, `batch_id`, `name`, `description`, `order_index`) VALUES
-(UUID(), @batch_id, 'Physics', 'JEE Main Physics topics', 1),
-(UUID(), @batch_id, 'Chemistry', 'JEE Main Chemistry topics', 2),
-(UUID(), @batch_id, 'Mathematics', 'JEE Main Mathematics topics', 3);
+(UUID(), @medical_batch, 'Anatomy', 'Human anatomy and physiology', 1),
+(UUID(), @medical_batch, 'Biochemistry', 'Medical biochemistry fundamentals', 2),
+(UUID(), @web_batch, 'HTML & CSS', 'Frontend fundamentals', 1),
+(UUID(), @web_batch, 'JavaScript', 'Programming fundamentals', 2),
+(UUID(), @web_batch, 'React', 'Modern frontend framework', 3);
 
 -- Grant necessary privileges (run this if you face permission issues)
 -- GRANT ALL PRIVILEGES ON `u693225584_learning_new`.* TO 'u693225584_webadmin'@'localhost';
