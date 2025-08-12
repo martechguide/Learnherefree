@@ -129,7 +129,7 @@ export default function AdminDashboard() {
   // Batch mutations
   const createBatchMutation = useMutation({
     mutationFn: async (batchData: InsertBatch) => {
-      await apiRequest("POST", "/api/batches", batchData);
+      await apiRequest("/api/batches", "POST", batchData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/batches"] });
@@ -162,7 +162,7 @@ export default function AdminDashboard() {
 
   const updateBatchMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: Partial<InsertBatch> }) => {
-      await apiRequest("PATCH", `/api/batches/${id}`, data);
+      await apiRequest(`/api/batches/${id}`, "PATCH", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/batches"] });
@@ -196,7 +196,7 @@ export default function AdminDashboard() {
 
   const deleteBatchMutation = useMutation({
     mutationFn: async (batchId: string) => {
-      await apiRequest("DELETE", `/api/batches/${batchId}`);
+      await apiRequest(`/api/batches/${batchId}`, "DELETE");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/batches"] });
@@ -228,7 +228,7 @@ export default function AdminDashboard() {
   // Course mutations
   const createCourseMutation = useMutation({
     mutationFn: async (courseData: InsertCourse) => {
-      await apiRequest("POST", `/api/batches/${selectedBatch?.id}/courses`, courseData);
+      await apiRequest(`/api/batches/${selectedBatch?.id}/courses`, "POST", courseData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/batches", selectedBatch?.id, "courses"] });
@@ -261,7 +261,7 @@ export default function AdminDashboard() {
 
   const updateCourseMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: Partial<InsertCourse> }) => {
-      await apiRequest("PATCH", `/api/courses/${id}`, data);
+      await apiRequest(`/api/courses/${id}`, "PATCH", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/batches", selectedBatch?.id, "courses"] });
@@ -295,7 +295,7 @@ export default function AdminDashboard() {
 
   const deleteCourseMutation = useMutation({
     mutationFn: async (courseId: string) => {
-      await apiRequest("DELETE", `/api/courses/${courseId}`);
+      await apiRequest(`/api/courses/${courseId}`, "DELETE");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/batches", selectedBatch?.id, "courses"] });
@@ -327,7 +327,7 @@ export default function AdminDashboard() {
   // Subject mutations
   const createSubjectMutation = useMutation({
     mutationFn: async (subjectData: InsertSubject) => {
-      await apiRequest("POST", `/api/courses/${selectedCourse?.id}/subjects`, subjectData);
+      await apiRequest(`/api/courses/${selectedCourse?.id}/subjects`, "POST", subjectData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/courses", selectedCourse?.id, "subjects"] });
@@ -361,7 +361,7 @@ export default function AdminDashboard() {
   // Subject edit/delete mutations
   const updateSubjectMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: Partial<InsertSubject> }) => {
-      await apiRequest("PATCH", `/api/subjects/${id}`, data);
+      await apiRequest(`/api/subjects/${id}`, "PATCH", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/courses", selectedCourse?.id, "subjects"] });
@@ -395,7 +395,7 @@ export default function AdminDashboard() {
 
   const deleteSubjectMutation = useMutation({
     mutationFn: async (subjectId: string) => {
-      await apiRequest("DELETE", `/api/subjects/${subjectId}`);
+      await apiRequest(`/api/subjects/${subjectId}`, "DELETE");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/courses", selectedCourse?.id, "subjects"] });
@@ -431,7 +431,7 @@ export default function AdminDashboard() {
       const endpoint = selectedSubject?.id 
         ? `/api/subjects/${selectedSubject.id}/videos`
         : `/api/batches/${selectedBatch?.id}/videos`;
-      await apiRequest("POST", endpoint, videoData);
+      await apiRequest(endpoint, "POST", videoData);
     },
     onSuccess: () => {
       // Invalidate appropriate queries
@@ -470,7 +470,7 @@ export default function AdminDashboard() {
 
   const updateVideoMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: Partial<InsertVideo> }) => {
-      await apiRequest("PATCH", `/api/videos/${id}`, data);
+      await apiRequest(`/api/videos/${id}`, "PATCH", data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/subjects", selectedSubject?.id, "videos"] });
@@ -504,7 +504,7 @@ export default function AdminDashboard() {
 
   const deleteVideoMutation = useMutation({
     mutationFn: async (videoId: string) => {
-      await apiRequest("DELETE", `/api/videos/${videoId}`);
+      await apiRequest(`/api/videos/${videoId}`, "DELETE");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/subjects", selectedSubject?.id, "videos"] });
@@ -536,7 +536,7 @@ export default function AdminDashboard() {
   // Platform video mutations
   const createPlatformVideoMutation = useMutation({
     mutationFn: async (videoData: InsertMultiPlatformVideo) => {
-      await apiRequest("POST", "/api/multi-platform-videos", videoData);
+      await apiRequest("/api/multi-platform-videos", "POST", videoData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/multi-platform-videos"] });
