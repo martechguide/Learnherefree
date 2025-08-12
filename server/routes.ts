@@ -20,7 +20,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auth middleware
   await setupAuth(app);
 
-  // PHP Preview route
+  // PHP Preview routes - serve static HTML files
   app.get('/php-preview.php', (req, res) => {
     const phpFile = path.join(process.cwd(), 'php-preview.php');
     if (fs.existsSync(phpFile)) {
@@ -29,6 +29,206 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } else {
       res.status(404).send('PHP Preview file not found');
     }
+  });
+
+  // Admin panel preview
+  app.get('/admin-preview.php', (req, res) => {
+    res.setHeader('Content-Type', 'text/html');
+    res.send(`
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Learn Here Free</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f8fafc; }
+        .header { background: white; border-bottom: 1px solid #e2e8f0; padding: 1rem 2rem; }
+        .header-content { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: bold; color: #1e293b; }
+        .user-info { display: flex; align-items: center; gap: 1rem; }
+        .main { max-width: 1200px; margin: 2rem auto; padding: 0 2rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: white; padding: 1.5rem; border-radius: 0.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .stat-value { font-size: 2rem; font-weight: bold; color: #1e293b; }
+        .stat-label { color: #64748b; margin-top: 0.5rem; }
+        .section { background: white; border-radius: 0.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); padding: 1.5rem; }
+        .section-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; }
+        .nav-tabs { display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 1px solid #e2e8f0; }
+        .nav-tab { padding: 0.75rem 1.5rem; border: none; background: none; cursor: pointer; color: #64748b; border-bottom: 2px solid transparent; }
+        .nav-tab.active { color: #3b82f6; border-bottom-color: #3b82f6; }
+        .table { width: 100%; border-collapse: collapse; }
+        .table th, .table td { text-align: left; padding: 0.75rem; border-bottom: 1px solid #e2e8f0; }
+        .table th { background-color: #f8fafc; font-weight: 600; }
+        .badge { padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 500; }
+        .badge-success { background-color: #dcfce7; color: #166534; }
+        .badge-warning { background-color: #fef3c7; color: #92400e; }
+        .btn { padding: 0.5rem 1rem; border-radius: 0.375rem; border: none; cursor: pointer; font-size: 0.875rem; }
+        .btn-primary { background-color: #3b82f6; color: white; }
+        .btn-danger { background-color: #ef4444; color: white; }
+        .preview-banner { background: #fef3c7; border: 1px solid #d97706; color: #92400e; padding: 0.75rem 1rem; text-align: center; font-size: 0.875rem; font-weight: 500; }
+    </style>
+</head>
+<body>
+    <div class="preview-banner">🔧 Admin Panel Preview - Full PHP Admin Dashboard</div>
+    
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">Learn Here Free - Admin</div>
+            <div class="user-info">
+                <span>SPGuide 4you (Admin)</span>
+                <button class="btn btn-danger">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">127</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">94</div>
+                <div class="stat-label">Active Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">4</div>
+                <div class="stat-label">Total Batches</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">156</div>
+                <div class="stat-label">Total Videos</div>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active">Dashboard</button>
+            <button class="nav-tab">Users</button>
+            <button class="nav-tab">Batches</button>
+            <button class="nav-tab">Videos</button>
+            <button class="nav-tab">Analytics</button>
+            <button class="nav-tab">Monetization</button>
+        </div>
+
+        <div class="section">
+            <h3 class="section-title">Recent Users</h3>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>SPGuide 4you</td>
+                        <td>spguide4you@gmail.com</td>
+                        <td><span class="badge badge-success">Active</span></td>
+                        <td>2025-08-12</td>
+                        <td>
+                            <button class="btn btn-primary">Edit</button>
+                            <button class="btn btn-danger">Delete</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Test User</td>
+                        <td>test@example.com</td>
+                        <td><span class="badge badge-warning">Pending</span></td>
+                        <td>2025-08-11</td>
+                        <td>
+                            <button class="btn btn-primary">Edit</button>
+                            <button class="btn btn-danger">Delete</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+</html>
+    `);
+  });
+
+  // Files and Batch management preview
+  app.get('/files-preview.php', (req, res) => {
+    res.setHeader('Content-Type', 'text/html');
+    res.send(`
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Files Management - Learn Here Free</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f8fafc; }
+        .header { background: white; border-bottom: 1px solid #e2e8f0; padding: 1rem 2rem; }
+        .header-content { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: bold; color: #1e293b; }
+        .breadcrumb { display: flex; align-items: center; gap: 0.5rem; color: #64748b; }
+        .main { max-width: 1200px; margin: 2rem auto; padding: 0 2rem; }
+        .toolbar { background: white; padding: 1rem; border-radius: 0.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 1.5rem; }
+        .btn { padding: 0.5rem 1rem; border-radius: 0.375rem; border: none; cursor: pointer; font-size: 0.875rem; }
+        .btn-primary { background-color: #3b82f6; color: white; }
+        .btn-success { background-color: #10b981; color: white; }
+        .file-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+        .file-item { background: white; padding: 1rem; border-radius: 0.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); text-align: center; cursor: pointer; transition: transform 0.2s; }
+        .file-item:hover { transform: translateY(-2px); }
+        .file-icon { font-size: 3rem; margin-bottom: 0.5rem; }
+        .file-name { font-weight: 500; margin-bottom: 0.25rem; }
+        .file-meta { font-size: 0.75rem; color: #64748b; }
+        .preview-banner { background: #fef3c7; border: 1px solid #d97706; color: #92400e; padding: 0.75rem 1rem; text-align: center; font-size: 0.875rem; font-weight: 500; }
+    </style>
+</head>
+<body>
+    <div class="preview-banner">📁 Files Management Preview - Upload and organize your educational content</div>
+    
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">Learn Here Free - Files</div>
+            <div class="breadcrumb">
+                <a href="/php-preview.php">Home</a> → <span>Files</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="toolbar">
+            <button class="btn btn-primary">Upload Files</button>
+            <button class="btn btn-success">New Folder</button>
+        </div>
+
+        <div class="file-grid">
+            <div class="file-item">
+                <div class="file-icon">📁</div>
+                <div class="file-name">Medical Lectures</div>
+                <div class="file-meta">4 videos • 2.3 GB</div>
+            </div>
+            <div class="file-item">
+                <div class="file-icon">📁</div>
+                <div class="file-name">Web Development</div>
+                <div class="file-meta">12 videos • 5.7 GB</div>
+            </div>
+            <div class="file-item">
+                <div class="file-icon">🎥</div>
+                <div class="file-name">intro-video.mp4</div>
+                <div class="file-meta">156 MB • MP4</div>
+            </div>
+            <div class="file-item">
+                <div class="file-icon">📄</div>
+                <div class="file-name">course-notes.pdf</div>
+                <div class="file-meta">2.4 MB • PDF</div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
+    `);
   });
 
   // Auth routes

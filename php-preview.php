@@ -267,7 +267,7 @@
             </div>
             
             <div class="user-section">
-                <a href="#" class="admin-btn">
+                <a href="/admin-preview.php" class="admin-btn">
                     <span>⚙️</span>
                     Admin
                 </a>
