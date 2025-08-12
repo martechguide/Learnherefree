@@ -402,7 +402,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Batch routes
   app.get("/api/batches/:batchId", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
@@ -426,7 +426,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/batches", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
@@ -444,7 +444,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/batches", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
@@ -466,7 +466,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/batches/:batchId", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
@@ -489,7 +489,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/batches/:batchId", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
@@ -509,7 +509,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Course routes  
   app.get("/api/batches/:batchId/courses", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       const { batchId } = req.params;
@@ -523,7 +523,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/batches/:batchId/courses", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       const { batchId } = req.params;
@@ -544,7 +544,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/courses/:courseId", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       const { courseId } = req.params;
@@ -562,7 +562,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/courses/:courseId", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       const { courseId } = req.params;
@@ -576,7 +576,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/courses/:courseId/subjects", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       const { courseId } = req.params;
@@ -590,7 +590,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/courses/:courseId/subjects", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       const { courseId } = req.params;
@@ -619,7 +619,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Subject routes
   app.get("/api/subjects/:subjectId", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
@@ -643,7 +643,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/batches/:batchId/subjects", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
@@ -662,7 +662,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/batches/:batchId/subjects", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
@@ -689,7 +689,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Subject update and delete routes
   app.patch("/api/subjects/:subjectId", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
@@ -712,7 +712,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/subjects/:subjectId", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
@@ -732,7 +732,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Video routes
   app.get("/api/videos/:videoId", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
@@ -756,7 +756,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/subjects/:subjectId/videos", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
@@ -775,7 +775,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/subjects/:subjectId/videos", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
@@ -802,7 +802,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Video update and delete routes
   app.patch("/api/videos/:videoId", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
@@ -825,7 +825,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/videos/:videoId", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
@@ -845,7 +845,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Multi-platform video routes
   app.get("/api/multi-platform-videos", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
@@ -863,7 +863,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/multi-platform-videos", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
@@ -885,7 +885,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/subjects/:subjectId/multi-platform-videos", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
@@ -904,7 +904,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/multi-platform-videos/:videoId", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
@@ -929,7 +929,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin routes for email whitelist management
   app.get("/api/admin/whitelist", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
@@ -947,7 +947,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/whitelist", simpleAuth, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.id;
       const user = await storage.getUser(userId);
       
       // Temporarily allow all authenticated users for demo
