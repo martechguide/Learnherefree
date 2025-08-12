@@ -343,6 +343,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Password reset route for existing users without passwords
+  app.post('/api/auth/set-password', async (req, res) => {
+    try {
+      const { email, newPassword } = req.body;
+      
+      if (!email || !newPassword) {
+        return res.status(400).json({ message: "Email and new password required" });
+      }
+      
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "Password must be at least 6 characters" });
+      }
+
+      // Check if user exists
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Hash new password
+      const bcrypt = await import('bcrypt');
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+      // Update user password
+      await storage.upsertUser({
+        ...user,
+        password: hashedPassword
+      });
+
+      res.json({ message: "Password set successfully. You can now login." });
+    } catch (error) {
+      console.error('Set password error:', error);
+      res.status(500).json({ message: "Failed to set password" });
+    }
+  });
+
   // Auth routes (handled by simpleAuth now)
   
   // Simple login page route

@@ -81,7 +81,7 @@ export default function Landing() {
     setError(null);
 
     // Validation
-    if (!signupForm.firstName || !signupForm.lastName || !signupForm.email || !signupForm.password) {
+    if (!signupForm.firstName || !signupForm.lastName || !signupForm.email || !signupForm.password || !signupForm.confirmPassword) {
       setError("All fields are required");
       return;
     }
