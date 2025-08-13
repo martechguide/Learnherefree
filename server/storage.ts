@@ -42,6 +42,7 @@ export interface IStorage {
   // Authentication operations
   createUser(userData: SignupData): Promise<User>;
   authenticateUser(email: string, password: string): Promise<User | null>;
+  authenticateAdmin(username: string, password: string): Promise<User | null>;
   
   // Email whitelist operations
   isEmailWhitelisted(email: string): Promise<boolean>;
@@ -178,6 +179,28 @@ export class DatabaseStorage implements IStorage {
     }
 
     return user;
+  }
+
+  async authenticateAdmin(username: string, password: string): Promise<User | null> {
+    // Admin credentials hardcoded for security
+    if (username === "Satya1251" && password === "Golu@917008") {
+      // Return admin user object
+      const adminUser: User = {
+        id: "admin-satya",
+        email: "admin@learnherefree.online",
+        firstName: "Satya",
+        lastName: "Admin",
+        profileImageUrl: null,
+        password: null,
+        role: "admin",
+        status: "active",
+        isEmailVerified: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+      return adminUser;
+    }
+    return null;
   }
 
   // Email whitelist operations

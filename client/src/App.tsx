@@ -17,6 +17,7 @@ import AdsterraManagement from "@/pages/adsterra-management";
 import AdminUsers from "@/pages/AdminUsers";
 import AdsShowcase from "@/pages/ads-showcase";
 import AdminAdsManagement from "@/pages/admin-ads-management";
+import AdminLogin from "@/pages/admin-login";
 
 
 function Router() {
@@ -24,6 +25,9 @@ function Router() {
 
   return (
     <Switch>
+      {/* Admin login route - always accessible */}
+      <Route path="/admin-login" component={AdminLogin} />
+      
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={Landing} />
       ) : (

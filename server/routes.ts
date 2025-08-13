@@ -368,6 +368,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin authentication route
+  app.post('/api/auth/admin-login', async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      if (!username || !password) {
+        return res.status(400).json({ message: "Username and password required" });
+      }
+
+      const admin = await storage.authenticateAdmin(username, password);
+      if (!admin) {
+        return res.status(401).json({ message: "Invalid admin credentials" });
+      }
+
+      // Create session for admin
+      (req as any).session.userId = admin.id;
+      (req as any).session.user = admin;
+
+      res.json({ 
+        message: "Admin login successful", 
+        user: admin
+      });
+    } catch (error) {
+      console.error('Admin login error:', error);
+      res.status(500).json({ message: "Admin login failed" });
+    }
+  });
+
   // Password reset route for existing users without passwords
   app.post('/api/auth/set-password', async (req, res) => {
     try {
