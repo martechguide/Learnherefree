@@ -158,12 +158,7 @@ export default function Landing() {
   };
 
   const handleGoogleSignIn = () => {
-    setError(null);
-    // For now, redirect to simple login until Google OAuth is fully configured
-    toast({
-      title: "Google Sign-In",
-      description: "Please use email/password signup for now. Google authentication will be available soon.",
-    });
+    window.location.href = '/api/auth/google';
   };
 
   return (

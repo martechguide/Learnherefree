@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { setupSimpleAuth, isAuthenticated as simpleAuth } from "./simpleAuth";
+import { setupGoogleAuth, isAuthenticated as googleAuth } from "./googleAuth";
 import path from "path";
 import fs from "fs";
 import { z } from "zod";
@@ -20,8 +21,11 @@ import {
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Google Auth middleware (independent from Replit)
+  await setupGoogleAuth(app);
+  
   // Simple Auth middleware (temporary for immediate use)
-  setupSimpleAuth(app);
+  // setupSimpleAuth(app);
   
   // Replit Auth middleware (for production)
   // await setupAuth(app);
@@ -354,6 +358,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Auth user route for Google OAuth
+  app.get('/api/auth/user', googleAuth, async (req: any, res) => {
+    try {
+      res.json(req.user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
   // Password reset route for existing users without passwords
   app.post('/api/auth/set-password', async (req, res) => {
     try {
@@ -579,7 +593,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/batches", simpleAuth, async (req: any, res) => {
+  app.get("/api/batches", googleAuth, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const user = await storage.getUser(userId);
@@ -597,7 +611,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/batches", simpleAuth, async (req: any, res) => {
+  app.post("/api/batches", googleAuth, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const user = await storage.getUser(userId);
@@ -619,7 +633,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/batches/:batchId", simpleAuth, async (req: any, res) => {
+  app.patch("/api/batches/:batchId", googleAuth, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const user = await storage.getUser(userId);
@@ -642,7 +656,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/batches/:batchId", simpleAuth, async (req: any, res) => {
+  app.delete("/api/batches/:batchId", googleAuth, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const user = await storage.getUser(userId);

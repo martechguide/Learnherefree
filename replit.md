@@ -2,7 +2,13 @@
 
 This is a full-stack educational video learning platform built with React, Express, and PostgreSQL. The application provides structured learning through batches and subjects, with video content delivery, progress tracking, and comprehensive monetization features.
 
-The platform features Replit OAuth authentication, hierarchical content management (Batches → Subjects → Videos), and integrated ad monetization systems for revenue generation.
+The platform features Google OAuth authentication (independent from Replit), hierarchical content management (Batches → Subjects → Videos), and integrated ad monetization systems for revenue generation. The platform is designed to run independently with custom domain support.
+
+## Recent Changes (January 2025)
+- **Authentication Independence**: Migrated from Replit OAuth to Google OAuth using passport-google-oauth20
+- **Platform Independence**: Platform can now operate independently of Replit infrastructure
+- **Custom Domain Support**: Configured for "learnherefree.online" domain deployment
+- **Google OAuth Setup**: Complete OAuth integration with Google Cloud Console credentials
 
 # User Preferences
 
@@ -41,11 +47,13 @@ Preferred communication style: Simple, everyday language.
 - **Session Storage**: PostgreSQL-based session handling
 
 ## Authentication & Authorization
-- **Primary Auth**: Replit OAuth integration with Google Sign-In
+- **Primary Auth**: Google OAuth integration (independent from Replit) with passport-google-oauth20
+- **Backup Auth**: Replit OAuth integration (available but not active)
 - **Access Control**: Email whitelist system - only approved emails can access content
 - **Session Handling**: Server-side sessions with PostgreSQL storage
 - **Route Protection**: Middleware-based authentication checks on all protected routes
 - **Admin System**: Role-based access with comprehensive user management panel
+- **Independence**: Platform can now run independently with custom domain "learnherefree.online"
 
 ## Content Management
 - **Video Management - Hierarchical Structure**: Batches → Subjects → Videos
