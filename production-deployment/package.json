@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "start": "node index.js",
+    "start": "node simple-server.js",
+    "start-original": "node index.js",
     "start-safe": "node production-start.js"
   },
   "dependencies": {
