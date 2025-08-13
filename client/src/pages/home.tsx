@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import React, { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
@@ -12,6 +12,7 @@ import GridViewToggle, { getGridClassName } from "@/components/grid-view-toggle"
 
 import { useViewMode } from "@/hooks/use-view-mode";
 import AdPlacementSystem from "@/components/ads/ad-placement-system";
+import { DesktopBannerAd, MobileBannerAd, ContentSeparatorBannerAd, BottomStickyBannerAd } from "@/components/ads/banner-ads";
 import { LogOut, Settings, FileText, DollarSign, Database } from "lucide-react";
 import type { Batch } from "@shared/schema";
 import Logo from "@/components/logo";
@@ -57,6 +58,12 @@ export default function Home() {
             </div>
           </div>
         </header>
+        
+        {/* Top Banner Ad - High Visibility */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+          <DesktopBannerAd />
+          <MobileBannerAd />
+        </div>
         
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="mb-8">
@@ -143,13 +150,23 @@ export default function Home() {
         </div>
 
         {batches && batches.length > 0 ? (
-          <div className={getGridClassName(viewMode)}>
-            {batches.map((batch) => (
-              <Link key={batch.id} href={`/batch/${batch.id}`}>
-                <BatchCard batch={batch} />
-              </Link>
-            ))}
-          </div>
+          <>
+            <div className={getGridClassName(viewMode)}>
+              {batches.map((batch, index) => (
+                <React.Fragment key={batch.id}>
+                  <Link href={`/batch/${batch.id}`}>
+                    <BatchCard batch={batch} />
+                  </Link>
+                  {/* Content Separator Banner after every 3 batches */}
+                  {(index + 1) % 3 === 0 && index < batches.length - 1 && (
+                    <div className="col-span-full my-6">
+                      <ContentSeparatorBannerAd />
+                    </div>
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
+          </>
         ) : (
           <Card className="text-center py-12">
             <CardContent>
@@ -162,12 +179,19 @@ export default function Home() {
         
       </main>
       
-      {/* Bottom Banner Ad Only */}
+      {/* Footer Banner Ads */}
       <div className="bg-white border-t">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <AdPlacementSystem placement="footer" maxAds={1} />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="text-center mb-4">
+            <span className="text-xs text-gray-500 uppercase tracking-wide">Advertisement</span>
+          </div>
+          <DesktopBannerAd />
+          <MobileBannerAd />
         </div>
       </div>
+      
+      {/* Bottom Sticky Banner for Mobile */}
+      <BottomStickyBannerAd />
     </div>
   );
 }
