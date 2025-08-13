@@ -25,8 +25,14 @@ function Router() {
 
   return (
     <Switch>
-      {/* Admin login route - always accessible */}
+      {/* Admin routes - always accessible for admin login flow */}
       <Route path="/admin-login" component={AdminLogin} />
+      <Route path="/admin" component={AdminDashboard} />
+      <Route path="/admin-dashboard" component={AdminDashboard} />
+      <Route path="/admin/users" component={AdminUsers} />
+      <Route path="/admin/ads" component={AdminAdsManagement} />
+      <Route path="/monetization" component={MonetizationSetup} />
+      <Route path="/adsterra-management" component={AdsterraManagement} />
       
       {isLoading || !isAuthenticated ? (
         <Route path="/" component={Landing} />
@@ -39,14 +45,7 @@ function Router() {
           <Route path="/batch/:batchId/course/:courseId/subject/:subjectId" component={SubjectVideos} />
           <Route path="/video/:videoId" component={VideoPlayer} />
           <Route path="/multi-video/:videoId" component={MultiVideoViewer} />
-          <Route path="/admin" component={AdminDashboard} />
-          <Route path="/admin-dashboard" component={AdminDashboard} />
-          <Route path="/admin/users" component={AdminUsers} />
-          <Route path="/admin/ads" component={AdminAdsManagement} />
-          <Route path="/monetization" component={MonetizationSetup} />
           <Route path="/ads-showcase" component={AdsShowcase} />
-          <Route path="/adsterra-management" component={AdsterraManagement} />
-
         </>
       )}
       <Route component={NotFound} />

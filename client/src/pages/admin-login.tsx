@@ -31,8 +31,7 @@ export default function AdminLogin() {
     },
     onSuccess: () => {
       // Redirect to admin dashboard on successful login
-      setLocation("/admin-dashboard");
-      window.location.reload(); // Refresh to update auth state
+      window.location.href = "/admin-dashboard";
     },
     onError: (error: any) => {
       console.error("Admin login error:", error);
