@@ -1054,6 +1054,14 @@ export default function AdminDashboard() {
                     <span className="hidden md:inline">User Management</span>
                     <span className="md:hidden">Users</span>
                   </TabsTrigger>
+                  <TabsTrigger 
+                    value="ads-management" 
+                    className="data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-purple-600 rounded-none px-1 sm:px-2 lg:px-3 py-3 sm:py-4 text-xs sm:text-sm whitespace-nowrap flex-shrink-0 min-w-0"
+                  >
+                    🎯
+                    <span className="hidden md:inline ml-1">All Ads Management</span>
+                    <span className="md:hidden ml-1">All Ads</span>
+                  </TabsTrigger>
 
 
 
@@ -2880,6 +2888,101 @@ export default function AdminDashboard() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        {/* Ads Management Tab Content */}
+        <TabsContent value="ads-management" className="p-6 mt-0">
+          <div className="text-center space-y-6">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                🎯 Complete Advertisement Management System
+              </h2>
+              <p className="text-gray-600">
+                Full control over all ad formats - Banner, Social Media, Video Streaming
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+              <Card className="hover:shadow-lg transition-shadow border-purple-200">
+                <CardHeader className="text-center pb-4">
+                  <CardTitle className="text-purple-700">🌐 Banner Ads</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <p className="text-sm text-gray-600">Desktop, Mobile, Sidebar banners</p>
+                  <Badge className="bg-green-100 text-green-800">Active: Desktop + Mobile</Badge>
+                  <div className="text-sm font-semibold text-green-600">
+                    Est. Revenue: $15-30/1000 views
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="hover:shadow-lg transition-shadow border-blue-200">
+                <CardHeader className="text-center pb-4">
+                  <CardTitle className="text-blue-700">📱 Social Media Ads</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <p className="text-sm text-gray-600">Instagram, YouTube, Facebook, TikTok</p>
+                  <Badge className="bg-blue-100 text-blue-800">5 Active Formats</Badge>
+                  <div className="text-sm font-semibold text-green-600">
+                    Est. Revenue: $8-25/1000 views
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="hover:shadow-lg transition-shadow border-red-200">
+                <CardHeader className="text-center pb-4">
+                  <CardTitle className="text-red-700">🎥 Video Stream Ads</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <p className="text-sm text-gray-600">Pre-roll, Mid-roll, Overlay ads</p>
+                  <Badge className="bg-red-100 text-red-800">Premium CPM</Badge>
+                  <div className="text-sm font-semibold text-green-600">
+                    Est. Revenue: $20-40/1000 views
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="space-y-4">
+              <Link href="/admin/ads">
+                <Button className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3 text-lg">
+                  🎯 Open Advanced Ads Management Dashboard
+                </Button>
+              </Link>
+              
+              <div className="flex flex-wrap justify-center gap-4">
+                <Link href="/ads-showcase">
+                  <Button variant="outline" className="border-purple-200 text-purple-700 hover:bg-purple-50">
+                    👀 View All Ad Examples
+                  </Button>
+                </Link>
+                <Link href="/monetization">
+                  <Button variant="outline" className="border-green-200 text-green-700 hover:bg-green-50">
+                    💰 Monetization Setup Guide
+                  </Button>
+                </Link>
+                <Link href="/adsterra-management">
+                  <Button variant="outline" className="border-blue-200 text-blue-700 hover:bg-blue-50">
+                    📊 Adsterra Configuration
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            <Card className="max-w-2xl mx-auto bg-gradient-to-r from-purple-50 to-blue-50 border-purple-200">
+              <CardContent className="p-6 text-center">
+                <h3 className="font-bold text-lg text-gray-900 mb-2">Total Ad Revenue Potential</h3>
+                <div className="text-3xl font-bold text-green-600 mb-2">$50-95</div>
+                <p className="text-sm text-gray-600">Per 1,000 views with full multi-format setup</p>
+                <div className="flex justify-center space-x-6 mt-4 text-xs text-gray-500">
+                  <div>Banner: $15-30</div>
+                  <div>Social: $8-25</div>  
+                  <div>Video: $20-40</div>
+                  <div>Premium: +$7-15</div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
       </main>
     </div>
   );

@@ -16,6 +16,7 @@ import MonetizationSetup from "@/pages/monetization-setup";
 import AdsterraManagement from "@/pages/adsterra-management";
 import AdminUsers from "@/pages/AdminUsers";
 import AdsShowcase from "@/pages/ads-showcase";
+import AdminAdsManagement from "@/pages/admin-ads-management";
 
 
 function Router() {
@@ -37,6 +38,7 @@ function Router() {
           <Route path="/admin" component={AdminDashboard} />
           <Route path="/admin-dashboard" component={AdminDashboard} />
           <Route path="/admin/users" component={AdminUsers} />
+          <Route path="/admin/ads" component={AdminAdsManagement} />
           <Route path="/monetization" component={MonetizationSetup} />
           <Route path="/ads-showcase" component={AdsShowcase} />
           <Route path="/adsterra-management" component={AdsterraManagement} />
