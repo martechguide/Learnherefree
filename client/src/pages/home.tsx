@@ -102,12 +102,6 @@ export default function Home() {
             </div>
             
             <div className="flex items-center space-x-4">
-              <Link href="/admin">
-                <Button variant="outline" size="sm">
-                  <Settings className="h-4 w-4 mr-2" />
-                  Admin
-                </Button>
-              </Link>
               <div className="flex items-center space-x-3">
                 <div className="text-sm text-gray-600">
                   <span>{(user as any)?.firstName} {(user as any)?.lastName}</span>

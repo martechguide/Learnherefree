@@ -317,16 +317,7 @@ export default function Landing() {
                   <p>By signing up, you agree to our terms of service</p>
                 </div>
 
-                <div className="mt-4 text-center">
-                  <Button 
-                    variant="link" 
-                    onClick={() => window.location.href = '/admin-login'}
-                    className="text-xs text-gray-400 hover:text-gray-600"
-                    data-testid="link-admin-login"
-                  >
-                    Admin Access
-                  </Button>
-                </div>
+
               </CardContent>
             </TabsContent>
           </Tabs>
