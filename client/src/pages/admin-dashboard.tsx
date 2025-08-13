@@ -131,33 +131,7 @@ export default function AdminDashboard() {
     queryKey: ["/api/multi-platform-videos"],
   });
 
-  // Early return for authentication check - AFTER all hooks are defined
-  if (!isLoading && !isAdmin) {
-    setTimeout(() => {
-      window.location.href = "/admin-login";
-    }, 500);
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-xl font-semibold mb-2">Admin Access Required</h2>
-          <p className="text-gray-600 mb-4">Redirecting to admin login...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Checking admin permissions...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // All mutation hooks at top level
+  // ALL MUTATION HOOKS MUST BE HERE AT TOP LEVEL - BEFORE ANY CONDITIONAL RETURNS
   const createBatchMutation = useMutation({
     mutationFn: async (batchData: InsertBatch) => {
       await apiRequest("/api/batches", "POST", batchData);
@@ -688,8 +662,31 @@ export default function AdminDashboard() {
     },
   });
 
-  // Ad settings mutation
+  // Authentication check AFTER all hooks
+  if (!isLoading && !isAdmin) {
+    setTimeout(() => {
+      window.location.href = "/admin-login";
+    }, 500);
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-xl font-semibold mb-2">Admin Access Required</h2>
+          <p className="text-gray-600 mb-4">Redirecting to admin login...</p>
+        </div>
+      </div>
+    );
+  }
 
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Checking admin permissions...</p>
+        </div>
+      </div>
+    );
+  }
 
   // Handler functions
   const handleCreateBatch = () => {
