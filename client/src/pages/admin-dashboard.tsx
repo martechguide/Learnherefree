@@ -1246,22 +1246,23 @@ export default function AdminDashboard() {
                                   </div>
                                 </div>
                               </div>
-                              <div className="flex space-x-2 flex-wrap gap-2">
+                              <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2 min-w-0">
                                 <Button 
                                   variant="outline" 
                                   size="sm"
+                                  className="text-xs whitespace-nowrap"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setSelectedBatch(batch);
                                   }}
                                 >
-                                  <FolderOpen className="h-4 w-4 mr-1" />
+                                  <FolderOpen className="h-3 w-3 mr-1" />
                                   View
                                 </Button>
                                 <Button 
                                   variant="outline" 
                                   size="sm"
-                                  className="bg-red-50 hover:bg-red-100 text-red-700 border-red-200"
+                                  className="bg-red-50 hover:bg-red-100 text-red-700 border-red-200 text-xs whitespace-nowrap"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setSelectedBatch(batch);
@@ -1269,13 +1270,13 @@ export default function AdminDashboard() {
                                     setIsCreateVideoDialogOpen(true);
                                   }}
                                 >
-                                  <Video className="h-4 w-4 mr-1" />
-                                  Add YT Video
+                                  <Video className="h-3 w-3 mr-1" />
+                                  Add YT
                                 </Button>
                                 <Button 
                                   variant="outline" 
                                   size="sm"
-                                  className="bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200"
+                                  className="bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 text-xs whitespace-nowrap"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setSelectedBatch(batch);
@@ -1283,30 +1284,31 @@ export default function AdminDashboard() {
                                     setIsCreatePlatformVideoDialogOpen(true);
                                   }}
                                 >
-                                  <PlayCircle className="h-4 w-4 mr-1" />
-                                  Add Platform Video
+                                  <PlayCircle className="h-3 w-3 mr-1" />
+                                  Add Platform
                                 </Button>
                                 <Button 
                                   variant="ghost" 
                                   size="sm"
+                                  className="text-xs whitespace-nowrap"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     handleEditBatch(batch);
                                   }}
                                 >
-                                  <Edit2 className="h-4 w-4 mr-1" />
+                                  <Edit2 className="h-3 w-3 mr-1" />
                                   Edit
                                 </Button>
                                 <Button 
                                   variant="ghost" 
                                   size="sm" 
-                                  className="text-red-600 hover:text-red-700"
+                                  className="text-red-600 hover:text-red-700 text-xs whitespace-nowrap"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     handleDeleteBatch(batch.id);
                                   }}
                                 >
-                                  <Trash2 className="h-4 w-4 mr-1" />
+                                  <Trash2 className="h-3 w-3 mr-1" />
                                   Delete
                                 </Button>
                               </div>
@@ -1475,22 +1477,23 @@ export default function AdminDashboard() {
                                   </div>
                                 </div>
                               </div>
-                              <div className="flex space-x-2 flex-wrap gap-2">
+                              <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2 min-w-0">
                                 <Button 
                                   variant="outline" 
                                   size="sm"
+                                  className="text-xs whitespace-nowrap"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setSelectedCourse(course);
                                   }}
                                 >
-                                  <FolderOpen className="h-4 w-4 mr-1" />
+                                  <FolderOpen className="h-3 w-3 mr-1" />
                                   View
                                 </Button>
                                 <Button 
                                   variant="outline" 
                                   size="sm"
-                                  className="bg-red-50 hover:bg-red-100 text-red-700 border-red-200"
+                                  className="bg-red-50 hover:bg-red-100 text-red-700 border-red-200 text-xs whitespace-nowrap"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setSelectedBatch(selectedBatch);
@@ -1499,13 +1502,13 @@ export default function AdminDashboard() {
                                     setIsCreateVideoDialogOpen(true);
                                   }}
                                 >
-                                  <Video className="h-4 w-4 mr-1" />
-                                  Add YT Video
+                                  <Video className="h-3 w-3 mr-1" />
+                                  Add YT
                                 </Button>
                                 <Button 
                                   variant="outline" 
                                   size="sm"
-                                  className="bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200"
+                                  className="bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 text-xs whitespace-nowrap"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setSelectedBatch(selectedBatch);
@@ -1514,30 +1517,31 @@ export default function AdminDashboard() {
                                     setIsCreatePlatformVideoDialogOpen(true);
                                   }}
                                 >
-                                  <PlayCircle className="h-4 w-4 mr-1" />
-                                  Add Platform Video
+                                  <PlayCircle className="h-3 w-3 mr-1" />
+                                  Add Platform
                                 </Button>
                                 <Button 
                                   variant="ghost" 
                                   size="sm"
+                                  className="text-xs whitespace-nowrap"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     handleEditCourse(course);
                                   }}
                                 >
-                                  <Edit2 className="h-4 w-4 mr-1" />
+                                  <Edit2 className="h-3 w-3 mr-1" />
                                   Edit
                                 </Button>
                                 <Button 
                                   variant="ghost" 
                                   size="sm" 
-                                  className="text-red-600 hover:text-red-700"
+                                  className="text-red-600 hover:text-red-700 text-xs whitespace-nowrap"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     handleDeleteCourse(course.id);
                                   }}
                                 >
-                                  <Trash2 className="h-4 w-4 mr-1" />
+                                  <Trash2 className="h-3 w-3 mr-1" />
                                   Delete
                                 </Button>
                               </div>
@@ -1679,65 +1683,67 @@ export default function AdminDashboard() {
                                   Order: {subject.orderIndex}
                                 </span>
                               </div>
-                              <div className="flex space-x-2 flex-wrap gap-2">
+                              <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2 min-w-0">
                                 <Button 
                                   variant="outline" 
                                   size="sm"
+                                  className="text-xs whitespace-nowrap"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setSelectedSubject(subject);
                                   }}
                                 >
-                                  <FolderOpen className="h-4 w-4 mr-1" />
+                                  <FolderOpen className="h-3 w-3 mr-1" />
                                   View
                                 </Button>
                                 <Button 
                                   variant="outline" 
                                   size="sm"
-                                  className="bg-red-50 hover:bg-red-100 text-red-700 border-red-200"
+                                  className="bg-red-50 hover:bg-red-100 text-red-700 border-red-200 text-xs whitespace-nowrap"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setSelectedSubject(subject);
                                     setIsCreateVideoDialogOpen(true);
                                   }}
                                 >
-                                  <Video className="h-4 w-4 mr-1" />
-                                  Add YT Video
+                                  <Video className="h-3 w-3 mr-1" />
+                                  Add YT
                                 </Button>
                                 <Button 
                                   variant="outline" 
                                   size="sm"
-                                  className="bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200"
+                                  className="bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 text-xs whitespace-nowrap"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setSelectedSubject(subject);
                                     setIsCreatePlatformVideoDialogOpen(true);
                                   }}
                                 >
-                                  <PlayCircle className="h-4 w-4 mr-1" />
-                                  Add Platform Video
+                                  <PlayCircle className="h-3 w-3 mr-1" />
+                                  Add Platform
                                 </Button>
                                 <Button 
                                   variant="ghost" 
                                   size="sm"
+                                  className="text-xs whitespace-nowrap"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     handleEditSubject(subject);
                                   }}
                                 >
-                                  <Edit2 className="h-4 w-4 mr-1" />
+                                  <Edit2 className="h-3 w-3 mr-1" />
                                   Edit
                                 </Button>
                                 <Button 
                                   variant="ghost" 
                                   size="sm" 
-                                  className="text-red-600 hover:text-red-700"
+                                  className="text-red-600 hover:text-red-700 text-xs whitespace-nowrap"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     handleDeleteSubject(subject.id);
                                   }}
                                 >
-                                  <Trash2 className="h-4 w-4 mr-1" />
+                                  <Trash2 className="h-3 w-3 mr-1" />
                                   Delete
                                 </Button>
                               </div>
