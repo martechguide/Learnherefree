@@ -585,8 +585,10 @@ export default function AdminDashboard() {
       await apiRequest(`/api/multi-platform-videos/${id}`, "PATCH", data);
     },
     onSuccess: () => {
+      // Force refetch all related queries
       queryClient.invalidateQueries({ queryKey: ["/api/multi-platform-videos"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/subjects", selectedSubject?.id, "multi-platform-videos"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/subjects"] });
+      queryClient.refetchQueries({ queryKey: ["/api/multi-platform-videos"] });
       setIsEditPlatformVideoDialogOpen(false);
       setEditingPlatformVideo(null);
       setPlatformVideoForm({ 
@@ -628,8 +630,10 @@ export default function AdminDashboard() {
       await apiRequest(`/api/multi-platform-videos/${videoId}`, "DELETE");
     },
     onSuccess: () => {
+      // Force refetch all related queries
       queryClient.invalidateQueries({ queryKey: ["/api/multi-platform-videos"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/subjects", selectedSubject?.id, "multi-platform-videos"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/subjects"] });
+      queryClient.refetchQueries({ queryKey: ["/api/multi-platform-videos"] });
       toast({
         title: "Success",
         description: "Platform video deleted successfully",
@@ -798,6 +802,7 @@ export default function AdminDashboard() {
   };
 
   const handleEditPlatformVideo = (video: MultiPlatformVideo) => {
+    console.log('Setting editing video:', video);
     setEditingPlatformVideo(video);
     setPlatformVideoForm({
       title: video.title,
@@ -808,6 +813,7 @@ export default function AdminDashboard() {
       duration: video.duration || 0,
       orderIndex: video.orderIndex || 0,
     });
+    console.log('Opening edit dialog...');
     setIsEditPlatformVideoDialogOpen(true);
   };
 
@@ -2413,6 +2419,12 @@ export default function AdminDashboard() {
                     </div>
                   </div>
                   <DialogFooter>
+                    <Button 
+                      variant="outline"
+                      onClick={() => setIsEditPlatformVideoDialogOpen(false)}
+                    >
+                      Cancel
+                    </Button>
                     <Button 
                       type="submit" 
                       onClick={handleUpdatePlatformVideo}
