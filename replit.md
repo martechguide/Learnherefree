@@ -1,22 +1,8 @@
 # Overview
 
-This is a full-stack educational video learning platform available in both Node.js/React (development) and PHP (production deployment) versions. The application provides structured learning through batches and subjects, with video content delivery and progress tracking. 
+This is a full-stack educational video learning platform built with React, Express, and PostgreSQL. The application provides structured learning through batches and subjects, with video content delivery, progress tracking, and comprehensive monetization features.
 
-**Production Version**: Complete PHP-based system successfully deployed on CloudPanel hosting at learnherefree.online domain with PHP 8.4 configuration, MySQL database integration, automatic user signup, and comprehensive admin panel.
-
-**Development Version**: React/Express/PostgreSQL stack with Replit OAuth authentication for development and testing.
-
-The platform includes comprehensive ad monetization with Adsterra network integration for high-CPM revenue generation.
-
-## Recent Deployment Success (August 13, 2025)
-- ✅ Successfully deployed on CloudPanel hosting platform
-- ✅ PHP 8.4 configuration active at learnherefree.online
-- ✅ Database "eduplatform" created with user credentials
-- ✅ PHP files uploaded and serving correctly
-- ✅ Educational platform accessible via php-preview.php
-- ✅ Complete index.php educational platform created and deployed
-- ✅ SSH access established and index.php file placed in /home/eduplatform/htdocs/learnherefree.online
-- ✅ Full-featured educational platform with login system, courses, and video streaming ready
+The platform features Replit OAuth authentication, hierarchical content management (Batches → Subjects → Videos), and integrated ad monetization systems for revenue generation.
 
 # User Preferences
 
@@ -41,9 +27,9 @@ Preferred communication style: Simple, everyday language.
 
 ## Database Design
 
-### Development Version (PostgreSQL)
+### Database Schema
 - **ORM**: Drizzle with PostgreSQL dialect
-- **Schema Structure**:
+- **Core Tables**:
   - Users table for authentication (required for Replit Auth)
   - Sessions table for session storage (required for Replit Auth)
   - Email whitelist table for access control
@@ -51,28 +37,15 @@ Preferred communication style: Simple, everyday language.
   - Subjects table nested under batches
   - Videos table nested under subjects
   - User progress tracking table
-
-### Production Version (MySQL/Hostinger)
-- **Database**: MySQL 5.7+ with PDO connections
-- **Credentials**: u693225584_learning_new database with u693225584_webadmin user
-- **Schema Structure**: Same as development but optimized for MySQL
-- **Security**: Prepared statements for SQL injection prevention
-- **Session Storage**: MySQL-based session handling for shared hosting compatibility
+- **Security**: Type-safe queries with prepared statements
+- **Session Storage**: PostgreSQL-based session handling
 
 ## Authentication & Authorization
-
-### Development Version (Node.js)
 - **Primary Auth**: Replit OAuth integration with Google Sign-In
 - **Access Control**: Email whitelist system - only approved emails can access content
 - **Session Handling**: Server-side sessions with PostgreSQL storage
 - **Route Protection**: Middleware-based authentication checks on all protected routes
-
-### Production Version (PHP/Hostinger)
-- **Automatic Signup**: Any valid email can create account instantly without approval
-- **Admin System**: Role-based access with automatic admin assignment for predefined emails
-- **Session Management**: PHP sessions with MySQL storage
-- **Database Integration**: Direct MySQL connection optimized for Hostinger shared hosting
-- **User Management**: Complete admin panel for user control (view, approve, block, delete)
+- **Admin System**: Role-based access with comprehensive user management panel
 
 ## Content Management
 - **Video Management - Hierarchical Structure**: Batches → Subjects → Videos
