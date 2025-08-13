@@ -21,11 +21,11 @@ import {
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Google Auth middleware (independent from Replit)
-  await setupGoogleAuth(app);
+  // Simple Auth middleware (working authentication)
+  setupSimpleAuth(app);
   
-  // Simple Auth middleware (temporary for immediate use)
-  // setupSimpleAuth(app);
+  // Google Auth middleware (available but not primary)
+  // await setupGoogleAuth(app);
   
   // Replit Auth middleware (for production)
   // await setupAuth(app);
@@ -358,8 +358,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  // Auth user route for Google OAuth
-  app.get('/api/auth/user', googleAuth, async (req: any, res) => {
+  // Auth user route for Simple Auth
+  app.get('/api/auth/user', simpleAuth, async (req: any, res) => {
     try {
       res.json(req.user);
     } catch (error) {
@@ -621,7 +621,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/batches", googleAuth, async (req: any, res) => {
+  app.get("/api/batches", simpleAuth, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const user = await storage.getUser(userId);
@@ -639,7 +639,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/batches", googleAuth, async (req: any, res) => {
+  app.post("/api/batches", simpleAuth, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const user = await storage.getUser(userId);
@@ -661,7 +661,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/batches/:batchId", googleAuth, async (req: any, res) => {
+  app.patch("/api/batches/:batchId", simpleAuth, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const user = await storage.getUser(userId);
@@ -684,7 +684,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/batches/:batchId", googleAuth, async (req: any, res) => {
+  app.delete("/api/batches/:batchId", simpleAuth, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const user = await storage.getUser(userId);

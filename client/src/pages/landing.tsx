@@ -158,7 +158,11 @@ export default function Landing() {
   };
 
   const handleGoogleSignIn = () => {
-    window.location.href = '/api/auth/google';
+    // Temporarily disabled - using email/password authentication
+    toast({
+      title: "Google Sign-In Temporarily Disabled",
+      description: "Please use email/password signup for now. Google authentication will be restored soon.",
+    });
   };
 
   return (
