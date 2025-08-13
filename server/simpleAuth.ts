@@ -83,6 +83,12 @@ export function setupSimpleAuth(app: Express) {
         return res.status(401).json({ message: "Unauthorized" });
       }
 
+      // Check if it's admin session first
+      if (session.user && session.user.role === 'admin') {
+        return res.json(session.user);
+      }
+
+      // Otherwise check regular user
       const user = await storage.getUser(session.userId);
       if (!user) {
         return res.status(401).json({ message: "User not found" });
@@ -105,6 +111,13 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
       return res.status(401).json({ message: "Unauthorized" });
     }
 
+    // Check if it's admin session first
+    if (session.user && session.user.role === 'admin') {
+      (req as any).user = session.user;
+      return next();
+    }
+
+    // Otherwise check regular user
     const user = await storage.getUser(session.userId);
     if (!user) {
       return res.status(401).json({ message: "User not found" });
