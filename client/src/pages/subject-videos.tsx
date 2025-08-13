@@ -107,11 +107,9 @@ export default function SubjectVideos() {
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
               <Link href={`/batch/${batchId}`}>
-                <a>
-                  <Button variant="ghost" size="sm" className="mr-4">
-                    <ArrowLeft className="h-4 w-4" />
-                  </Button>
-                </a>
+                <Button variant="ghost" size="sm" className="mr-4">
+                  <ArrowLeft className="h-4 w-4" />
+                </Button>
               </Link>
               <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center mr-3">
                 <GraduationCap className="text-white text-sm" size={16} />

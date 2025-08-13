@@ -7,6 +7,7 @@ interface AdsterraBannerProps {
   height?: number;
   format?: 'iframe' | 'js';
   className?: string;
+  style?: React.CSSProperties;
 }
 
 export default function AdsterraBanner({ 
@@ -14,7 +15,8 @@ export default function AdsterraBanner({
   width = 728, 
   height = 90,
   format = 'iframe',
-  className = ""
+  className = "",
+  style = {}
 }: AdsterraBannerProps) {
   const adRef = useRef<HTMLDivElement>(null);
   const scriptLoaded = useRef(false);
@@ -91,8 +93,15 @@ export default function AdsterraBanner({
       
       <div 
         ref={adRef}
-        className="min-h-[90px] flex items-center justify-center bg-gray-50 border border-gray-200 rounded-lg"
-        style={{ width: `${width}px`, height: `${height}px`, maxWidth: '100%' }}
+        className="min-h-[90px] flex items-center justify-center bg-gray-50 border border-gray-200 rounded-lg w-full h-auto"
+        style={{ 
+          width: style.maxWidth || `${width}px`, 
+          height: style.height || `${height}px`,
+          minHeight: style.minHeight || `${height}px`,
+          maxWidth: '100%',
+          aspectRatio: style.aspectRatio,
+          ...style
+        }}
       >
         {/* Loading placeholder */}
         <div className="text-center text-gray-400">
