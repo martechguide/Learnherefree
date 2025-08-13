@@ -57,8 +57,10 @@ export default function AdminDashboard() {
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [editingSubject, setEditingSubject] = useState<Subject | null>(null);
   const [editingVideo, setEditingVideo] = useState<VideoType | null>(null);
+  const [editingPlatformVideo, setEditingPlatformVideo] = useState<MultiPlatformVideo | null>(null);
   const [isEditSubjectDialogOpen, setIsEditSubjectDialogOpen] = useState(false);
   const [isEditVideoDialogOpen, setIsEditVideoDialogOpen] = useState(false);
+  const [isEditPlatformVideoDialogOpen, setIsEditPlatformVideoDialogOpen] = useState(false);
   
   const [batchForm, setBatchForm] = useState({
     name: "",
@@ -578,6 +580,81 @@ export default function AdminDashboard() {
     },
   });
 
+  const updatePlatformVideoMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: Partial<InsertMultiPlatformVideo> }) => {
+      await apiRequest(`/api/multi-platform-videos/${id}`, "PATCH", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/multi-platform-videos"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/subjects", selectedSubject?.id, "multi-platform-videos"] });
+      setIsEditPlatformVideoDialogOpen(false);
+      setEditingPlatformVideo(null);
+      setPlatformVideoForm({ 
+        title: "", 
+        description: "", 
+        platform: "vimeo" as const, 
+        videoId: "", 
+        videoUrl: "", 
+        duration: 0, 
+        orderIndex: 0 
+      });
+      toast({
+        title: "Success",
+        description: "Platform video updated successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to update platform video",
+          variant: "destructive",
+        });
+      }
+    },
+  });
+
+  const deletePlatformVideoMutation = useMutation({
+    mutationFn: async (videoId: string) => {
+      await apiRequest(`/api/multi-platform-videos/${videoId}`, "DELETE");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/multi-platform-videos"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/subjects", selectedSubject?.id, "multi-platform-videos"] });
+      toast({
+        title: "Success",
+        description: "Platform video deleted successfully",
+      });
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to delete platform video",
+          variant: "destructive",
+        });
+      }
+    },
+  });
+
   // Ad settings mutation
 
 
@@ -717,6 +794,50 @@ export default function AdminDashboard() {
   const handleDeleteVideo = (videoId: string) => {
     if (confirm("Are you sure you want to delete this video?")) {
       deleteVideoMutation.mutate(videoId);
+    }
+  };
+
+  const handleEditPlatformVideo = (video: MultiPlatformVideo) => {
+    setEditingPlatformVideo(video);
+    setPlatformVideoForm({
+      title: video.title,
+      description: video.description || "",
+      platform: video.platform as "facebook" | "vimeo" | "dailymotion" | "twitch" | "telegram",
+      videoId: video.videoId || "",
+      videoUrl: video.videoUrl,
+      duration: video.duration || 0,
+      orderIndex: video.orderIndex || 0,
+    });
+    setIsEditPlatformVideoDialogOpen(true);
+  };
+
+  const handleUpdatePlatformVideo = () => {
+    if (!editingPlatformVideo || !platformVideoForm.title.trim() || !platformVideoForm.videoUrl.trim()) {
+      toast({
+        title: "Error",
+        description: "Please enter video title and video URL",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    updatePlatformVideoMutation.mutate({
+      id: editingPlatformVideo.id,
+      data: {
+        title: platformVideoForm.title,
+        description: platformVideoForm.description || null,
+        platform: platformVideoForm.platform,
+        videoId: platformVideoForm.videoId || null,
+        videoUrl: platformVideoForm.videoUrl,
+        duration: platformVideoForm.duration || null,
+        orderIndex: platformVideoForm.orderIndex,
+      },
+    });
+  };
+
+  const handleDeletePlatformVideo = (videoId: string) => {
+    if (confirm("Are you sure you want to delete this platform video?")) {
+      deletePlatformVideoMutation.mutate(videoId);
     }
   };
 
@@ -2194,6 +2315,115 @@ export default function AdminDashboard() {
                 </DialogContent>
               </Dialog>
 
+              {/* Edit Platform Video Dialog */}
+              <Dialog open={isEditPlatformVideoDialogOpen} onOpenChange={setIsEditPlatformVideoDialogOpen}>
+                <DialogContent className="sm:max-w-[700px]">
+                  <DialogHeader>
+                    <DialogTitle>Edit Platform Video</DialogTitle>
+                    <DialogDescription>
+                      Update the platform video information.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="grid gap-4 py-4">
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="edit-platform-video-title" className="text-right">
+                        Title
+                      </Label>
+                      <Input
+                        id="edit-platform-video-title"
+                        value={platformVideoForm.title}
+                        onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, title: e.target.value })}
+                        className="col-span-3"
+                        placeholder="e.g., Introduction to Functions"
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="edit-platform-video-description" className="text-right">
+                        Description
+                      </Label>
+                      <Textarea
+                        id="edit-platform-video-description"
+                        value={platformVideoForm.description}
+                        onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, description: e.target.value })}
+                        className="col-span-3"
+                        placeholder="Brief description of the video content..."
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="edit-platform-type" className="text-right">
+                        Platform
+                      </Label>
+                      <Select 
+                        value={platformVideoForm.platform} 
+                        onValueChange={(value) => setPlatformVideoForm({ ...platformVideoForm, platform: value as "facebook" | "vimeo" | "dailymotion" | "twitch" | "telegram" })}
+                      >
+                        <SelectTrigger className="col-span-3">
+                          <SelectValue placeholder="Select video platform" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="facebook">Facebook</SelectItem>
+                          <SelectItem value="vimeo">Vimeo</SelectItem>
+                          <SelectItem value="dailymotion">Dailymotion</SelectItem>
+                          <SelectItem value="twitch">Twitch</SelectItem>
+                          <SelectItem value="telegram">Telegram</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="edit-platform-video-url" className="text-right">
+                        Video URL
+                      </Label>
+                      <div className="col-span-3 space-y-2">
+                        <Input
+                          id="edit-platform-video-url"
+                          value={platformVideoForm.videoUrl}
+                          onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, videoUrl: e.target.value })}
+                          placeholder="Paste the full video URL"
+                        />
+                        <p className="text-xs text-gray-500">
+                          Paste the complete URL from the platform (e.g., facebook.com/watch?v=..., vimeo.com/...)
+                        </p>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="edit-platform-video-duration" className="text-right">
+                        Duration (min)
+                      </Label>
+                      <Input
+                        id="edit-platform-video-duration"
+                        type="number"
+                        value={platformVideoForm.duration}
+                        onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, duration: parseInt(e.target.value) || 0 })}
+                        className="col-span-3"
+                        placeholder="0"
+                      />
+                    </div>
+                    <div className="grid grid-cols-4 items-center gap-4">
+                      <Label htmlFor="edit-platform-video-order" className="text-right">
+                        Order
+                      </Label>
+                      <Input
+                        id="edit-platform-video-order"
+                        type="number"
+                        value={platformVideoForm.orderIndex}
+                        onChange={(e) => setPlatformVideoForm({ ...platformVideoForm, orderIndex: parseInt(e.target.value) || 0 })}
+                        className="col-span-3"
+                        placeholder="0"
+                      />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button 
+                      type="submit" 
+                      onClick={handleUpdatePlatformVideo}
+                      disabled={updatePlatformVideoMutation.isPending}
+                    >
+                      {updatePlatformVideoMutation.isPending ? "Updating..." : "Update Platform Video"}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
               {/* Edit Course Dialog */}
               <Dialog open={isEditCourseDialogOpen} onOpenChange={setIsEditCourseDialogOpen}>
                 <DialogContent className="sm:max-w-[425px]">
@@ -2424,10 +2654,19 @@ export default function AdminDashboard() {
                               <Badge variant={video.isActive ? "default" : "secondary"}>
                                 {video.isActive ? "Active" : "Inactive"}
                               </Badge>
-                              <Button variant="outline" size="sm">
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                onClick={() => handleEditPlatformVideo(video)}
+                              >
                                 <Edit2 className="h-3 w-3" />
                               </Button>
-                              <Button variant="outline" size="sm" className="text-red-600 hover:text-red-700">
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="text-red-600 hover:text-red-700"
+                                onClick={() => handleDeletePlatformVideo(video.id)}
+                              >
                                 <Trash2 className="h-3 w-3" />
                               </Button>
                             </div>
