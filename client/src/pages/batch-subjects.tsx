@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import React, { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
@@ -13,6 +13,7 @@ import GridViewToggle, { getGridClassName } from "@/components/grid-view-toggle"
 
 import { useViewMode } from "@/hooks/use-view-mode";
 import AdPlacementSystem from "@/components/ads/ad-placement-system";
+import { DesktopBannerAd, MobileBannerAd, ContentSeparatorBannerAd, BottomStickyBannerAd } from "@/components/ads/banner-ads";
 import { GraduationCap, ArrowLeft } from "lucide-react";
 import type { Subject, Batch, Course } from "@shared/schema";
 
@@ -136,6 +137,12 @@ export default function BatchSubjects() {
         </div>
       </header>
 
+      {/* Top Banner Ad */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <DesktopBannerAd />
+        <MobileBannerAd />
+      </div>
+
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Show courses if no courseId (batch level) */}
         {!courseId && courses && courses.length > 0 && (
@@ -180,8 +187,16 @@ export default function BatchSubjects() {
               </div>
             </div>
             <div className={getGridClassName(viewMode)}>
-              {subjects.map((subject) => (
-                <SubjectCard key={subject.id} subject={subject} />
+              {subjects.map((subject, index) => (
+                <React.Fragment key={subject.id}>
+                  <SubjectCard subject={subject} />
+                  {/* Content Separator Banner after every 4 subjects */}
+                  {(index + 1) % 4 === 0 && index < subjects.length - 1 && (
+                    <div className="col-span-full my-6">
+                      <ContentSeparatorBannerAd />
+                    </div>
+                  )}
+                </React.Fragment>
               ))}
             </div>
           </>
@@ -199,12 +214,19 @@ export default function BatchSubjects() {
         )}
       </main>
       
-      {/* Bottom Banner Ad Only */}
+      {/* Footer Banner Ads */}
       <div className="bg-white border-t">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <AdPlacementSystem placement="footer" maxAds={1} />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="text-center mb-4">
+            <span className="text-xs text-gray-500 uppercase tracking-wide">Advertisement</span>
+          </div>
+          <DesktopBannerAd />
+          <MobileBannerAd />
         </div>
       </div>
+      
+      {/* Bottom Sticky Banner for Mobile */}
+      <BottomStickyBannerAd />
     </div>
   );
 }

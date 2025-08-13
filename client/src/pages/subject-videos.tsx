@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import React, { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
@@ -13,6 +13,7 @@ import GridViewToggle, { getGridClassName } from "@/components/grid-view-toggle"
 
 import { useViewMode } from "@/hooks/use-view-mode";
 import PlatformVideoTabs from "@/components/platform-video-tabs";
+import { DesktopBannerAd, MobileBannerAd, ContentSeparatorBannerAd, SidebarBannerAd } from "@/components/ads/banner-ads";
 import type { Subject, Video, UserProgress, MultiPlatformVideo } from "@shared/schema";
 
 export default function SubjectVideos() {
@@ -134,6 +135,12 @@ export default function SubjectVideos() {
         </div>
       </header>
 
+      {/* Top Banner Ad */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <DesktopBannerAd />
+        <MobileBannerAd />
+      </div>
+
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {subject?.description && (
           <div className="mb-8 p-6 bg-white rounded-xl shadow-sm">
@@ -157,6 +164,17 @@ export default function SubjectVideos() {
           multiPlatformVideos={multiPlatformVideos || []}
         />
       </main>
+      
+      {/* Footer Banner Ads */}
+      <div className="bg-white border-t">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="text-center mb-4">
+            <span className="text-xs text-gray-500 uppercase tracking-wide">Advertisement</span>
+          </div>
+          <DesktopBannerAd />
+          <MobileBannerAd />
+        </div>
+      </div>
     </div>
   );
 }

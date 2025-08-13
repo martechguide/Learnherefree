@@ -11,6 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import SecureVideoEmbed from "@/components/secure-video-embed";
 import AdPlacementSystem from "@/components/ads/ad-placement-system";
+import { DesktopBannerAd, MobileBannerAd, SidebarBannerAd } from "@/components/ads/banner-ads";
 import { ArrowLeft, ChevronLeft, ChevronRight, Expand, Play, Pause } from "lucide-react";
 import type { Video, Subject, UserProgress } from "@shared/schema";
 
@@ -175,6 +176,14 @@ export default function VideoPlayer() {
         </div>
       </div>
 
+      {/* Top Banner Ad */}
+      <div className="bg-gray-900 py-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <DesktopBannerAd />
+          <MobileBannerAd />
+        </div>
+      </div>
+
       <div className="flex justify-center bg-black py-8">
         <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="relative bg-black rounded-lg overflow-hidden shadow-2xl border-4 border-gray-800">
@@ -245,7 +254,10 @@ export default function VideoPlayer() {
             </div>
 
             <div className="bg-gray-50 rounded-xl p-4">
-
+              {/* Sidebar Banner Ad */}
+              <div className="mb-6">
+                <SidebarBannerAd />
+              </div>
               
               <h3 className="font-semibold text-gray-900 mb-4">Course Playlist</h3>
               <div className="space-y-2 max-h-96 overflow-y-auto">
@@ -286,10 +298,14 @@ export default function VideoPlayer() {
       </div>
     </div>
 
-    {/* Bottom Banner Ad Only */}
+    {/* Footer Banner Ads */}
     <div className="bg-white border-t">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <AdPlacementSystem placement="footer" maxAds={1} />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="text-center mb-4">
+          <span className="text-xs text-gray-500 uppercase tracking-wide">Advertisement</span>
+        </div>
+        <DesktopBannerAd />
+        <MobileBannerAd />
       </div>
     </div>
     </>
