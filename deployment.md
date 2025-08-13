@@ -1,4 +1,12 @@
-# VPS Deployment Guide
+# VPS Deployment Guide for LearnHereFree.online
+
+## Current Website Status
+✅ Admin dashboard complete with all features
+✅ Ads monetization system ready
+✅ Video platform management working
+✅ User authentication system functional
+✅ All React hooks errors fixed
+✅ Ready for production deployment
 
 ## Prerequisites
 - Node.js 18+ installed on VPS
@@ -55,9 +63,13 @@ npm run build
 
 ### 6. Start with PM2
 ```bash
-pm2 start npm --name "learnherefree" -- run start
+# Using ecosystem config file
+pm2 start ecosystem.config.js
 pm2 startup
 pm2 save
+
+# OR simple command
+pm2 start npm --name "learnherefree" -- run start
 ```
 
 ## Nginx Configuration
