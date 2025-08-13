@@ -825,11 +825,11 @@ export default function AdminDashboard() {
       id: editingPlatformVideo.id,
       data: {
         title: platformVideoForm.title,
-        description: platformVideoForm.description || null,
+        description: platformVideoForm.description || undefined,
         platform: platformVideoForm.platform,
-        videoId: platformVideoForm.videoId || null,
+        videoId: platformVideoForm.videoId || undefined,
         videoUrl: platformVideoForm.videoUrl,
-        duration: platformVideoForm.duration || null,
+        duration: platformVideoForm.duration || undefined,
         orderIndex: platformVideoForm.orderIndex,
       },
     });
@@ -2657,7 +2657,13 @@ export default function AdminDashboard() {
                               <Button 
                                 variant="outline" 
                                 size="sm"
-                                onClick={() => handleEditPlatformVideo(video)}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  console.log('Edit button clicked for video:', video.id);
+                                  handleEditPlatformVideo(video);
+                                }}
+                                data-testid={`edit-platform-video-${video.id}`}
                               >
                                 <Edit2 className="h-3 w-3" />
                               </Button>
@@ -2665,7 +2671,13 @@ export default function AdminDashboard() {
                                 variant="outline" 
                                 size="sm" 
                                 className="text-red-600 hover:text-red-700"
-                                onClick={() => handleDeletePlatformVideo(video.id)}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  console.log('Delete button clicked for video:', video.id);
+                                  handleDeletePlatformVideo(video.id);
+                                }}
+                                data-testid={`delete-platform-video-${video.id}`}
                               >
                                 <Trash2 className="h-3 w-3" />
                               </Button>
